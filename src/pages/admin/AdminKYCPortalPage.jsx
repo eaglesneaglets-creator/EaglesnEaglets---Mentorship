@@ -12,6 +12,12 @@ import Icon from '@shared/components/ui/Icon';
 /**
  * Stat Card Component
  */
+// Current profiles pick mentorship areas; area_of_expertise only exists on old ones.
+const expertiseLabel = (app) =>
+  (app.area_of_expertise ? [app.area_of_expertise] : app.mentorship_types || [])
+    .map((area) => area.replace(/_/g, ' '))
+    .join(', ') || 'Not specified';
+
 const StatCard = ({ icon, iconBg, gradient, label, value, change, pulse, delay = 0 }) => (
   <div
     className={`group relative rounded-2xl p-4 md:p-6 shadow-sm hover:shadow-xl transition-all duration-500 hover:-translate-y-1 overflow-hidden ${gradient || 'bg-white/80 backdrop-blur-sm border border-slate-200/50'}`}
@@ -102,7 +108,7 @@ const KYCApplicationCard = ({ app, onReview, formatDate, getStatusConfig }) => {
               {isEagle ? 'Eagle' : 'Eaglet'}
             </span>
             <span className="px-2 py-0.5 bg-slate-100 text-slate-500 rounded-lg text-xs capitalize">
-              {app.area_of_expertise?.replace(/_/g, ' ') || 'Not specified'}
+              {expertiseLabel(app)}
             </span>
             <span className="text-xs text-slate-400">{formatDate(app.submitted_at)}</span>
           </div>
@@ -157,7 +163,7 @@ const KYCApplicationRow = ({ app, onReview, formatDate, formatTimeAgo, getStatus
       </td>
       <td className="px-6 py-4">
         <span className="px-2.5 py-1 bg-slate-100 text-slate-600 rounded-lg text-xs font-medium capitalize">
-          {app.area_of_expertise?.replace(/_/g, ' ') || 'Not specified'}
+          {expertiseLabel(app)}
         </span>
       </td>
       <td className="px-6 py-4">
@@ -305,7 +311,7 @@ const AdminKYCPortalPage = () => {
   const summaryCards = [
     { label: 'Total Applications', value: summary.total, gradient: 'bg-gradient-to-br from-slate-600 to-slate-800', icon: 'description', iconBg: 'bg-white/20 text-white' },
     { label: 'Pending Review', value: summary.pending, gradient: 'bg-gradient-to-br from-amber-500 to-orange-600', icon: 'pending', iconBg: 'bg-white/20 text-white', pulse: true },
-    { label: 'Approved', value: summary.approved, gradient: 'bg-gradient-to-br from-emerald-500 to-emerald-600', icon: 'check_circle', iconBg: 'bg-white/20 text-white', change: 12 },
+    { label: 'Approved', value: summary.approved, gradient: 'bg-gradient-to-br from-emerald-500 to-emerald-600', icon: 'check_circle', iconBg: 'bg-white/20 text-white' },
     { label: 'Rejected', value: summary.rejected, gradient: 'bg-gradient-to-br from-rose-500 to-red-600', icon: 'cancel', iconBg: 'bg-white/20 text-white' },
   ];
   const mobileApplications = showAllMobileApplications ? applications : applications.slice(0, 3);

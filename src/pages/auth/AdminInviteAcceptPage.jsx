@@ -81,6 +81,24 @@ export default function AdminInviteAcceptPage() {
     return () => tokenResultListeners.delete(forceRender);
   }, []);
 
+  // The promise settles even if this page unmounts meanwhile. Callbacks passed to
+  // mutate() do not, which left the page on "Processing invite…".
+  const accept = () => {
+    setTokenResult(token, { status: 'pending', startedAt: Date.now() });
+    acceptMutation.mutateAsync(token).then(
+      () => {
+        setTokenResult(token, { status: 'success' });
+        // `force` because an unforced call can be dropped by the 5s throttle, and
+        // then the sidebar role switcher would not appear.
+        refreshAccessStatus?.({ force: true });
+      },
+      (err) => {
+        const code = err?.code || err?.response?.data?.error?.type || 'invalid';
+        setTokenResult(token, { status: 'error', code });
+      },
+    );
+  };
+
   // Read whatever has been recorded for this token so far.
   const recorded = tokenResults.get(token);
 
@@ -89,21 +107,7 @@ export default function AdminInviteAcceptPage() {
     // Already attempted (pending, success, or error) — don't re-fire.
     if (tokenResults.has(token)) return;
 
-    setTokenResult(token, { status: 'pending', startedAt: Date.now() });
-    acceptMutation.mutate(token, {
-      onSuccess: () => {
-        setTokenResult(token, { status: 'success' });
-        // Pull the new is_platform_staff flag into auth-store so the
-        // sidebar role switcher appears on next render. `force` because an
-        // unforced call can be dropped by the 5s throttle — which would mean
-        // the switcher silently fails to appear.
-        refreshAccessStatus?.({ force: true });
-      },
-      onError: (err) => {
-        const code = err?.code || err?.response?.data?.error?.type || 'invalid';
-        setTokenResult(token, { status: 'error', code });
-      },
-    });
+    accept();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAuthenticated, user?.id, token]);
 
@@ -127,17 +131,7 @@ export default function AdminInviteAcceptPage() {
   const handleRetry = () => {
     if (!token) return;
     tokenResults.delete(token);
-    setTokenResult(token, { status: 'pending', startedAt: Date.now() });
-    acceptMutation.mutate(token, {
-      onSuccess: () => {
-        setTokenResult(token, { status: 'success' });
-        refreshAccessStatus?.({ force: true });
-      },
-      onError: (err) => {
-        const code = err?.code || err?.response?.data?.error?.type || 'invalid';
-        setTokenResult(token, { status: 'error', code });
-      },
-    });
+    accept();
   };
 
   // Unauthenticated → bounce to login with redirect target.

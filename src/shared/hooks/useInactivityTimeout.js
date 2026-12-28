@@ -84,13 +84,20 @@ export const useInactivityTimeout = ({
     }, timeoutMs);
   }, [enabled, isAuthenticated, logout, onWarning, onTimeout, timeoutMs, warningMs]);
 
-  // Handle user activity
+  // Handle user activity in this tab, and tell the other tabs about it.
+  // Only real activity may be broadcast: a timer here would keep every tab
+  // alive forever as soon as two were open.
   const handleActivity = useCallback(() => {
     // Throttle activity handling (max once per second)
     const now = Date.now();
     if (now - lastActivityRef.current < 1000) return;
 
     resetTimers();
+    try {
+      localStorage.setItem('lastActivity', now.toString());
+    } catch {
+      // Ignore localStorage errors
+    }
   }, [resetTimers]);
 
   // Extend session (called when user clicks "Stay logged in")
@@ -125,24 +132,11 @@ export const useInactivityTimeout = ({
     };
     window.addEventListener('storage', handleStorage);
 
-    // Broadcast activity to other tabs
-    const broadcastActivity = () => {
-      try {
-        localStorage.setItem('lastActivity', Date.now().toString());
-      } catch {
-        // Ignore localStorage errors
-      }
-    };
-
-    // Broadcast activity periodically when active
-    const broadcastInterval = setInterval(broadcastActivity, 5000);
-
     return () => {
       ACTIVITY_EVENTS.forEach((event) => {
         window.removeEventListener(event, handleActivity);
       });
       window.removeEventListener('storage', handleStorage);
-      clearInterval(broadcastInterval);
 
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
       if (warningRef.current) clearTimeout(warningRef.current);

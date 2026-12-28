@@ -258,9 +258,9 @@ const MentorPublicProfilePage = () => {
                                                 {expertise.map(tag => (
                                                     <span
                                                         key={tag}
-                                                        className="px-3 py-1.5 bg-primary/5 text-primary text-xs font-semibold rounded-lg border border-primary/10"
+                                                        className="px-3 py-1.5 bg-primary/5 text-primary text-xs font-semibold capitalize rounded-lg border border-primary/10"
                                                     >
-                                                        {tag}
+                                                        {tag.replace(/_/g, ' ')}
                                                     </span>
                                                 ))}
                                             </div>

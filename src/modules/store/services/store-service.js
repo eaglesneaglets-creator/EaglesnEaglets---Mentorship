@@ -8,8 +8,9 @@ function buildProductFormData(data, images = []) {
     const formData = new FormData();
     const fields = ['name', 'description', 'category_id', 'price', 'stock_quantity', 'status'];
     for (const key of fields) {
-        if (data[key] !== undefined && data[key] !== null && data[key] !== '') {
-            formData.append(key, data[key]);
+        // Blank values are sent so that a description or category can be cleared.
+        if (data[key] !== undefined) {
+            formData.append(key, data[key] ?? '');
         }
     }
     for (const file of images) {

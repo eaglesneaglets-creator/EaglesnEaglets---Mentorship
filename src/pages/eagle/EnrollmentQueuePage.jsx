@@ -56,9 +56,9 @@ export default function EnrollmentQueuePage() {
 
     const filterStatus = activeTab === 'exit' ? null : activeTab;
     const { data: enrollData, isLoading } = useEnrollments(
-        filterStatus ? { nest_id: nestId, status: filterStatus } : null
+        filterStatus ? { nest: nestId, status: filterStatus } : null
     );
-    const { data: exitData, isLoading: exitLoading } = useExitRequests();
+    const { data: exitData, isLoading: exitLoading } = useExitRequests({ nest: nestId, status: 'pending' });
 
     const approve = useApproveEnrollment();
     const reject = useRejectEnrollment();
@@ -118,7 +118,7 @@ export default function EnrollmentQueuePage() {
             confirmLabel: 'Approve Exit',
             variant: 'primary',
             required: false,
-            onConfirm: (reason) => decideExit.mutate({ id: enrollment.id, decision: 'approve', reason }),
+            onConfirm: (reason) => decideExit.mutate({ id: enrollment.id, approve: true, note: reason }),
         });
     };
 
@@ -129,7 +129,7 @@ export default function EnrollmentQueuePage() {
             confirmLabel: 'Deny Exit',
             variant: 'danger',
             required: true,
-            onConfirm: (reason) => decideExit.mutate({ id: enrollment.id, decision: 'deny', reason }),
+            onConfirm: (reason) => decideExit.mutate({ id: enrollment.id, approve: false, note: reason }),
         });
     };
 
@@ -180,7 +180,7 @@ export default function EnrollmentQueuePage() {
                         <div className="p-8">
                             <EmptyState
                                 icon={TABS.find((t) => t.value === activeTab)?.icon || 'inbox'}
-                                title={`No ${activeTab} enrollments`}
+                                title={activeTab === 'exit' ? 'No exit requests' : `No ${activeTab} enrollments`}
                                 description={
                                     activeTab === 'pending' ? 'New applications will appear here.'
                                         : activeTab === 'active' ? 'Approved mentees show up here.'

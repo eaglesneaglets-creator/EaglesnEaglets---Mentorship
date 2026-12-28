@@ -54,7 +54,9 @@ export const ProgramService = {
     completeEnrollment: (id) => apiClient.post(`/program-enrollments/${id}/complete/`, {}),
 
     // -- Exit requests ----------------------------------------------------
-    listExitRequests: () => apiClient.get('/program-exit-requests/'),
-    decideExitRequest: (id, decision, reason) =>
-        apiClient.post(`/program-exit-requests/${id}/decide/`, { decision, reason }),
+    requestExit: (enrollmentId, reason) =>
+        apiClient.post(`/program-enrollments/${enrollmentId}/opt-out-request/`, { reason }),
+    listExitRequests: (params) => apiClient.get(`/program-exit-requests/${qs(params)}`),
+    decideExitRequest: (id, approve, note) =>
+        apiClient.post(`/program-exit-requests/${id}/decide/`, { approve, note }),
 };

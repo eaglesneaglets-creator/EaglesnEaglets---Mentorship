@@ -16,6 +16,7 @@ import Avatar from '../../shared/components/ui/Avatar';
 import { ConfirmModal } from '../../shared/components/ui/ConfirmModal';
 import { adminService } from '../../modules/auth/services/auth-service';
 import { formatRelativeTime } from '../../shared/utils';
+import { downloadCSV, fetchAllPages } from '@utils/csv';
 import { toast } from '@shared/components/ui/toast-utils';
 
 import Icon from '@shared/components/ui/Icon';
@@ -60,26 +61,22 @@ const formatDate = (d) => {
 
 // ─── Export Utility ──────────────────────────────────────────────────────────
 
-const exportUsersCSV = (users) => {
-  const headers = ['Name', 'Email', 'Role', 'Status', 'KYC', 'Joined', 'Last Login'];
-  const rows = users.map(u => [
-    u.full_name || '',
-    u.email || '',
-    u.role || '',
-    u.status || '',
-    u.kyc_status || '',
-    u.created_at ? new Date(u.created_at).toISOString().split('T')[0] : '',
-    u.last_login ? new Date(u.last_login).toISOString().split('T')[0] : '',
-  ]);
-  const csv = [headers, ...rows].map(r => r.map(c => `"${c}"`).join(',')).join('\n');
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `users-export-${new Date().toISOString().split('T')[0]}.csv`;
-  a.click();
-  URL.revokeObjectURL(url);
-  toast.success('CSV exported successfully');
+const EXPORT_PAGE_SIZE = 100;
+
+const exportUsersCSV = async (queryParams) => {
+  const users = await fetchAllPages(async (page) => {
+    const response = await adminService.getUsers({ ...queryParams, page, per_page: EXPORT_PAGE_SIZE });
+    const result = response?.data?.data ?? response?.data ?? {};
+    return { rows: result.users ?? [], totalPages: result.pagination?.total_pages };
+  });
+  const day = (value) => (value ? new Date(value).toISOString().split('T')[0] : '');
+  downloadCSV(
+    'users-export',
+    ['Name', 'Email', 'Role', 'Status', 'KYC', 'Joined', 'Last Login'],
+    users
+      .filter((u) => u.role !== 'admin')
+      .map((u) => [u.full_name, u.email, u.role, u.status, u.kyc_status, day(u.created_at), day(u.last_login)])
+  );
 };
 
 // ─── Suspend Modal ────────────────────────────────────────────────────────────
@@ -736,6 +733,7 @@ const AdminUsersPage = () => {
   const [selectedIds, setSelectedIds] = useState(new Set());
   const [detailUser, setDetailUser] = useState(null);
   const [showAllMobileUsers, setShowAllMobileUsers] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
 
   // Debounce search
   useEffect(() => {
@@ -777,6 +775,18 @@ const AdminUsersPage = () => {
     setSelectedIds(new Set());
     setShowAllMobileUsers(false);
   }
+
+  const handleExport = async () => {
+    setIsExporting(true);
+    try {
+      await exportUsersCSV(queryParams);
+      toast.success('CSV exported successfully');
+    } catch {
+      toast.error('Could not export the users. Please try again.');
+    } finally {
+      setIsExporting(false);
+    }
+  };
 
   // Selection handlers
   const toggleSelect = useCallback((id) => {
@@ -880,8 +890,8 @@ const AdminUsersPage = () => {
           </div>
           <div className="flex items-center gap-2 flex-wrap">
             <button
-              onClick={() => exportUsersCSV(users)}
-              disabled={users.length === 0}
+              onClick={handleExport}
+              disabled={users.length === 0 || isExporting}
               className="px-3 py-2 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-all duration-300 flex items-center gap-2 hover:shadow-md disabled:opacity-40 min-h-[44px]"
             >
               <Icon name='download' className='text-lg' />

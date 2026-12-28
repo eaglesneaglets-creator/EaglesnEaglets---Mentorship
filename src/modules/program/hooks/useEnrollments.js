@@ -3,6 +3,7 @@
  */
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from '@shared/components/ui/toast-utils';
+import { useAuthStore } from '@store';
 import { ProgramService } from '../services/program-service';
 
 const enrollKey = (params) => ['enrollments', params || {}];
@@ -57,18 +58,30 @@ export function useCompleteEnrollment() {
     });
 }
 
-export function useExitRequests() {
+export function useExitRequests(params) {
     return useQuery({
-        queryKey: exitKey,
-        queryFn: () => ProgramService.listExitRequests(),
+        queryKey: [...exitKey, params || {}],
+        queryFn: () => ProgramService.listExitRequests(params),
+    });
+}
+
+/** Mentee asks to leave their active program. The mentor decides. */
+export function useRequestExit() {
+    return useMutation({
+        mutationFn: ({ enrollmentId, reason }) => ProgramService.requestExit(enrollmentId, reason),
+        onSuccess: () => {
+            useAuthStore.getState().refreshAccessStatus({ force: true });
+            toast.success('Request sent. Your mentor will review it.');
+        },
+        onError: (err) => toast.error(err?.message || 'Could not send your request'),
     });
 }
 
 export function useDecideExitRequest() {
     const qc = useQueryClient();
     return useMutation({
-        mutationFn: ({ id, decision, reason }) =>
-            ProgramService.decideExitRequest(id, decision, reason),
+        mutationFn: ({ id, approve, note }) =>
+            ProgramService.decideExitRequest(id, approve, note),
         onSuccess: () => { invalidateAll(qc); toast.success('Exit request resolved'); },
         onError: (err) => toast.error(err?.message || 'Decision failed'),
     });

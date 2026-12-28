@@ -10,6 +10,7 @@ const STORE_TABS = [
     { label: 'Orders', to: '/admin/store/orders', superAdminOnly: true },
 ];
 import { useProducts, useCreateProduct, useUpdateProduct, useDeleteProduct } from '../../modules/store/hooks/useStore';
+import StoreService from '../../modules/store/services/store-service';
 import AdminProductForm from '../../modules/store/components/AdminProductForm';
 import LoadError from '../../shared/components/ui/LoadError';
 
@@ -27,7 +28,7 @@ const AdminStorePage = () => {
     const [search, setSearch] = useState('');
     const [statusFilter, setStatusFilter] = useState('all');
 
-    const { data: productsData, isLoading, error, refetch } = useProducts();
+    const { data: productsData, isLoading, error, refetch } = useProducts({ include_archived: true });
     const createProduct = useCreateProduct();
     const updateProduct = useUpdateProduct();
     const deleteProduct = useDeleteProduct();
@@ -40,9 +41,9 @@ const AdminStorePage = () => {
         return matchesSearch && matchesStatus;
     });
 
-    const handleSubmit = ({ data, images }) => {
+    const handleSubmit = ({ data, images, removedImageIds }) => {
         if (editingProduct) {
-            updateProduct.mutate({ id: editingProduct.id, data, images }, {
+            updateProduct.mutate({ id: editingProduct.id, data, images, removedImageIds }, {
                 onSuccess: () => {
                     setShowForm(false);
                     setEditingProduct(null);
@@ -65,9 +66,15 @@ const AdminStorePage = () => {
         }
     };
 
-    const handleEdit = (product) => {
-        setEditingProduct(product);
-        setShowForm(true);
+    // The table rows have no description, category id or images, so load the full product.
+    const handleEdit = async (id) => {
+        try {
+            const response = await StoreService.getProductDetail(id);
+            setEditingProduct(response.data);
+            setShowForm(true);
+        } catch (err) {
+            setResultModal({ type: 'error', message: err.message || 'Failed to load the product.' });
+        }
     };
 
     const handleDelete = (id, name) => {
@@ -245,10 +252,10 @@ const AdminStorePage = () => {
                                             </td>
                                             <td className="px-5 py-3 text-right">
                                                 <div className="flex items-center justify-end gap-1">
-                                                    <button onClick={() => handleEdit(p)} className="p-1.5 rounded-lg hover:bg-slate-100 transition-colors">
+                                                    <button onClick={() => handleEdit(p.id)} aria-label={`Edit ${p.name}`} className="p-1.5 rounded-lg hover:bg-slate-100 transition-colors">
                                                         <Icon name='edit' className='text-base text-slate-500' />
                                                     </button>
-                                                    <button onClick={() => handleDelete(p.id, p.name)} className="p-1.5 rounded-lg hover:bg-red-50 transition-colors">
+                                                    <button onClick={() => handleDelete(p.id, p.name)} disabled={p.status === 'archived'} aria-label={`Archive ${p.name}`} className="p-1.5 rounded-lg hover:bg-red-50 transition-colors">
                                                         <Icon name='archive' className='text-base text-slate-400 hover:text-red-500' />
                                                     </button>
                                                 </div>

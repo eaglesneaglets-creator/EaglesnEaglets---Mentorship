@@ -23,8 +23,8 @@ export default function EnrollmentRow({
     onExitDeny,
     isPending,
 }) {
-    // BE returns mentee_details (UserMinimalSerializer); legacy fallbacks kept for safety.
-    const mentee = enrollment.mentee_details || enrollment.mentee || {};
+    // Enrollments carry mentee_details; exit requests carry requested_by_details.
+    const mentee = enrollment.mentee_details || enrollment.requested_by_details || {};
     const fullName = `${mentee.first_name || ''} ${mentee.last_name || ''}`.trim();
     const menteeName = enrollment.mentee_name || fullName || mentee.email || 'Mentee';
     const initials = (fullName || mentee.email || 'M')
@@ -35,14 +35,14 @@ export default function EnrollmentRow({
         .toUpperCase()
         .slice(0, 2);
     const messageText = enrollment.application_message || enrollment.message || 'No message';
-    const allComplete = (enrollment.objectives_completed ?? 0) === (enrollment.objectives_count ?? 0)
-        && (enrollment.objectives_count ?? 0) > 0;
+    // The backend decides: it runs the same check again when completing.
+    const allComplete = Boolean(enrollment.can_complete);
 
     return (
         <div className="px-4 md:px-6 py-4 flex items-center gap-4 hover:bg-slate-50/80 transition-colors">
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-emerald-600 text-white font-bold flex items-center justify-center flex-shrink-0">
-                {(mentee.profile_picture_url || mentee.profile_picture) ? (
-                    <img src={mentee.profile_picture_url || mentee.profile_picture} alt={menteeName} className="w-full h-full rounded-xl object-cover" />
+                {(mentee.avatar_url) ? (
+                    <img src={mentee.avatar_url} alt={menteeName} className="w-full h-full rounded-xl object-cover" />
                 ) : initials}
             </div>
 
@@ -52,7 +52,7 @@ export default function EnrollmentRow({
                     {variant === 'pending' && messageText}
                     {variant === 'active' && `${enrollment.objectives_completed ?? 0}/${enrollment.objectives_count ?? 0} objectives complete`}
                     {variant === 'completed' && `Completed ${formatDate(enrollment.ended_at)}`}
-                    {variant === 'exit' && (enrollment.exit_reason || 'Wants to leave the program')}
+                    {variant === 'exit' && (enrollment.reason || 'Wants to leave the program')}
                 </p>
             </div>
 

@@ -2,6 +2,7 @@ import { useNavigate, Navigate } from 'react-router-dom';
 import { useAuthStore } from '@store';
 import { profileService } from '../../modules/profile/services/profile-service';
 import KycFlow from '../../modules/kyc/KycFlow';
+import { savedProfileProps } from '../../modules/kyc/utils/saved-profile';
 import { useKycRouteGuard } from '../../modules/kyc/hooks/useKycRouteGuard';
 import { MENTOR_CONDUCT_VERSION, MENTOR_CONDUCT_PLAINTEXT } from '../legal/MentorCodeOfConductPage';
 import { toast } from '@shared/components/ui/toast-utils';
@@ -9,7 +10,7 @@ import { toast } from '@shared/components/ui/toast-utils';
 export default function MentorKycPage() {
     const { user } = useAuthStore();
     const navigate = useNavigate();
-    const { isLoading, redirectTo } = useKycRouteGuard('mentor');
+    const { isLoading, redirectTo, profile } = useKycRouteGuard('mentor');
 
     const handleSubmit = async (data, files) => {
         if (files.picture) {
@@ -19,6 +20,10 @@ export default function MentorKycPage() {
         if (files.cv) {
             const res = await profileService.uploadCV(files.cv);
             if (!res.success) throw new Error(res.error?.message || 'CV upload failed');
+        }
+        if (files.idDoc) {
+            const res = await profileService.uploadGovernmentId(files.idDoc);
+            if (!res.success) throw new Error(res.error?.message || 'ID document upload failed');
         }
         const payload = {
             location: data.location,
@@ -51,9 +56,7 @@ export default function MentorKycPage() {
             role="mentor"
             onSubmit={handleSubmit}
             onComplete={() => navigate('/pending-approval', { replace: true })}
-            defaultValues={{
-                full_name: user?.full_name || '',
-            }}
+            {...savedProfileProps(profile, user, 'mentor')}
         />
     );
 }

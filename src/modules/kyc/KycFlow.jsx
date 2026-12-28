@@ -24,7 +24,7 @@ const WHY_COPY = {
     review: 'Make sure everything is right. Once you submit, edits require contacting support.',
 };
 
-export default function KycFlow({ role, onSubmit, onComplete, defaultValues, initialPictureUrl }) {
+export default function KycFlow({ role, onSubmit, onComplete, defaultValues, initialPictureUrl, hasSavedCv = false, feedback = '' }) {
     const navigate = useNavigate();
     const logout = useAuthStore((s) => s.logout);
     const steps = role === 'mentor' ? MENTOR_STEPS : MENTEE_STEPS;
@@ -98,9 +98,9 @@ export default function KycFlow({ role, onSubmit, onComplete, defaultValues, ini
             return !!v && (typeof v !== 'string' || v.trim());
         }).length;
 
-        const num = filled + (pictureUrl ? 1 : 0) + (role === 'mentor' && cvFile ? 1 : 0);
+        const num = filled + (pictureUrl ? 1 : 0) + (role === 'mentor' && (cvFile || hasSavedCv) ? 1 : 0);
         return Math.round((num / (required.length + 1 + (role === 'mentor' ? 1 : 0))) * 100);
-    }, [watched, pictureUrl, cvFile, role]);
+    }, [watched, pictureUrl, cvFile, hasSavedCv, role]);
 
     const isLast = stepIdx === steps.length - 1;
     const currentStep = steps[stepIdx];
@@ -171,6 +171,13 @@ export default function KycFlow({ role, onSubmit, onComplete, defaultValues, ini
                         </div>
                     </header>
 
+                    {feedback && (
+                        <div role="status" className="bg-amber-50 rounded-xl border border-amber-200 p-4 mb-5">
+                            <p className="text-sm font-bold text-amber-900">Our review team asked for changes</p>
+                            <p className="mt-1 text-sm text-amber-900 whitespace-pre-wrap">{feedback}</p>
+                        </div>
+                    )}
+
                     <div className="bg-white rounded-xl border border-slate-200 p-4 mb-5">
                         <div className="flex items-center justify-between mb-2">
                             <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Progress</span>
@@ -214,7 +221,7 @@ export default function KycFlow({ role, onSubmit, onComplete, defaultValues, ini
                                             idDocFile={idDocFile} onIdDocChange={setIdDocFile}
                                         />
                                     )}
-                                    {currentStep.id === 'review' && <ReviewStep role={role} cvFile={cvFile} />}
+                                    {currentStep.id === 'review' && <ReviewStep role={role} cvFile={cvFile} hasSavedCv={hasSavedCv} />}
                                 </motion.div>
                             </AnimatePresence>
                         </div>

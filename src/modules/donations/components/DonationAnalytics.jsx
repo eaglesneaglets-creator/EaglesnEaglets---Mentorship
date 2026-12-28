@@ -8,7 +8,7 @@
 
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Link } from 'react-router-dom';
+import { toast } from '@shared/components/ui/toast-utils';
 import {
   AreaChart,
   Area,
@@ -18,7 +18,9 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from 'recharts';
-import { useAdminDonationStats, useCampaigns } from '../hooks/useDonations';
+import { downloadCSV, fetchAllPages } from '@utils/csv';
+import { useAdminDonations, useAdminDonationStats, useCampaigns } from '../hooks/useDonations';
+import donationService from '../services/donation-service';
 import CreateCampaignModal from './CreateCampaignModal';
 
 import Icon from '@shared/components/ui/Icon';
@@ -43,9 +45,8 @@ const CARD_STYLES = [
   { bg: 'bg-gradient-to-br from-orange-400 to-orange-500', icon: 'group' },
 ];
 
-function StatCard({ label, value, growth, styleIdx }) {
+function StatCard({ label, value, styleIdx }) {
   const s = CARD_STYLES[styleIdx % CARD_STYLES.length];
-  const isPositive = parseFloat(growth) >= 0;
   return (
     <motion.div
       whileHover={{ y: -2, shadow: 'lg' }}
@@ -55,15 +56,8 @@ function StatCard({ label, value, growth, styleIdx }) {
       {/* Background blob */}
       <div className="absolute right-0 top-0 w-24 h-24 bg-white/10 rounded-full -translate-y-1/2 translate-x-1/4" />
       <div className="relative z-10">
-        <div className="flex items-start justify-between mb-3">
-          <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center">
-            <Icon name={s.icon} className='text-white text-xl' />
-          </div>
-          <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${
-            isPositive ? 'bg-white/20 text-white' : 'bg-red-500/30 text-red-100'
-          }`}>
-            {isPositive ? '+' : ''}{growth}% ↗
-          </span>
+        <div className="w-10 h-10 mb-3 rounded-xl bg-white/20 flex items-center justify-center">
+          <Icon name={s.icon} className='text-white text-xl' />
         </div>
         <p className="text-white/70 text-xs font-medium mb-1">{label}</p>
         <p className="text-2xl font-black">{value}</p>
@@ -88,24 +82,47 @@ const FREQ_BADGE = {
   annually: 'bg-teal-100 text-teal-700',
 };
 
-function exportCSV(donations) {
-  if (!donations?.length) return;
-  const headers = ['Donor', 'Amount (GHS)', 'Frequency', 'Status', 'Date'];
-  const rows = donations.map((d) => [
-    d.donor_name ?? 'Anonymous',
-    d.amount,
-    d.frequency,
-    d.status,
-    new Date(d.created_at).toLocaleDateString(),
-  ]);
-  const csv = [headers, ...rows].map((r) => r.join(',')).join('\n');
-  const blob = new Blob([csv], { type: 'text/csv' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `donations-${new Date().toISOString().slice(0, 10)}.csv`;
-  a.click();
-  URL.revokeObjectURL(url);
+const DATE_RANGES = [
+  { label: 'All time', value: '' },
+  { label: 'Last 7 days', value: '7' },
+  { label: 'Last 30 days', value: '30' },
+  { label: 'Last 3 months', value: '90' },
+  { label: 'Last year', value: '365' },
+];
+
+const STATUS_FILTERS = [
+  { label: 'All', value: '' },
+  { label: 'Paid', value: 'success' },
+  { label: 'Pending', value: 'pending' },
+  { label: 'Failed', value: 'failed' },
+];
+
+const NO_FILTERS = { days: '', min_amount: '', status: '' };
+
+async function exportDonations(filters) {
+  const donations = await fetchAllPages(async (page) => {
+    const response = await donationService.getAdminDonations({ ...filters, page, page_size: 100 });
+    return { rows: response.data, totalPages: response.meta.pagination.total_pages };
+  });
+  downloadCSV(
+    'donations',
+    ['Donor', 'Campaign', 'Amount (GHS)', 'Phone', 'Frequency', 'Status', 'Date'],
+    donations.map((d) => [
+      d.donor_name || 'Anonymous',
+      d.campaign_title,
+      Number(d.amount),
+      d.phone_number,
+      d.frequency,
+      d.status,
+      d.created_at.slice(0, 10),
+    ])
+  );
+}
+
+function periodLabel(period) {
+  const [year, month] = period.split('-');
+  if (!month) return year;
+  return new Date(Number(year), Number(month) - 1, 1).toLocaleDateString('en-GH', { month: 'short' });
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -116,10 +133,21 @@ export default function DonationAnalytics() {
   const stats = data?.data;
   const campaigns = campaignsData?.data ?? [];
 
-  const [chartPeriod, setChartPeriod] = useState('Monthly');
-  const [category, setCategory] = useState('All');
+  const [chartPeriod, setChartPeriod] = useState('monthly');
+  const [filters, setFilters] = useState(NO_FILTERS);
+  const [page, setPage] = useState(1);
+  const [isExporting, setIsExporting] = useState(false);
   const [showCreateCampaign, setShowCreateCampaign] = useState(false);
-  const [showAllRecentDonations, setShowAllRecentDonations] = useState(false);
+  const {
+    data: donationsData,
+    isError: donationsFailed,
+    isLoading: donationsLoading,
+  } = useAdminDonations({ ...filters, page });
+
+  function changeFilter(name, value) {
+    setFilters((current) => ({ ...current, [name]: value }));
+    setPage(1);
+  }
 
   if (isLoading) {
     return (
@@ -144,33 +172,23 @@ export default function DonationAnalytics() {
     );
   }
 
-  const recentDonations = stats.recent_donations ?? [];
-  const recentDonationsPreview = showAllRecentDonations ? recentDonations : recentDonations.slice(0, 3);
+  const donations = donationsData?.data ?? [];
+  const pagination = donationsData?.meta?.pagination;
+  const chartData = (stats.trend?.[chartPeriod] ?? []).map((point) => ({
+    label: periodLabel(point.period),
+    amount: Number(point.amount),
+  }));
 
-  // Build chart data from real donations grouped by month (last 6 months)
-  // Since the backend doesn't have a monthly breakdown endpoint yet,
-  // we show what we have and leave room for future data
-  const chartData = (() => {
-    const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN',
-                    'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
-    const now = new Date();
-    return Array.from({ length: 6 }, (_, i) => {
-      const d = new Date(now.getFullYear(), now.getMonth() - 5 + i, 1);
-      const label = months[d.getMonth()];
-      // Aggregate from recent_donations for matching month
-      const amount = recentDonations
-        .filter((don) => {
-          const donDate = new Date(don.created_at);
-          return (
-            donDate.getFullYear() === d.getFullYear() &&
-            donDate.getMonth() === d.getMonth() &&
-            don.status === 'success'
-          );
-        })
-        .reduce((sum, don) => sum + parseFloat(don.amount ?? 0), 0);
-      return { month: label, amount };
-    });
-  })();
+  async function handleExport() {
+    setIsExporting(true);
+    try {
+      await exportDonations(filters);
+    } catch {
+      toast.error('Could not export the donations. Please try again.');
+    } finally {
+      setIsExporting(false);
+    }
+  }
 
   return (
     <div className="space-y-6">
@@ -196,21 +214,18 @@ export default function DonationAnalytics() {
       {/* ── Stat Cards ─────────────────────────────────────────────────── */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <StatCard
-          label="Total Donations"
+          label="Total Raised"
           value={`GHS ${Number(stats.total_raised ?? 0).toLocaleString()}`}
-          growth="12.5"
           styleIdx={0}
         />
         <StatCard
-          label="This Month's Revenue"
+          label="Raised This Month"
           value={`GHS ${Number(stats.monthly_raised ?? 0).toLocaleString()}`}
-          growth="5.4"
           styleIdx={1}
         />
         <StatCard
-          label="Active Donors"
-          value={(stats.total_donations ?? 0).toLocaleString()}
-          growth="8.2"
+          label="Donors"
+          value={(stats.donor_count ?? 0).toLocaleString()}
           styleIdx={2}
         />
       </div>
@@ -222,14 +237,16 @@ export default function DonationAnalytics() {
           <div className="flex items-start justify-between mb-4">
             <div>
               <h3 className="font-black text-slate-900 text-sm">Donation Trends</h3>
-              <p className="text-xs text-slate-400">Monthly revenue for the last 6 months</p>
+              <p className="text-xs text-slate-400">{chartPeriod === 'monthly'
+                  ? 'Raised in each of the last 6 months'
+                  : 'Raised in each of the last 5 years'}</p>
             </div>
             <div className="flex gap-1 bg-slate-100 rounded-lg p-0.5">
-              {['Monthly', 'Yearly'].map((p) => (
+              {['monthly', 'yearly'].map((p) => (
                 <button
                   key={p}
                   onClick={() => setChartPeriod(p)}
-                  className={`text-xs font-semibold px-3 py-1.5 rounded-md transition-all ${
+                  className={`text-xs font-semibold px-3 py-1.5 rounded-md capitalize transition-all ${
                     chartPeriod === p
                       ? 'bg-white shadow text-slate-900'
                       : 'text-slate-500 hover:text-slate-700'
@@ -241,7 +258,7 @@ export default function DonationAnalytics() {
             </div>
           </div>
           <ResponsiveContainer width="100%" height={200}>
-            <AreaChart data={chartData} margin={{ top: 4, right: 4, bottom: 0, left: -20 }}>
+            <AreaChart data={chartData} margin={{ top: 4, right: 4, bottom: 0, left: 0 }}>
               <defs>
                 <linearGradient id="donGrad" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="5%" stopColor="#10b981" stopOpacity={0.2} />
@@ -249,7 +266,7 @@ export default function DonationAnalytics() {
                 </linearGradient>
               </defs>
               <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
-              <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#94a3b8' }} axisLine={false} tickLine={false} />
+              <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#94a3b8' }} axisLine={false} tickLine={false} />
               <YAxis tick={{ fontSize: 11, fill: '#94a3b8' }} axisLine={false} tickLine={false} />
               <Tooltip content={<ChartTooltip />} />
               <Area
@@ -265,23 +282,27 @@ export default function DonationAnalytics() {
           </ResponsiveContainer>
         </div>
 
-        {/* Quick Filters */}
+        {/* Filters for the donations table below */}
         <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
-          <h3 className="font-black text-slate-900 text-sm">Quick Filters</h3>
+          <h3 className="font-black text-slate-900 text-sm">Filter donations</h3>
 
           <div className="space-y-1">
-            <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+            <label htmlFor="donation-days" className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
               Date Range
             </label>
-            <select className="w-full border-2 border-slate-200 rounded-xl px-3 py-2.5 text-sm text-slate-700 focus:outline-none focus:border-emerald-500 transition-colors">
-              {['Last 7 Days', 'Last 30 Days', 'Last 3 Months', 'Last Year'].map((r) => (
-                <option key={r}>{r}</option>
+            <select
+              id="donation-days"
+              value={filters.days}
+              onChange={(e) => changeFilter('days', e.target.value)}
+              className="w-full border-2 border-slate-200 rounded-xl px-3 py-2.5 text-sm text-slate-700 focus:outline-none focus:border-emerald-500 transition-colors">
+              {DATE_RANGES.map((range) => (
+                <option key={range.label} value={range.value}>{range.label}</option>
               ))}
             </select>
           </div>
 
           <div className="space-y-1">
-            <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+            <label htmlFor="donation-min" className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
               Min Amount
             </label>
             <div className="relative">
@@ -289,7 +310,11 @@ export default function DonationAnalytics() {
                 GHS
               </span>
               <input
+                id="donation-min"
                 type="number"
+                min="0"
+                value={filters.min_amount}
+                onChange={(e) => changeFilter('min_amount', e.target.value)}
                 placeholder="0"
                 className="w-full border-2 border-slate-200 rounded-xl pl-10 pr-4 py-2.5 text-sm focus:outline-none focus:border-emerald-500 transition-colors"
               />
@@ -297,33 +322,33 @@ export default function DonationAnalytics() {
           </div>
 
           <div className="space-y-1">
-            <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-              Category
-            </label>
+            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+              Status
+            </p>
             <div className="flex gap-2 flex-wrap">
-              {['All', 'Monthly', 'One-time'].map((c) => (
+              {STATUS_FILTERS.map((option) => (
                 <button
-                  key={c}
-                  onClick={() => setCategory(c)}
+                  key={option.label}
+                  aria-pressed={filters.status === option.value}
+                  onClick={() => changeFilter('status', option.value)}
                   className={`text-xs font-bold px-3 py-1.5 rounded-full border-2 transition-all ${
-                    category === c
+                    filters.status === option.value
                       ? 'bg-emerald-500 text-white border-emerald-500 shadow-sm'
                       : 'border-slate-200 text-slate-600 hover:border-emerald-300'
                   }`}
                 >
-                  {c}
+                  {option.label}
                 </button>
               ))}
             </div>
           </div>
 
-          <motion.button
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-            className="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-2.5 rounded-xl text-sm transition-colors shadow-md shadow-emerald-500/20"
+          <button
+            onClick={() => { setFilters(NO_FILTERS); setPage(1); }}
+            className="w-full border-2 border-slate-200 hover:bg-slate-50 text-slate-600 font-bold py-2.5 rounded-xl text-sm transition-colors"
           >
-            Apply Filters
-          </motion.button>
+            Clear Filters
+          </button>
         </div>
       </div>
 
@@ -364,22 +389,28 @@ export default function DonationAnalytics() {
       {/* ── Recent Donations table ─────────────────────────────────────── */}
       <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100">
-          <h3 className="font-black text-slate-900 text-sm">Recent Donations</h3>
+          <h3 className="font-black text-slate-900 text-sm">Donations</h3>
           <button
-            onClick={() => exportCSV(recentDonations)}
-            className="flex items-center gap-1 text-emerald-600 text-xs font-bold hover:text-emerald-700 transition-colors"
+            onClick={handleExport}
+            disabled={isExporting || !donations.length}
+            className="disabled:opacity-40 flex items-center gap-1 text-emerald-600 text-xs font-bold hover:text-emerald-700 transition-colors"
           >
             <Icon name='download' className='text-sm' />
-            Export CSV
+            {isExporting ? 'Exporting…' : 'Export CSV'}
           </button>
         </div>
 
-        {recentDonations.length === 0 ? (
+        {donationsLoading || donationsFailed ? (
+          <p className="py-16 text-center text-slate-400 text-sm font-medium">
+            {donationsFailed ? 'Unable to load the donations.' : 'Loading donations…'}
+          </p>
+        ) : donations.length === 0 ? (
           <div className="py-16 text-center space-y-2">
             <Icon name='payments' className='text-slate-200 text-5xl block' />
-            <p className="text-slate-400 text-sm font-medium">No donations yet.</p>
-            <p className="text-slate-300 text-xs">
-              Create a campaign and share it to start receiving donations.
+            <p className="text-slate-400 text-sm font-medium">
+              {Object.values(filters).some(Boolean)
+                ? 'No donations match these filters.'
+                : 'No donations yet. Create a campaign and share it to start receiving donations.'}
             </p>
           </div>
         ) : (
@@ -387,7 +418,7 @@ export default function DonationAnalytics() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-slate-50">
-                  {['Donor', 'Amount', 'Date', 'Category', 'Status', 'Action'].map((h) => (
+                  {['Donor', 'Campaign', 'Amount', 'Date', 'Frequency', 'Status'].map((h) => (
                     <th
                       key={h}
                       className="px-6 py-3 text-left text-[10px] font-bold text-slate-400 uppercase tracking-widest"
@@ -398,7 +429,7 @@ export default function DonationAnalytics() {
                 </tr>
               </thead>
               <tbody>
-                {recentDonationsPreview.map((d, idx) => (
+                {donations.map((d, idx) => (
                   <motion.tr
                     key={d.id ?? idx}
                     initial={{ opacity: 0, x: -8 }}
@@ -409,15 +440,16 @@ export default function DonationAnalytics() {
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
                         <div className="w-8 h-8 rounded-full bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center text-white text-[11px] font-black shrink-0 group-hover:scale-105 transition-transform duration-300">
-                          {(d.donor_name ?? 'A').slice(0, 2).toUpperCase()}
+                          {(d.donor_name || 'A').slice(0, 2).toUpperCase()}
                         </div>
                         <div>
                           <p className="font-semibold text-slate-900 text-xs">
-                            {d.donor_name ?? 'Anonymous'}
+                            {d.donor_name || 'Anonymous'}
                           </p>
                         </div>
                       </div>
                     </td>
+                    <td className="px-6 py-4 text-slate-500 text-xs">{d.campaign_title}</td>
                     <td className="px-6 py-4 font-black text-slate-900 text-sm">
                       GHS {Number(d.amount).toLocaleString()}
                     </td>
@@ -440,11 +472,6 @@ export default function DonationAnalytics() {
                         {d.status}
                       </span>
                     </td>
-                    <td className="px-6 py-4">
-                      <button className="w-7 h-7 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-400 hover:text-slate-600 transition-colors">
-                        <Icon name='more_vert' className='text-base' />
-                      </button>
-                    </td>
                   </motion.tr>
                 ))}
               </tbody>
@@ -454,20 +481,28 @@ export default function DonationAnalytics() {
 
         <div className="px-6 py-3 border-t border-slate-100 flex items-center justify-between">
           <span className="text-xs text-slate-400">
-            Showing {recentDonationsPreview.length} of {stats.total_donations ?? 0} donations
+            Showing {donations.length} of {pagination?.count ?? 0} donations
           </span>
           <div className="flex items-center gap-2">
-            {recentDonations.length > 3 && (
-              <button
-                onClick={() => setShowAllRecentDonations((prev) => !prev)}
-                className="text-xs font-semibold text-primary hover:underline"
-              >
-                {showAllRecentDonations ? 'Show less' : 'See more donations'}
-              </button>
+            {pagination?.total_pages > 1 && (
+              <>
+                <button
+                  onClick={() => setPage(page - 1)}
+                  disabled={page <= 1}
+                  className="text-xs font-semibold text-primary hover:underline disabled:opacity-40"
+                >
+                  Previous
+                </button>
+                <span className="text-xs text-slate-400">Page {page} of {pagination.total_pages}</span>
+                <button
+                  onClick={() => setPage(page + 1)}
+                  disabled={page >= pagination.total_pages}
+                  className="text-xs font-semibold text-primary hover:underline disabled:opacity-40"
+                >
+                  Next
+                </button>
+              </>
             )}
-            <Link to="/admin/donations" className="text-xs font-medium text-slate-500 hover:text-primary">
-              Open page
-            </Link>
           </div>
         </div>
       </div>

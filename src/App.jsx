@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { queryClient } from '@lib/query-client';
 import { Suspense, lazy } from 'react';
 import ErrorBoundary from '@components/ErrorBoundary';
 import { Toaster } from '@shared/components/ui/Toast';
@@ -170,38 +171,6 @@ const PageLoader = () => (
   </div>
 );
 
-// Create React Query client.
-//
-// Throttle-safety: 429 responses MUST NOT trigger retries. The whole point of
-// 429 is "stop". Retrying compounds the bucket overflow and chains into 2566s
-// cool-off windows observed in production. Use the Retry-After response header
-// as the delay when present so retries land after the limit expires.
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      retry: (failureCount, error) => {
-        const status = error?.response?.status ?? error?.status;
-        if (status === 429 || status === 401 || status === 403) return false;
-        return failureCount < 1;
-      },
-      retryDelay: (attemptIndex, error) => {
-        const retryAfter = Number(error?.response?.headers?.['retry-after']);
-        if (Number.isFinite(retryAfter) && retryAfter > 0) {
-          // Cap at 60s — anything longer, surface the error instead.
-          return Math.min(retryAfter * 1000, 60_000);
-        }
-        return Math.min(1000 * 2 ** attemptIndex, 30000);
-      },
-      refetchOnWindowFocus: false,
-      // Default 5 min stale window. Per-hook overrides allowed for hot data.
-      staleTime: 5 * 60 * 1000,
-      gcTime: 10 * 60 * 1000,
-    },
-    mutations: {
-      retry: 0, // Never auto-retry mutations (form submits, payments, etc.)
-    },
-  },
-});
 
 // Mounted inside BrowserRouter so useLocation works. Wraps the global
 // hooks the role-switcher needs (plan 18-03).

@@ -18,9 +18,7 @@ let mockAcceptState = { isPending: false };
 
 vi.mock('@modules/admin-role/hooks/useAdminRole', () => ({
   useAcceptInvite: () => ({
-    mutate: (token, opts) => {
-      mockAcceptMutate(token, opts);
-    },
+    mutateAsync: mockAcceptMutate,
     ...mockAcceptState,
   }),
 }));
@@ -56,24 +54,20 @@ describe('AdminInviteAcceptPage', () => {
   });
 
   it('shows success card on accept', async () => {
-    mockAcceptMutate.mockImplementation((_, opts) => opts?.onSuccess?.());
+    mockAcceptMutate.mockResolvedValue({ success: true });
     wrap(nextToken());
     expect(await screen.findByText(/You're now an admin/i)).toBeInTheDocument();
   });
 
   it('shows email-mismatch card', async () => {
-    mockAcceptMutate.mockImplementation((_, opts) =>
-      opts?.onError?.({ code: 'email_mismatch' }),
-    );
+    mockAcceptMutate.mockRejectedValue({ code: 'email_mismatch' });
     wrap(nextToken());
     expect(await screen.findByText(/Wrong account/i)).toBeInTheDocument();
     expect(screen.getByText(/Sign out and log in with the invited email/i)).toBeInTheDocument();
   });
 
   it('shows generic invalid card on bad token', async () => {
-    mockAcceptMutate.mockImplementation((_, opts) =>
-      opts?.onError?.({ code: 'invalid' }),
-    );
+    mockAcceptMutate.mockRejectedValue({ code: 'invalid' });
     wrap(nextToken());
     expect(await screen.findByText(/Invite no longer valid/i)).toBeInTheDocument();
   });

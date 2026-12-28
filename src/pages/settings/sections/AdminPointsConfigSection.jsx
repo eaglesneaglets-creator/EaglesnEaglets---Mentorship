@@ -28,7 +28,7 @@ function ConfigRow({ config }) {
   const [description, setDescription] = useState(config.description || '');
 
   const dirty =
-    pointsValue !== config.points_value ||
+    Number(pointsValue) !== config.points_value ||
     isActive !== config.is_active ||
     description !== (config.description || '');
 

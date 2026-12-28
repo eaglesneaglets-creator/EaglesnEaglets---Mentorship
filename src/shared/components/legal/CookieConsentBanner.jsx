@@ -40,9 +40,9 @@ const CookieConsentBanner = () => {
     <div
       role="region"
       aria-label="Cookie notice"
-      className="ios-cookie-notice fixed inset-x-0 bottom-0 z-50 px-3 pb-3 sm:px-4 sm:pb-4"
+      className="ios-cookie-notice pointer-events-none fixed inset-x-0 bottom-0 z-50 px-3 pb-3 sm:px-4 sm:pb-4"
     >
-      <div className="mx-auto max-w-3xl rounded-xl border border-border bg-white/95 backdrop-blur-md shadow-lg p-4 sm:flex sm:items-center sm:gap-4">
+      <div className="pointer-events-auto mx-auto max-w-3xl rounded-xl border border-border bg-white/95 backdrop-blur-md shadow-lg p-4 sm:flex sm:items-center sm:gap-4">
         <p className="text-sm text-text-secondary">
           We use essential cookies to run the platform. See our{' '}
           <Link to="/privacy" className="text-primary font-medium hover:underline">Privacy Policy</Link>.

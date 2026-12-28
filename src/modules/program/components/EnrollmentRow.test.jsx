@@ -30,7 +30,7 @@ describe('EnrollmentRow', () => {
     });
 
     it('active: Complete enabled when all objectives done', () => {
-        const done = { ...baseEnrollment, objectives_completed: 3, objectives_count: 3 };
+        const done = { ...baseEnrollment, can_complete: true, objectives_completed: 3, objectives_count: 3 };
         render(<EnrollmentRow enrollment={done} variant="active" />);
         expect(screen.getByRole('button', { name: 'Complete' })).not.toBeDisabled();
     });
@@ -50,5 +50,18 @@ describe('EnrollmentRow', () => {
         render(<EnrollmentRow enrollment={baseEnrollment} variant="pending" isPending />);
         expect(screen.getByRole('button', { name: 'Approve' })).toBeDisabled();
         expect(screen.getByRole('button', { name: 'Reject' })).toBeDisabled();
+    });
+});
+
+describe('EnrollmentRow exit request', () => {
+    it('shows who asked to leave and why', () => {
+        const request = {
+            id: 9,
+            requested_by_details: { first_name: 'Ama', last_name: 'Osei' },
+            reason: 'Starting a new job',
+        };
+        render(<EnrollmentRow enrollment={request} variant="exit" />);
+        expect(screen.getByText('Ama Osei')).toBeInTheDocument();
+        expect(screen.getByText('Starting a new job')).toBeInTheDocument();
     });
 });

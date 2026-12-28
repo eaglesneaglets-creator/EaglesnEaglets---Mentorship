@@ -433,7 +433,7 @@ export const MyEagletsSection = ({ embedded = false, nestId: providedNestId = nu
     (m) => (m.status === 'active' || m.status === 'approved')
   ).length;
   const avgProgress = totalEaglets
-    ? Math.round(allEaglets.reduce((sum, m) => sum + (m.progress ?? 0), 0) / totalEaglets)
+    ? Math.round(allEaglets.reduce((sum, m) => sum + (m.progress_percentage ?? m.progress ?? 0), 0) / totalEaglets)
     : 0;
 
   const isLoading =

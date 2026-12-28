@@ -4,7 +4,7 @@
  * Query key factory + typed hooks for campaigns, donations, and admin stats.
  */
 
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query';
 import donationService from '../services/donation-service';
 
 // ---------------------------------------------------------------------------
@@ -17,6 +17,7 @@ export const donationKeys = {
   campaign: (id) => [...donationKeys.all, 'campaign', id],
   status: (donationId) => [...donationKeys.all, 'status', donationId],
   myDonations: () => [...donationKeys.all, 'my-donations'],
+  adminDonations: (params) => [...donationKeys.all, 'admin-donations', params],
   adminStats: () => [...donationKeys.all, 'admin-stats'],
 };
 
@@ -85,5 +86,14 @@ export function useAdminDonationStats({ enabled = true } = {}) {
     enabled,
     staleTime: 60 * 1000,
     refetchInterval: 60 * 1000, // auto-refresh every minute
+  });
+}
+
+export function useAdminDonations(params) {
+  return useQuery({
+    queryKey: donationKeys.adminDonations(params),
+    queryFn: () => donationService.getAdminDonations(params),
+    placeholderData: keepPreviousData,
+    staleTime: 60 * 1000,
   });
 }

@@ -6,9 +6,8 @@
 import { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import DashboardLayout from '../../shared/components/layout/DashboardLayout';
-import { useNestDetail, useNestMembers, useEnrollNest } from '../../modules/nest/hooks/useNests';
+import { useNestDetail, useEnrollNest } from '../../modules/nest/hooks/useNests';
 import AnimatedCounter from '../../shared/components/ui/AnimatedCounter';
-import AvatarGroup from '../../shared/components/ui/AvatarGroup';
 import StatusBadge from '../../shared/components/ui/StatusBadge';
 import RequestSentSuccess from '../../modules/nest/components/RequestSentSuccess';
 
@@ -28,18 +27,17 @@ const BENEFITS = [
 const NestJoinDetailPage = () => {
     const { nestId } = useParams();
     const { data: nestResponse, isLoading } = useNestDetail(nestId);
-    const { data: membersResponse } = useNestMembers(nestId);
     const joinMutation = useEnrollNest(nestId);
 
     const [message, setMessage] = useState('');
     const [showSuccess, setShowSuccess] = useState(false);
 
     const nest = nestResponse?.data || nestResponse || {};
-    const mentor = nest.mentor_details || nest.mentor || {};
-    const members = membersResponse?.data || membersResponse?.results || [];
+    const mentor = nest.eagle_details || nest.mentor_details || nest.mentor || {};
+    // No members fetch — non-members get 403 on /nests/{id}/members/.
     const mentorName = mentor.first_name ? `${mentor.first_name} ${mentor.last_name || ''}`.trim() : nest.name || 'Mentor';
     const focusArea = nest.industry_focus || nest.focus_area || 'General Mentorship';
-    const memberCount = nest.member_count || nest.members_count || members.length || 0;
+    const memberCount = nest.member_count || nest.members_count || 0;
     const maxMembers = nest.max_members || 20;
     const isFull = memberCount >= maxMembers;
     const spotsLeft = maxMembers - memberCount;
@@ -263,13 +261,10 @@ const NestJoinDetailPage = () => {
                         {/* Community preview */}
                         <div className="bg-white rounded-2xl border border-slate-200/60 p-6">
                             <h2 className="font-bold text-slate-900 text-sm mb-4">Community</h2>
-                            {members.length > 0 ? (
-                                <>
-                                    <AvatarGroup users={members} max={8} size="md" className="mb-3" />
-                                    <p className="text-xs text-slate-500">
-                                        {memberCount} member{memberCount !== 1 ? 's' : ''} already learning together
-                                    </p>
-                                </>
+                            {memberCount > 0 ? (
+                                <p className="text-xs text-slate-500">
+                                    {memberCount} member{memberCount !== 1 ? 's' : ''} already learning together
+                                </p>
                             ) : (
                                 <div className="text-center py-4">
                                     <Icon name='group_add' className='text-slate-300 text-3xl mb-2' />

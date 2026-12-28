@@ -271,6 +271,20 @@ export const useAuthStore = create(
         },
 
         /**
+         * Record the server's current profile (KYC) status.
+         *
+         * `user` is persisted, so after an admin decision its kyc_status is
+         * stale. Pages that read the live status must update it here BEFORE
+         * navigating on it, or AuthGuard sends the user straight back.
+         */
+        syncKycStatus: (status) => {
+          const { user } = get();
+          if (user && status && user.kyc_status !== status) {
+            set({ user: { ...user, kyc_status: status } });
+          }
+        },
+
+        /**
          * Update user profile
          */
         updateProfile: async (data) => {

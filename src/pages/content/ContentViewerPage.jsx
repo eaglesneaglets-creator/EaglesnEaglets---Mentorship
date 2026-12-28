@@ -138,13 +138,19 @@ const ContentViewerPage = () => {
     };
 
     const handleMarkComplete = () => {
+        if (!activeItem?.id) return;
         setIsSaving(true);
-        setProgressPercentage(100);
-        syncProgressToServer(100, 0, true);
-        setTimeout(() => {
-            setIsSaving(false);
-            toast.success("Activity marked as complete!");
-        }, 800);
+        updateProgress(
+            { itemId: activeItem.id, data: { progress_percentage: 100, watch_duration_seconds: 0 } },
+            {
+                // useUpdateProgress reports failures itself.
+                onSuccess: () => {
+                    setProgressPercentage(100);
+                    toast.success("Activity marked as complete!");
+                },
+                onSettled: () => setIsSaving(false),
+            },
+        );
     };
 
     // Reset progress when switching items

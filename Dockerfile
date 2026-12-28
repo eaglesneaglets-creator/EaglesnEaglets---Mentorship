@@ -21,11 +21,13 @@ COPY . .
 # Build arguments passed at build time (e.g. from railway.json buildArgs)
 ARG VITE_API_URL
 ARG VITE_APP_NAME="Eagles & Eaglets"
-ARG VITE_PAYSTACK_PUBLIC_KEY
+ARG VITE_SENTRY_DSN
+ARG VITE_STORE_ENABLED
 
 ENV VITE_API_URL=$VITE_API_URL \
     VITE_APP_NAME=$VITE_APP_NAME \
-    VITE_PAYSTACK_PUBLIC_KEY=$VITE_PAYSTACK_PUBLIC_KEY
+    VITE_SENTRY_DSN=$VITE_SENTRY_DSN \
+    VITE_STORE_ENABLED=$VITE_STORE_ENABLED
 
 RUN npm run build
 
@@ -56,6 +58,7 @@ RUN rm -rf /usr/share/nginx/html/*
 COPY --from=builder /app/dist /usr/share/nginx/html
 
 COPY nginx-http.conf /etc/nginx/conf.d/00-http.conf
+COPY nginx-security-headers.conf /etc/nginx/security-headers.conf
 COPY nginx.conf /etc/nginx/conf.d/default.conf.template
 
 RUN addgroup -g 1000 -S appgroup && \

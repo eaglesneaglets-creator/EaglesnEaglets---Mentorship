@@ -53,7 +53,8 @@ export default defineConfig(({ mode }) => {
     plugins: [
       react(),
       tailwindcss(),
-      visualizer({ filename: 'dist/stats.html', gzipSize: true, brotliSize: true }),
+      // Outside dist/, which is served publicly.
+      visualizer({ filename: 'stats.html', gzipSize: true, brotliSize: true }),
     ],
 
     // Drop console/debugger in production transforms (must be top-level, not under build)

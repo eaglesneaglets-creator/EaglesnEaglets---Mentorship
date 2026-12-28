@@ -4,6 +4,7 @@ import { toast } from '@shared/components/ui/toast-utils';
 import NotificationService from '../services/notification-service';
 import { useWebSocket } from '@hooks/useWebSocket';
 import { useAuthStore } from '@store';
+import { refreshUnreadChats } from '@modules/chat/hooks/useChat';
 
 const notificationKeys = {
     all: ['notifications'],
@@ -63,10 +64,14 @@ export const useNotificationSocket = ({ enabled: externalEnabled = true } = {}) 
     const { user, accessToken } = useAuthStore();
 
     const onMessage = useCallback((data) => {
-        // Only handle messages with a notification payload
-        if (!data?.data?.title) return;
+        if (data?.event === 'chat.unread') {
+            refreshUnreadChats(queryClient, data.conversation);
+            return;
+        }
 
-        const notification = data.data;
+        // The consumer sends the notification itself, not wrapped in `data`.
+        const notification = data;
+        if (!notification?.title) return;
 
         // Update unread count in cache for instant badge update
         queryClient.setQueryData(notificationKeys.unread(), (old) => {
@@ -87,7 +92,7 @@ export const useNotificationSocket = ({ enabled: externalEnabled = true } = {}) 
         }
 
         // Show toast notification
-        toast(notification.title, {
+        toast.info(notification.title, {
             icon: '🔔',
             duration: 4000,
         });

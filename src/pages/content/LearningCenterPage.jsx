@@ -122,10 +122,10 @@ const ContentCard = ({ module, onClick, onAddItem, onEdit, onDelete, onAddQuiz, 
                             name='quiz'
                             className='text-[16px] text-slate-400 group-hover/btn:text-amber-500' />
                     </button>
-                    <button onClick={(e) => { e.stopPropagation(); onAddItem?.(); }} title="Analytics"
+                    <button onClick={(e) => { e.stopPropagation(); onAddItem?.(); }} title="Add content item"
                         className="w-8 h-8 rounded-lg bg-slate-50 hover:bg-primary/10 flex items-center justify-center transition-colors group/btn">
                         <Icon
-                            name='bar_chart'
+                            name='add'
                             className='text-[16px] text-slate-400 group-hover/btn:text-primary' />
                     </button>
                     <button onClick={(e) => { e.stopPropagation(); onDelete?.(); }} title="Delete"
@@ -268,13 +268,15 @@ const AssignmentCard = ({ module, onClick, onTakeQuiz, delay = 0 }) => {
                             whileHover={quizUnlocked ? { scale: 1.01 } : {}}
                             whileTap={quizUnlocked ? { scale: 0.98 } : {}}
                             onClick={quizUnlocked ? onTakeQuiz : undefined}
-                            title={quizUnlocked ? 'Take Quiz' : 'Complete 50% of resources first'}
+                            aria-disabled={!quizUnlocked}
+                            title={quizUnlocked ? 'Take the quiz' : 'Get at least halfway through every lesson first'}
                             className={`px-3 py-2.5 rounded-xl text-sm font-bold flex items-center gap-1 transition-all ${quizUnlocked
                                 ? 'bg-amber-500 text-white hover:bg-amber-600 shadow-md shadow-amber-200'
                                 : 'bg-slate-100 text-slate-400 cursor-not-allowed'
                                 }`}
                         >
-                            <Icon name='quiz' className='text-base' />
+                            <Icon name={quizUnlocked ? 'quiz' : 'lock'} className='text-base' />
+                            Quiz
                         </motion.button>
                     )}
                 </div>

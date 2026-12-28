@@ -36,7 +36,11 @@ export const useCreateProduct = () => {
 export const useUpdateProduct = () => {
     const qc = useQueryClient();
     return useMutation({
-        mutationFn: ({ id, data, images }) => StoreService.updateProduct(id, { data, images }),
+        mutationFn: async ({ id, data, images, removedImageIds = [] }) => {
+            const updated = await StoreService.updateProduct(id, { data, images });
+            await Promise.all(removedImageIds.map((imageId) => StoreService.deleteProductImage(id, imageId)));
+            return updated;
+        },
         onSuccess: () => qc.invalidateQueries({ queryKey: storeKeys.all }),
     });
 };

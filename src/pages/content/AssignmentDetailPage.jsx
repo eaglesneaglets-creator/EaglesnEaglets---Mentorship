@@ -73,10 +73,10 @@ const AssignmentDetailPage = () => {
     const [errorMessage, setErrorMessage] = useState('');
 
     // Submission state
-    const latestSubmission = assignment.submissions?.[0] || assignment.latest_submission;
-    const submissionStatus = latestSubmission?.status || assignment.status || 'not_started';
+    const latestSubmission = assignment.latest_submission;
+    const submissionStatus = latestSubmission?.status || 'not_started';
     const statusCfg = STATUS_MAP[submissionStatus] || STATUS_MAP.not_started;
-    const isSubmitted = submissionStatus === 'submitted' || submissionStatus === 'graded';
+    const canSubmit = (assignment.submissions_left ?? 1) > 0;
 
     // Assignment ID badge
     const assignmentId = assignment.id ? `#ASG-${String(assignment.id).slice(-4).padStart(4, '0')}` : null;
@@ -272,13 +272,13 @@ const AssignmentDetailPage = () => {
                                         </div>
 
                                         {/* Grade */}
-                                        {latestSubmission.grade != null && (
+                                        {latestSubmission.grade && (
                                             <div className="p-4 bg-emerald-50 rounded-xl border border-emerald-200 flex items-center gap-3">
                                                 <div className="w-12 h-12 rounded-xl bg-emerald-100 flex items-center justify-center">
                                                     <Icon name='grade' className='text-emerald-600 text-[24px]' />
                                                 </div>
                                                 <div>
-                                                    <p className="text-sm font-bold text-emerald-700">Grade: {latestSubmission.grade}%</p>
+                                                    <p className="text-sm font-bold text-emerald-700">{submissionStatus === 'returned' ? 'Your mentor asked for changes' : `Grade: ${latestSubmission.grade}`}</p>
                                                     {latestSubmission.feedback && (
                                                         <p className="text-xs text-emerald-600/80 mt-0.5">{latestSubmission.feedback}</p>
                                                     )}
@@ -304,6 +304,13 @@ const AssignmentDetailPage = () => {
                                         Submit Your Work
                                     </h2>
 
+                                    {!canSubmit ? (
+                                        <p className="text-sm text-slate-500 leading-relaxed">
+                                            {submissionStatus === 'graded'
+                                                ? 'Your mentor has graded this assignment.'
+                                                : 'Your work is with your mentor for review.'}
+                                        </p>
+                                    ) : (
                                     <form onSubmit={handleSubmit} className="space-y-5">
                                         {/* File Upload */}
                                         <div
@@ -358,28 +365,22 @@ const AssignmentDetailPage = () => {
                                             whileHover={{ scale: 1.01 }}
                                             whileTap={{ scale: 0.98 }}
                                             type="submit"
-                                            disabled={submitMutation.isPending || !file || isSubmitted}
+                                            disabled={submitMutation.isPending || !file || !canSubmit}
                                             className="w-full py-3 bg-primary text-white font-bold text-sm rounded-xl shadow-lg shadow-primary/20 hover:bg-primary/90 transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none flex items-center justify-center gap-2"
                                         >
                                             {submitMutation.isPending ? (
                                                 <><Icon name='sync' className='animate-spin text-base' /> Submitting...</>
                                             ) : (
-                                                'Submit Assignment'
+                                                latestSubmission ? 'Submit Again' : 'Submit Assignment'
                                             )}
                                         </motion.button>
-
-                                        {/* Request Late Submission */}
-                                        <button type="button"
-                                            className="w-full py-2.5 text-primary text-sm font-semibold rounded-xl border border-primary/20 hover:bg-primary/5 transition-all flex items-center justify-center gap-2">
-                                            <Icon name='schedule' className='text-base' />
-                                            Request Late Submission
-                                        </button>
 
                                         {/* Disclaimer */}
                                         <p className="text-[11px] text-slate-400 text-center leading-relaxed italic">
                                             By submitting, you agree that this work is your own and adheres to the platform's academic integrity policies.
                                         </p>
                                     </form>
+                                    )}
                                 </div>
                             </motion.div>
                         </div>

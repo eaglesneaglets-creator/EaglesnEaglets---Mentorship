@@ -198,6 +198,7 @@ const OrderDetailModal = ({ orderId, onClose }) => {
                                             {[order.shipping_address.city, order.shipping_address.region].filter(Boolean).join(', ')}
                                         </p>
                                     )}
+                                    {order.shipping_address.phone && <p>{order.shipping_address.phone}</p>}
                                     {order.shipping_address.country && (
                                         <p>
                                             {order.shipping_address.country}

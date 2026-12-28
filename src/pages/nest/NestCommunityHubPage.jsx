@@ -168,7 +168,7 @@ const NestCommunityHubPage = () => {
     const program = Array.isArray(programs) ? programs[0] : programs;
 
     const { data: pendingData } = useEnrollments(
-        isOwner ? { nest_id: nestId, status: 'pending' } : null
+        isOwner ? { nest: nestId, status: 'pending' } : null
     );
     const pendingList = pendingData?.data || pendingData?.results || pendingData || [];
     const pendingCount = Array.isArray(pendingList) ? pendingList.length : 0;

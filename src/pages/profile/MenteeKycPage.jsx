@@ -2,13 +2,14 @@ import { useNavigate, Navigate } from 'react-router-dom';
 import { useAuthStore } from '@store';
 import { profileService } from '../../modules/profile/services/profile-service';
 import KycFlow from '../../modules/kyc/KycFlow';
+import { savedProfileProps } from '../../modules/kyc/utils/saved-profile';
 import { useKycRouteGuard } from '../../modules/kyc/hooks/useKycRouteGuard';
 import { toast } from '@shared/components/ui/toast-utils';
 
 export default function MenteeKycPage() {
     const { user } = useAuthStore();
     const navigate = useNavigate();
-    const { isLoading, redirectTo } = useKycRouteGuard('mentee');
+    const { isLoading, redirectTo, profile } = useKycRouteGuard('mentee');
 
     const handleSubmit = async (data, files) => {
         if (files.picture) {
@@ -45,9 +46,7 @@ export default function MenteeKycPage() {
             role="mentee"
             onSubmit={handleSubmit}
             onComplete={() => navigate('/pending-approval', { replace: true })}
-            defaultValues={{
-                full_name: user?.full_name || '',
-            }}
+            {...savedProfileProps(profile, user, 'mentee')}
         />
     );
 }

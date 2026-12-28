@@ -55,6 +55,14 @@ const donationService = {
   /** Authenticated user's donation history */
   getMyDonations: () => apiClient.get('/donations/my-donations/'),
 
+  /** Every donation, newest first. Admin only. Filters: days, min_amount, status, page, page_size */
+  getAdminDonations: (params = {}) => {
+    const query = new URLSearchParams(
+      Object.entries(params).filter(([, value]) => value != null && value !== '')
+    ).toString();
+    return apiClient.get(`/donations/admin/donations/${query ? `?${query}` : ''}`);
+  },
+
   /** Admin aggregate stats */
   getAdminStats: () => apiClient.get('/donations/admin/stats/'),
 };

@@ -76,7 +76,7 @@ const AdminNestDetailPage = () => {
     setMenuOpen(false);
     setConfirm({
       title: 'Archive nest?',
-      message: `Archive "${nest.name}"? Members lose access and it moves to the archived list. This can be reversed by a superadmin.`,
+      message: `Archive "${nest.name}"? Members lose access and are free to join another nest. This cannot be undone here.`,
       confirmLabel: 'Archive',
       variant: 'danger',
       onConfirm: () =>

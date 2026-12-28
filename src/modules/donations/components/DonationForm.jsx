@@ -6,9 +6,11 @@
  */
 
 import { useState, useEffect } from 'react';
+import { createSubmissionKeys } from '@utils/submissionKey';
 import PropTypes from 'prop-types';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useInitiateDonation, useDonationStatus } from '../hooks/useDonations';
+import { useQueryClient } from '@tanstack/react-query';
+import { donationKeys, useInitiateDonation, useDonationStatus } from '../hooks/useDonations';
 import donationService from '../services/donation-service';
 import { useAuthStore } from '@store';
 
@@ -35,6 +37,7 @@ const STEP_OTP     = 'otp';
 const STEP_WAITING = 'waiting';
 const STEP_SUCCESS = 'success';
 const STEP_FAILED  = 'failed';
+const STEP_UNCONFIRMED = 'unconfirmed';
 
 export default function DonationForm({ campaignId }) {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
@@ -63,7 +66,9 @@ export default function DonationForm({ campaignId }) {
   const [receipt, setReceipt] = useState(null);
   const [otpRequiredNotice, setOtpRequiredNotice] = useState('');
   const [copiedRef, setCopiedRef] = useState(false);
+  const [submissionKeys] = useState(createSubmissionKeys);
 
+  const queryClient = useQueryClient();
   const initiate = useInitiateDonation();
 
   const {
@@ -73,6 +78,8 @@ export default function DonationForm({ campaignId }) {
   } = useDonationStatus(donationId, {
     enabled: step === STEP_WAITING,
   });
+
+  const finalAmount = isCustom ? parseFloat(customAmount) || 0 : selectedAmount;
 
   const polledStatus = statusData?.data?.status;
   if (step === STEP_WAITING && polledStatus === 'success') {
@@ -85,12 +92,19 @@ export default function DonationForm({ campaignId }) {
   }
   if (step === STEP_WAITING && polledStatus === 'failed') setStep(STEP_FAILED);
 
-  // Payment timeout: auto-fail after 4 minutes of waiting
+  // The campaign total shown beside the form includes this donation now.
+  useEffect(() => {
+    if (step === STEP_SUCCESS) {
+      queryClient.invalidateQueries({ queryKey: donationKeys.campaigns() });
+      queryClient.invalidateQueries({ queryKey: donationKeys.myDonations() });
+    }
+  }, [step, queryClient]);
+
+  // After 4 minutes the outcome is unknown, not failed: the donor may have paid.
   useEffect(() => {
     if (step !== STEP_WAITING) return undefined;
     const timer = setTimeout(() => {
-      setError('Payment timed out. The mobile money prompt may have expired.');
-      setStep(STEP_FAILED);
+      setStep(STEP_UNCONFIRMED);
     }, PAYMENT_TIMEOUT_MS);
     return () => clearTimeout(timer);
   }, [step]);
@@ -115,7 +129,7 @@ export default function DonationForm({ campaignId }) {
       if (s === 'pending' || s === 'processing') {
         try {
           const hubtelResult = await donationService.checkDonationStatus(donationId);
-          s = hubtelResult?.data?.data?.status;
+          s = hubtelResult?.data?.status;
         } catch (hubtelErr) {
           // Hubtel check failed, continue with database status
           console.warn('Hubtel status check failed:', hubtelErr);
@@ -142,8 +156,6 @@ export default function DonationForm({ campaignId }) {
       );
     }
   }
-
-  const finalAmount = isCustom ? parseFloat(customAmount) || 0 : selectedAmount;
 
   // ── OTP: send code ─────────────────────────────────────────────────────────
   async function handleSendOtp() {
@@ -201,11 +213,13 @@ export default function DonationForm({ campaignId }) {
       message: '',
     };
     if (network) payload.network = network;
+    payload.idempotency_key = submissionKeys.keyFor(payload);
     if (!isAuthenticated && resolvedToken) {
       payload.otp_token = resolvedToken;
     }
     try {
       const result = await initiate.mutateAsync(payload);
+      submissionKeys.settle();
       setDonationId(result.data.donation_id);
       setReceipt({
         reference: result.data.reference || '',
@@ -214,6 +228,7 @@ export default function DonationForm({ campaignId }) {
       });
       setStep(STEP_WAITING);
     } catch (err) {
+      submissionKeys.settle(err);
       const tokenErr = err?.details?.otp_token;
       const paymentErr = err?.details?.payment;
       const fallback = err?.message || 'Something went wrong. Please try again.';
@@ -459,6 +474,37 @@ export default function DonationForm({ campaignId }) {
         onDonateAgain={resetForNewDonation}
         onClose={closeSuccessModal}
       />
+    );
+  }
+
+  if (step === STEP_UNCONFIRMED) {
+    return (
+      <div className="bg-white rounded-2xl sm:rounded-3xl border border-amber-200 p-6 sm:p-10 text-center shadow-sm space-y-5">
+        <div>
+          <h3 className="text-xl font-black text-slate-900 mb-1">Payment Not Confirmed Yet</h3>
+          <p className="text-slate-500 text-sm">
+            If you approved the prompt, please do not pay again. Your donation will be recorded
+            as soon as your network confirms it.
+          </p>
+          {receipt?.reference && (
+            <p className="text-slate-500 text-xs mt-3">Reference: {receipt.reference}</p>
+          )}
+        </div>
+        <button
+          type="button"
+          onClick={() => setStep(STEP_WAITING)}
+          className="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-black text-sm py-3.5 rounded-2xl transition-colors"
+        >
+          Check Again
+        </button>
+        <button
+          type="button"
+          onClick={resetForNewDonation}
+          className="text-xs text-slate-400 hover:text-slate-600 transition-colors underline"
+        >
+          Start a new donation
+        </button>
+      </div>
     );
   }
 

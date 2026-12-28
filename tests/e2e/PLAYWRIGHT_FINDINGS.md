@@ -19,7 +19,7 @@ Both errors appeared after my own `browser_evaluate` test fetches:
 1. **`https://paystack.com/public/css/button.min.css` blocked by NotSameOrigin** — Paystack inline button stylesheet; happens on store pages even without admin testing. Low-priority third-party warning.
 2. **500 on `http://localhost:5173/api/v1/auth/me/`** — caused by my own `fetch('/api/v1/auth/me/')` call without baseURL during diagnostics. Vite proxied it incorrectly. Never fires in normal app code (app uses `apiClient` with absolute backend URL).
 
-## Mentee Session (thetechspace.gh@gmail.com)
+## Mentee Session (mentee test account)
 
 | Path | Status | Notes |
 |------|--------|-------|
@@ -36,7 +36,7 @@ Both errors appeared after my own `browser_evaluate` test fetches:
 - objectives_count: 1, objectives_completed: 0
 - mentee_level: Hatchling (level 1, 0/100 pts to next)
 
-## Mentor Session (gojofinn@gmail.com)
+## Mentor Session (mentor test account)
 
 | Path | Status | Notes |
 |------|--------|-------|
@@ -49,7 +49,7 @@ Both errors appeared after my own `browser_evaluate` test fetches:
 | /eagle/content | OK | "My Uploads · 0 Items" |
 | /eagle/content/upload | OK | Create Module form renders with all fields |
 
-## Admin Session (danieloppong757@proton.me)
+## Admin Session (admin test account)
 
 | Path | Status | Notes |
 |------|--------|-------|
