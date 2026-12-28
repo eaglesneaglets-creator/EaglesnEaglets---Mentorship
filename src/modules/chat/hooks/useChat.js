@@ -9,7 +9,6 @@ const chatKeys = {
     all: ['chat'],
     conversations: () => [...chatKeys.all, 'conversations'],
     messages: (convId) => [...chatKeys.all, 'messages', convId],
-    nestConversation: (nestId) => [...chatKeys.all, 'nest', nestId],
     contacts: () => [...chatKeys.all, 'contacts'],
 };
 
@@ -77,6 +76,16 @@ export const useCreateDM = () => {
         onError: (error) => {
             toast.error(error.message || 'Failed to start conversation');
         },
+    });
+};
+
+/** Opens a nest's group chat, which is created the first time. */
+export const useOpenNestChat = () => {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: (nestId) => ChatService.getNestConversation(nestId),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: chatKeys.conversations() }),
+        onError: (error) => toast.error(error.message || 'Could not open the group chat'),
     });
 };
 

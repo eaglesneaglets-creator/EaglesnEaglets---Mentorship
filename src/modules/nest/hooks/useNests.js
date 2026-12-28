@@ -78,8 +78,10 @@ export const useNestRequests = (id, filters = {}) => {
 
 export const useNestPosts = (id, filters = {}) => {
     return useQuery({
-        queryKey: nestKeys.posts(id),
+        // Filtered lists sit under the plain key, so invalidating it refreshes them too.
+        queryKey: Object.keys(filters).length ? [...nestKeys.posts(id), filters] : nestKeys.posts(id),
         queryFn: () => NestService.getPosts(id, filters),
+        placeholderData: (previous) => previous,
         enabled: !!id,
     });
 };
@@ -95,6 +97,27 @@ export const useNestEvents = (id, filters = {}) => {
 // ------------------------------------------------------------------
 // Mutations
 // ------------------------------------------------------------------
+
+const useEventMutation = (nestId, mutationFn) => {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn,
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: nestKeys.events(nestId) });
+            queryClient.invalidateQueries({ queryKey: ['analytics'] }); // "Upcoming sessions"
+        },
+    });
+};
+
+/** Creates an event, or changes it when `id` is given. */
+export const useSaveEvent = (nestId) => useEventMutation(nestId, ({ id, data }) =>
+    id ? NestService.updateEvent(nestId, id, data) : NestService.createEvent(nestId, data));
+
+export const useCancelEvent = (nestId) =>
+    useEventMutation(nestId, (id) => NestService.cancelEvent(nestId, id));
+
+export const useAttendEvent = (nestId) =>
+    useEventMutation(nestId, (id) => NestService.attendEvent(nestId, id));
 
 export const useUpdateNest = (id) => {
     const queryClient = useQueryClient();

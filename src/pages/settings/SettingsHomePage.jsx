@@ -1,7 +1,6 @@
 import { useEffect } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '@store';
-import { defaultSectionForRole } from './config/settingsNav';
 
 export default function SettingsHomePage() {
   const { user } = useAuthStore();
@@ -9,7 +8,7 @@ export default function SettingsHomePage() {
 
   useEffect(() => {
     if (user?.role) {
-      navigate(`/settings/${defaultSectionForRole(user.role)}`, { replace: true });
+      navigate('/settings/account', { replace: true });
     }
   }, [user?.role, navigate]);
 

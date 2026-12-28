@@ -19,6 +19,12 @@ import WelcomeTourHost from '../../shared/components/onboarding/WelcomeTourHost'
 
 import Icon from '@shared/components/ui/Icon';
 
+const EAGLET_SORTS = {
+  lowest: { label: 'Needs help first', compare: (a, b) => a.progress - b.progress },
+  highest: { label: 'Most progress first', compare: (a, b) => b.progress - a.progress },
+  name: { label: 'Name A–Z', compare: (a, b) => a.name.localeCompare(b.name) },
+};
+
 /**
  * Eaglet Performance Row
  */
@@ -243,7 +249,8 @@ const EagleDashboardPage = () => {
   const pendingRequests = dashboardData?.pending_requests || 0;
   const pointsAwarded = dashboardData?.points_awarded || 0;
   const eaglets = dashboardData?.eaglets || [];
-  const eagletsPreview = eaglets.slice(0, 3);
+  const [eagletSort, setEagletSort] = useState('lowest');
+  const eagletsPreview = [...eaglets].sort(EAGLET_SORTS[eagletSort].compare).slice(0, 3);
   const sessions = dashboardData?.upcoming_sessions || [];
   const sessionsPreview = sessions.slice(0, 3);
 
@@ -436,24 +443,16 @@ const EagleDashboardPage = () => {
             <div className="bg-white/80 backdrop-blur-sm rounded-2xl border border-slate-200/50 shadow-sm overflow-hidden hover:shadow-lg transition-shadow duration-500">
               <div className="p-4 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 sm:gap-0">
                 <h2 className="text-xl font-bold text-slate-900">Eaglet Performance</h2>
-                <div className="flex gap-2">
-                  <button
-                    disabled
-                    title="Coming soon"
-                    className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-500 bg-slate-100 rounded-lg opacity-60 cursor-not-allowed"
-                  >
-                    <Icon name='sort' className='text-sm' />
-                    Sort by
-                  </button>
-                  <button
-                    disabled
-                    title="Coming soon"
-                    className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-500 bg-slate-100 rounded-lg opacity-60 cursor-not-allowed"
-                  >
-                    <Icon name='filter_list' className='text-sm' />
-                    Filter
-                  </button>
-                </div>
+                <select
+                  aria-label="Sort eaglets"
+                  value={eagletSort}
+                  onChange={(e) => setEagletSort(e.target.value)}
+                  className="px-3 py-1.5 text-xs font-medium text-slate-600 bg-slate-100 rounded-lg border-0 focus:ring-2 focus:ring-primary/30"
+                >
+                  {Object.entries(EAGLET_SORTS).map(([value, { label }]) => (
+                    <option key={value} value={value}>{label}</option>
+                  ))}
+                </select>
               </div>
               {/* Mobile Card View */}
               <div className="sm:hidden p-3 flex flex-col gap-3">
@@ -558,30 +557,6 @@ const EagleDashboardPage = () => {
               )}
             </div>
 
-            {/* Featured Resource */}
-            <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary to-primary/80 text-white p-6 shadow-xl shadow-primary/20 group">
-              {/* Decorative Blur */}
-              <div className="absolute top-0 right-0 -mt-8 -mr-8 w-32 h-32 bg-amber-500/30 rounded-full blur-2xl transition-transform duration-500 group-hover:scale-150" />
-              <div className="absolute bottom-0 left-0 -mb-4 -ml-4 w-24 h-24 bg-emerald-500/20 rounded-full blur-2xl" />
-
-              <div className="relative z-10">
-                <div className="flex items-center gap-2 mb-3 text-amber-300 font-medium text-xs uppercase tracking-wide">
-                  <Icon name='star' className='text-sm' />
-                  New Resource
-                </div>
-                <h3 className="font-bold text-xl mb-2">Leading with Faith</h3>
-                <p className="text-blue-100 text-sm mb-5 leading-relaxed">
-                  A new guide to help your eaglets integrate faith into their professional lives.
-                </p>
-                <button
-                  disabled
-                  title="Coming soon"
-                  className="w-full bg-white text-primary text-sm font-bold py-3 px-4 rounded-xl transition-all duration-300 shadow-lg opacity-50 cursor-not-allowed"
-                >
-                  Share with Nests
-                </button>
-              </div>
-            </div>
           </div>
         </div>
       </div>

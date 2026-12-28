@@ -11,6 +11,7 @@ const STORE_TABS = [
 ];
 import { useProducts, useCreateProduct, useUpdateProduct, useDeleteProduct } from '../../modules/store/hooks/useStore';
 import StoreService from '../../modules/store/services/store-service';
+import AdminCategoriesModal from '../../modules/store/components/AdminCategoriesModal';
 import AdminProductForm from '../../modules/store/components/AdminProductForm';
 import LoadError from '../../shared/components/ui/LoadError';
 
@@ -23,6 +24,7 @@ const AdminStorePage = () => {
         : STORE_TABS.filter((t) => !t.superAdminOnly);
 
     const [showForm, setShowForm] = useState(false);
+    const [showCategories, setShowCategories] = useState(false);
     const [editingProduct, setEditingProduct] = useState(null);
     const [resultModal, setResultModal] = useState(null); // { type: 'success'|'error', message }
     const [search, setSearch] = useState('');
@@ -107,13 +109,21 @@ const AdminStorePage = () => {
                                 : `${filteredProducts.length} of ${products.length} products`}
                         </p>
                     </div>
-                    <button
-                        onClick={() => { setEditingProduct(null); setShowForm(true); }}
-                        className="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-xl font-semibold text-sm hover:bg-primary/90 transition-colors"
-                    >
-                        <Icon name='add' className='text-base' />
-                        New Product
-                    </button>
+                    <div className="flex flex-wrap justify-end gap-2">
+                        <button
+                            onClick={() => setShowCategories(true)}
+                            className="px-4 py-2 border border-slate-200 bg-white text-slate-700 rounded-xl font-semibold text-sm hover:bg-slate-50 transition-colors"
+                        >
+                            Categories
+                        </button>
+                        <button
+                            onClick={() => { setEditingProduct(null); setShowForm(true); }}
+                            className="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-xl font-semibold text-sm hover:bg-primary/90 transition-colors"
+                        >
+                            <Icon name='add' className='text-base' />
+                            New Product
+                        </button>
+                    </div>
                 </div>
 
                 {/* Search + Filter Bar */}
@@ -141,6 +151,8 @@ const AdminStorePage = () => {
                         <option value="archived">Archived</option>
                     </select>
                 </div>
+
+                {showCategories && <AdminCategoriesModal onClose={() => setShowCategories(false)} />}
 
                 {/* Product Form Modal */}
                 {showForm && (

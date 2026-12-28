@@ -8,6 +8,7 @@ import {
     useChatSocket,
     useMarkActiveConversationRead,
     useCreateDM,
+    useOpenNestChat,
 } from '../../modules/chat/hooks/useChat';
 import { ConnectionBadge, ConversationSkeleton } from './components/_shared';
 import ConversationItem from './components/ConversationItem';
@@ -51,6 +52,7 @@ const ChatPage = () => {
     const { status: wsStatus, sendMessage } = useChatSocket(activeConversation?.id);
     useMarkActiveConversationRead(activeConversation?.id);
     const createDMMutation = useCreateDM();
+    const { mutate: openNestChat } = useOpenNestChat();
 
     useEffect(() => {
         messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -111,6 +113,23 @@ const ChatPage = () => {
         }, { replace: true });
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [deepLinkUserId]);
+
+    // /messages?nest={id} opens that nest's group chat.
+    const deepLinkNestId = searchParams.get('nest');
+    useEffect(() => {
+        if (!deepLinkNestId) return;
+        openNestChat(deepLinkNestId, {
+            onSuccess: (response) => {
+                setActiveConversation(response.data);
+                setShowMobileList(false);
+            },
+        });
+        setSearchParams((prev) => {
+            const next = new URLSearchParams(prev);
+            next.delete('nest');
+            return next;
+        }, { replace: true });
+    }, [deepLinkNestId, openNestChat, setSearchParams]);
 
     const variant = user?.role === 'eagle' ? 'eagle' : user?.role === 'admin' ? 'admin' : 'eaglet';
 

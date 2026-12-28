@@ -113,7 +113,6 @@ const ProfileSection = lazy(() => import('./pages/settings/sections/ProfileSecti
 const NotificationsSection = lazy(() => import('./pages/settings/sections/NotificationsSection'));
 const PrivacySection = lazy(() => import('./pages/settings/sections/PrivacySection'));
 const AdminPointsConfigSection = lazy(() => import('./pages/settings/sections/AdminPointsConfigSection'));
-const AdminPlatformSection = lazy(() => import('./pages/settings/sections/AdminPlatformSection'));
 
 // Auth Guards
 import AuthGuard from './shared/components/guards/AuthGuard';
@@ -307,7 +306,6 @@ function App() {
                     <Route path="privacy" element={<PrivacySection />} />
                     <Route element={<AdminGuard />}>
                       <Route path="admin/points" element={<AdminPointsConfigSection />} />
-                      <Route path="admin/platform" element={<AdminPlatformSection />} />
                     </Route>
                   </Route>
 

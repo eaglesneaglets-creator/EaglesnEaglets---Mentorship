@@ -127,7 +127,7 @@ const PROTOTYPE_ROUTES = {
     'nest-detail': '/admin/nests', messages: '/admin/messages', learn: '/admin/content',
     'content-upload': '/admin/content/upload', store: '/admin/store',
     orders: '/admin/store/orders', donations: '/admin/donations',
-    points: '/settings/admin/points', settings: '/settings/admin/platform',
+    points: '/settings/admin/points', settings: '/settings/account',
   },
   shared: {
     notifications: '/notifications', 'settings-home': '/settings', account: '/settings/account',

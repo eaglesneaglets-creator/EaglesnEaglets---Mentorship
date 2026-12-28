@@ -6,6 +6,7 @@ import {
   LineChart, Line,
   XAxis, YAxis, CartesianGrid, Tooltip,
 } from 'recharts';
+import { downloadCSV } from '@utils/csv';
 import DashboardLayout from '../../shared/components/layout/DashboardLayout';
 import { useAuthStore } from '@store';
 import { useAdminDashboardStats } from '../../modules/analytics/hooks/useAnalytics';
@@ -146,6 +147,16 @@ const AdminDashboardPage = () => {
   const recentActivity = stats?.recent_activity || [];
   const recentActivityPreview = recentActivity.slice(0, 3);
 
+  const handleExport = () => downloadCSV('platform-overview', ['Figure', 'Value'], [
+    ['Total users', totalUsers],
+    ['Mentors', totalEagles],
+    ['Mentees', totalEaglets],
+    ['Profiles waiting for review', pendingKYC],
+    ...chartData.map((d) => [
+      `New sign-ups, ${chartPeriod === 'monthly' ? 'week of ' : ''}${d.date}`, d.value,
+    ]),
+  ]);
+
   if (isError) {
     return (
       <DashboardLayout variant="admin">
@@ -172,9 +183,11 @@ const AdminDashboardPage = () => {
           </div>
           <div className="flex items-center gap-2">
             <button
-              disabled
-              title="Coming soon"
-              className="px-3 py-2 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-600 opacity-60 cursor-not-allowed flex items-center gap-2"
+              type="button"
+              aria-label="Export"
+              disabled={!stats}
+              onClick={handleExport}
+              className="px-3 py-2 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 disabled:opacity-60 flex items-center gap-2"
             >
               <Icon name='download' className='text-lg' />
               <span className="hidden sm:inline">Export</span>
