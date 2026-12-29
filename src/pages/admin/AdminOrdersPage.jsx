@@ -51,7 +51,7 @@ const ORDER_TRANSITIONS = {
     pending:         ['payment_pending', 'cancelled'],
     payment_pending: ['paid', 'cancelled'],
     paid:            ['processing', 'refunded'],
-    processing:      ['shipped', 'cancelled'],
+    processing:      ['shipped', 'refunded'],
     shipped:         ['delivered'],
     delivered:       ['refunded'],
     cancelled:       [],
@@ -94,16 +94,17 @@ const OrderDetailModal = ({ orderId, onClose }) => {
 
     const handleUpdateStatus = async () => {
         if (!newStatus) return;
+        if (newStatus === 'refunded' && order.paystack_transaction_id
+            && !window.confirm(`Send ₵${Number(order.total_amount).toFixed(2)} back to the customer through Paystack? This cannot be undone.`)) return;
         try {
             await updateStatus.mutateAsync({ id: orderId, data: { status: newStatus, note } });
-            setFeedback({ type: 'success', message: `Order status updated to "${STATUS_LABEL[newStatus]}".` });
+            setFeedback({ type: 'success', message: newStatus === 'refunded'
+                ? 'Order refunded. The timeline shows how the money is returned.'
+                : `Order status updated to "${STATUS_LABEL[newStatus]}".` });
             setNewStatus('');
             setNote('');
         } catch (err) {
-            const msg = err?.response?.data?.error?.message
-                || err?.response?.data?.status?.[0]
-                || 'Failed to update status.';
-            setFeedback({ type: 'error', message: msg });
+            setFeedback({ type: 'error', message: err?.message || 'Failed to update status.' });
         }
     };
 

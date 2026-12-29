@@ -90,4 +90,9 @@ export const NestService = {
         const query = Object.keys(params).length ? `?${new URLSearchParams(params)}` : '';
         return apiClient.get(`/nests/${nestId}/events/${query}`);
     },
+
+    createEvent: (nestId, data) => apiClient.post(`/nests/${nestId}/events/`, data),
+    updateEvent: (nestId, id, data) => apiClient.patch(`/nests/${nestId}/events/${id}/`, data),
+    cancelEvent: (nestId, id) => apiClient.delete(`/nests/${nestId}/events/${id}/`),
+    attendEvent: (nestId, id) => apiClient.post(`/nests/${nestId}/events/${id}/attend/`),
 };

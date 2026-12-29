@@ -1,11 +1,12 @@
-import { useState } from 'react';
-import { useParams, Navigate, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useParams, Navigate, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import DashboardLayout from '../../shared/components/layout/DashboardLayout';
 import { useAuthStore } from '@store';
-import { useNestDetail, useNestMembers, useNestEvents } from '../../modules/nest/hooks/useNests';
+import { useNestDetail, useNestMembers } from '../../modules/nest/hooks/useNests';
 import { usePrograms } from '../../modules/program/hooks/usePrograms';
 import { useEnrollments } from '../../modules/program/hooks/useEnrollments';
+import NestEvents from '../../modules/nest/components/NestEvents';
 import PostFeed from '../../modules/nest/components/PostFeed';
 import { MyEagletsSection } from '../eagle/MyEagletsPage';
 import Avatar from '../../shared/components/ui/Avatar';
@@ -52,63 +53,12 @@ const WelcomeBanner = ({ nest }) => (
 );
 
 
-/* ─── Sidebar: Upcoming Events ─── */
-const EventsCard = ({ nestId }) => {
-    const { data: eventsData } = useNestEvents(nestId);
-    const events = eventsData?.data || [];
-    if (!events.length) return null;
-
-    return (
-        <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/70">
-            <div className="flex justify-between items-center mb-4">
-                <h3 className="text-sm font-bold text-slate-900">Upcoming Events</h3>
-                <button
-                    disabled
-                    title="Coming soon"
-                    className="text-xs font-semibold text-primary opacity-60 cursor-not-allowed"
-                >
-                    View All
-                </button>
-            </div>
-            <div className="space-y-3">
-                {events.slice(0, 3).map((event, i) => {
-                    const date = new Date(event.event_date);
-                    const month = date.toLocaleString('en-US', { month: 'short' }).toUpperCase();
-                    const day = date.getDate();
-
-                    return (
-                        <div key={event.id || i} className="flex items-center gap-3">
-                            {/* Date badge */}
-                            <div className="w-12 h-12 rounded-xl bg-red-50 border border-red-100 flex flex-col items-center justify-center shrink-0">
-                                <span className="text-[9px] font-bold uppercase text-red-500 leading-none">{month}</span>
-                                <span className="text-base font-bold text-red-600 leading-none">{day}</span>
-                            </div>
-                            <div className="min-w-0">
-                                <p className="text-sm font-semibold text-slate-900 truncate">{event.title}</p>
-                                <p className="text-xs text-slate-400 inline-flex items-center gap-1">
-                                    {event.meeting_link ? (
-                                        <>
-                                            <Icon name='videocam' className='text-sm' />
-                                            Zoom Link
-                                        </>
-                                    ) : (
-                                        `@ ${date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}`
-                                    )}
-                                </p>
-                            </div>
-                        </div>
-                    );
-                })}
-            </div>
-        </div>
-    );
-};
-
 /* ─── Sidebar: Members Preview ─── */
 const MembersPreview = ({ nestId, memberCount }) => {
     const { data: membersData } = useNestMembers(nestId);
     const members = membersData?.data || [];
-    const displayMembers = members.slice(0, 8);
+    const [showAll, setShowAll] = useState(false);
+    const displayMembers = showAll ? members : members.slice(0, 8);
 
     return (
         <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/70">
@@ -124,7 +74,7 @@ const MembersPreview = ({ nestId, memberCount }) => {
 
             <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
                 {displayMembers.map((m) => (
-                    <div key={m.id} className="flex flex-col items-center gap-1 group cursor-pointer">
+                    <div key={m.id} className="flex flex-col items-center gap-1 group">
                         <Avatar user={m.user_details} size="sm" className="group-hover:ring-2 ring-primary/20 transition-all" />
                         <span className="text-[10px] text-slate-500 truncate w-full text-center font-medium">
                             {m.user_details?.first_name}
@@ -135,11 +85,11 @@ const MembersPreview = ({ nestId, memberCount }) => {
 
             {members.length > 8 && (
                 <button
-                    disabled
-                    title="Coming soon"
-                    className="w-full text-center text-xs font-medium text-primary mt-3 pt-3 border-t border-slate-100 opacity-60 cursor-not-allowed"
+                    type="button"
+                    onClick={() => setShowAll((v) => !v)}
+                    className="w-full text-center text-xs font-semibold text-primary mt-3 pt-3 border-t border-slate-100 hover:underline"
                 >
-                    View all {memberCount} members
+                    {showAll ? 'Show fewer' : `View all ${members.length} members`}
                 </button>
             )}
         </div>
@@ -156,6 +106,12 @@ const NestCommunityHubPage = () => {
     // 'eaglets' shows the embedded MyEagletsSection. Eaglet viewers never
     // see the tab strip.
     const [activeTab, setActiveTab] = useState('community');
+    const [searchText, setSearchText] = useState('');
+    const [search, setSearch] = useState('');
+    useEffect(() => {
+        const timer = setTimeout(() => setSearch(searchText.trim()), 300);
+        return () => clearTimeout(timer);
+    }, [searchText]);
 
     const { data: nestData, isLoading, isError } = useNestDetail(nestId);
     const { data: membersData, isLoading: membersLoading } = useNestMembers(nestId);
@@ -213,29 +169,40 @@ const NestCommunityHubPage = () => {
                 <motion.div
                     initial={{ opacity: 0, y: -8 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="flex items-center justify-between mb-6"
+                    className="flex flex-wrap items-center justify-between gap-3 mb-6"
                 >
                     <div className="flex items-center gap-3">
                         <Icon name='diversity_3' className='text-primary text-2xl' />
                         <h1 className="text-xl font-bold text-slate-900">{nest?.name} Feed</h1>
                     </div>
 
-                    <div className="flex items-center gap-3">
+                    <div className="flex flex-wrap items-center gap-3">
                         {/* Search */}
-                        <div className="relative hidden sm:block">
+                        <div className="relative w-full sm:w-auto">
                             <Icon
                                 name='search'
                                 className='absolute left-3 top-1/2 -translate-y-1/2 text-lg text-slate-400' />
                             <input
-                                type="text"
-                                placeholder="Search nest..."
-                                className="pl-10 pr-4 py-2 w-44 rounded-xl bg-white text-slate-700 text-sm placeholder:text-slate-400 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all shadow-sm"
+                                type="search"
+                                aria-label="Search posts"
+                                placeholder="Search posts..."
+                                value={searchText}
+                                onChange={(e) => { setSearchText(e.target.value); setActiveTab('community'); }}
+                                className="pl-10 pr-4 py-2 w-full sm:w-44 rounded-xl bg-white text-slate-700 text-sm placeholder:text-slate-400 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all shadow-sm"
                             />
                         </div>
 
+                        <Link
+                            to={`/${isEagle ? 'eagle' : 'eaglet'}/messages?nest=${nestId}`}
+                            className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 text-slate-600 text-sm font-semibold rounded-xl hover:border-primary/30 hover:text-primary transition-all shadow-sm"
+                        >
+                            <Icon name='forum' className='text-base' />
+                            Group chat
+                        </Link>
+
                         {/* Eagle actions */}
                         {isOwner && (
-                            <div className="flex items-center gap-2">
+                            <div className="flex flex-wrap items-center gap-2">
                                 <motion.button
                                     whileHover={{ scale: 1.02 }}
                                     whileTap={{ scale: 0.97 }}
@@ -317,12 +284,12 @@ const NestCommunityHubPage = () => {
                         {/* Left: Feed (8 cols) */}
                         <div className="lg:col-span-8 flex flex-col gap-5">
                             <WelcomeBanner nest={nest} />
-                            <PostFeed nestId={nestId} />
+                            <PostFeed nestId={nestId} search={search} />
                         </div>
 
                         {/* Right: Sidebar (4 cols) — AboutCard removed per spec */}
                         <div className="lg:col-span-4 flex flex-col gap-5">
-                            <EventsCard nestId={nest.id} />
+                            <NestEvents nestId={nest.id} isOwner={isOwner} />
                             <MembersPreview nestId={nest.id} memberCount={nest.member_count} />
                         </div>
                     </div>

@@ -274,9 +274,9 @@ const PostCard = ({ post, nestId }) => {
 // PostFeed — main export
 // ---------------------------------------------------------------------------
 
-const PostFeed = ({ nestId }) => {
+const PostFeed = ({ nestId, search = '' }) => {
   const { user } = useAuthStore();
-  const { data: postsData, isLoading } = useNestPosts(nestId);
+  const { data: postsData, isLoading } = useNestPosts(nestId, search ? { search } : {});
   const posts = postsData?.data || [];
 
   return (
@@ -293,7 +293,9 @@ const PostFeed = ({ nestId }) => {
 
       {posts.length === 0 && !isLoading && (
         <div className="text-center py-10 bg-white/50 rounded-xl border border-dashed border-slate-200">
-          <p className="text-slate-500">No posts yet. Be the first to share something!</p>
+          <p className="text-slate-500">
+            {search ? `No posts match "${search}".` : 'No posts yet. Be the first to share something!'}
+          </p>
         </div>
       )}
     </div>

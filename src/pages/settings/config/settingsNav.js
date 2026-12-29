@@ -35,19 +35,7 @@ const SETTINGS_SECTIONS = [
     icon: 'workspace_premium',
     roles: ['admin'],
   },
-  {
-    id: 'admin-platform',
-    path: 'admin/platform',
-    label: 'Platform',
-    icon: 'tune',
-    roles: ['admin'],
-  },
 ];
 
 export const sectionsForRole = (role) =>
   SETTINGS_SECTIONS.filter((section) => section.roles.includes(role));
-
-export const defaultSectionForRole = (role) => {
-  if (role === 'admin') return 'admin/platform';
-  return 'account';
-};

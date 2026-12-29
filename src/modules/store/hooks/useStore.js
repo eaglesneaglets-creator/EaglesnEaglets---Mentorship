@@ -14,6 +14,20 @@ export const useCategories = () => useQuery({
     staleTime: 10 * 60 * 1000,
 });
 
+/** Hidden categories included (admins only). */
+export const useAllCategories = () => useQuery({
+    queryKey: [...storeKeys.categories(), 'all'],
+    queryFn: () => StoreService.getAllCategories(),
+});
+
+export const useSaveCategory = () => {
+    const qc = useQueryClient();
+    return useMutation({
+        mutationFn: (data) => StoreService.saveCategory(data),
+        onSuccess: () => qc.invalidateQueries({ queryKey: storeKeys.all }),
+    });
+};
+
 export const useProducts = (params = {}) => useQuery({
     queryKey: storeKeys.products(params),
     queryFn: () => StoreService.getProducts(params),

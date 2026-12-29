@@ -457,6 +457,9 @@ export const MyEagletsSection = ({ embedded = false, nestId: providedNestId = nu
 
   // Award-points modal state. Pre-fills eaglet + nest so mentor skips
   // the dropdowns when launching from a row.
+  // The group chat of the nest picked in the filter, or of the first one.
+  const messageNest = nests.find((n) => n.name === nestFilter) ?? nests[0];
+
   const [awardModal, setAwardModal] = useState({ open: false, eagletId: null, nestId: null });
   const handleAward = useCallback((member) => {
     const uid = member.user_details?.id || member.user?.id || member.id;
@@ -514,15 +517,15 @@ export const MyEagletsSection = ({ embedded = false, nestId: providedNestId = nu
                   className='text-[18px] transition-transform duration-300 group-hover:-rotate-12' />
                 Manage Nest
               </Link>
-              <Link
-                to="/eagle/messages"
-                className="group flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-primary to-primary/90 text-white text-sm font-semibold shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30 hover:-translate-y-0.5 transition-all duration-300"
-              >
-                <Icon
-                  name='send'
-                  className='text-[18px] transition-transform duration-300 group-hover:rotate-12' />
-                Broadcast Message
-              </Link>
+              {messageNest && (
+                <Link
+                  to={`/eagle/messages?nest=${messageNest.id}`}
+                  className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-white text-sm font-semibold shadow-lg shadow-primary/20 hover:bg-primary/90 transition-colors"
+                >
+                  <Icon name='send' className='text-[18px]' />
+                  Message {nests.length > 1 ? messageNest.name : 'all eaglets'}
+                </Link>
+              )}
             </div>
           </div>
         )}

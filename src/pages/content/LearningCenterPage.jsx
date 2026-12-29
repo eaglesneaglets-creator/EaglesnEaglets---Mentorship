@@ -206,9 +206,6 @@ const AssignmentCard = ({ module, onClick, onTakeQuiz, delay = 0 }) => {
                     <h3 className="text-base font-bold text-slate-900 leading-snug line-clamp-2">
                         {module.title}
                     </h3>
-                    <button className="p-1 text-slate-300 hover:text-slate-500 transition-colors shrink-0">
-                        <Icon name='more_vert' className='text-lg' />
-                    </button>
                 </div>
 
                 {/* Meta — mentor + date */}
@@ -401,6 +398,7 @@ const LearningCenterPage = () => {
     const navigate = useNavigate();
     const [activeTypeFilter, setActiveTypeFilter] = useState('all');
     const [activeStatusFilter, setActiveStatusFilter] = useState('all');
+    const [uploaded, setUploaded] = useState({ days: 0, since: 0 }); // 0 = any time
     const [activeEagletTab, setActiveEagletTab] = useState('all');
     const [searchQuery, setSearchQuery] = useState('');
     const [activeModuleIdToUpload, setActiveModuleIdToUpload] = useState(null);
@@ -516,6 +514,8 @@ const LearningCenterPage = () => {
             if (activeTypeFilter !== 'all') {
                 result = result.filter(m => m.primary_type === activeTypeFilter);
             }
+
+            if (uploaded.days) result = result.filter(m => new Date(m.created_at).getTime() >= uploaded.since);
         } else {
             // Eaglet tab filtering
             if (activeEagletTab === 'in_progress') result = result.filter(m => (m.progress || 0) > 0 && (m.progress || 0) < 100 && m.status !== 'completed');
@@ -527,7 +527,7 @@ const LearningCenterPage = () => {
             result = result.filter(m => m.title?.toLowerCase().includes(q) || m.description?.toLowerCase().includes(q));
         }
         return result;
-    }, [modules, activeTypeFilter, activeStatusFilter, activeEagletTab, searchQuery, isEagleOrAdmin]);
+    }, [modules, activeTypeFilter, activeStatusFilter, uploaded, activeEagletTab, searchQuery, isEagleOrAdmin]);
 
     const pageTitle = isEagleOrAdmin ? 'My Uploads' : 'My Assignments';
     const pageSubtitle = isEagleOrAdmin
@@ -602,12 +602,6 @@ const LearningCenterPage = () => {
                             </div>
                         )}
 
-                        {/* Notification bell (Eaglet) */}
-                        {!isEagleOrAdmin && (
-                            <button className="w-10 h-10 flex-shrink-0 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-primary hover:border-primary/30 transition-all shadow-sm">
-                                <Icon name='notifications' className='text-xl' />
-                            </button>
-                        )}
                     </div>
                 </div>
 
@@ -672,15 +666,20 @@ const LearningCenterPage = () => {
                             ))}
                         </select>
 
-                        {/* Date range button (Coming soon) */}
-                        <button
-                            disabled
-                            title="Coming soon"
-                            className="hidden sm:flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-sm font-semibold text-slate-600 opacity-60 cursor-not-allowed shadow-sm"
+                        <select
+                            aria-label="Uploaded"
+                            value={uploaded.days}
+                            onChange={(e) => {
+                                const days = Number(e.target.value);
+                                setUploaded({ days, since: Date.now() - days * 24 * 60 * 60 * 1000 });
+                            }}
+                            className="px-3 sm:px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm font-semibold text-slate-600 focus:ring-2 focus:ring-primary/30 focus:border-primary/30 shadow-sm cursor-pointer"
                         >
-                            Date Range
-                            <Icon name='calendar_today' className='text-base' />
-                        </button>
+                            <option value={0}>Uploaded: Any time</option>
+                            <option value={7}>Uploaded: Last 7 days</option>
+                            <option value={30}>Uploaded: Last 30 days</option>
+                            <option value={90}>Uploaded: Last 90 days</option>
+                        </select>
                     </div>
                 ) : (
                     /* Eaglet: Tab-style filters (All / In Progress / Completed / Overdue) */

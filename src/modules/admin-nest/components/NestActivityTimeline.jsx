@@ -14,6 +14,7 @@ const ACTION_META = {
   content_shared: { icon: 'upload_file', color: 'text-blue-600', verb: 'shared content' },
   post_created: { icon: 'forum', color: 'text-primary', verb: 'posted' },
   nest_created: { icon: 'add_circle', color: 'text-emerald-600', verb: 'created the nest' },
+  nest_restored: { icon: 'restart_alt', color: 'text-emerald-600', verb: 'restored the nest' },
   nest_archived: { icon: 'archive', color: 'text-slate-500', verb: 'archived the nest' },
   mentor_action: { icon: 'bolt', color: 'text-amber-600', verb: 'performed an action' },
 };

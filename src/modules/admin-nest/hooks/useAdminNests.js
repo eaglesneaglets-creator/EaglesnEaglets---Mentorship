@@ -66,6 +66,18 @@ export const useArchiveNest = () => {
   });
 };
 
+export const useRestoreNest = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id) => adminNestService.restoreNest(id),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: adminNestKeys.all });
+      toast.success('Nest restored.');
+    },
+    onError: (err) => toast.error(err?.message || 'Failed to restore nest.'),
+  });
+};
+
 export const useRemoveNestMember = () => {
   const qc = useQueryClient();
   return useMutation({

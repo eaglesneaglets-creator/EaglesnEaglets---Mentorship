@@ -7,6 +7,7 @@ import {
   useAdminNest,
   useAdminNestActivity,
   useArchiveNest,
+  useRestoreNest,
 } from '../../modules/admin-nest/hooks/useAdminNests';
 import NestMembersPanel from '../../modules/admin-nest/components/NestMembersPanel';
 import NestActivityTimeline from '../../modules/admin-nest/components/NestActivityTimeline';
@@ -44,6 +45,7 @@ const AdminNestDetailPage = () => {
     { enabled: tab === 'activity' },
   );
   const archiveMutation = useArchiveNest();
+  const restoreMutation = useRestoreNest();
 
   if (isLoading) {
     return (
@@ -76,11 +78,22 @@ const AdminNestDetailPage = () => {
     setMenuOpen(false);
     setConfirm({
       title: 'Archive nest?',
-      message: `Archive "${nest.name}"? Members lose access and are free to join another nest. This cannot be undone here.`,
+      message: `Archive "${nest.name}"? Members lose access and are free to join another nest. You can restore the nest later, but its mentees will have to join again.`,
       confirmLabel: 'Archive',
       variant: 'danger',
       onConfirm: () =>
         archiveMutation.mutate(nestId, { onSuccess: () => navigate('/admin/nests') }),
+    });
+  };
+
+  const handleRestore = () => {
+    setMenuOpen(false);
+    setConfirm({
+      title: 'Restore nest?',
+      message: `Reopen "${nest.name}"? Mentees who left when it was archived will have to join again.`,
+      confirmLabel: 'Restore',
+      variant: 'primary',
+      onConfirm: () => restoreMutation.mutate(nestId),
     });
   };
 
@@ -126,15 +139,25 @@ const AdminNestDetailPage = () => {
                 <>
                   <div className="fixed inset-0 z-10" onClick={() => setMenuOpen(false)} />
                   <div className="absolute right-0 mt-1 w-44 bg-white rounded-xl border border-slate-200 shadow-lg z-20 overflow-hidden">
-                    <button
-                      type="button"
-                      onClick={handleArchive}
-                      disabled={nest.status === 'archived'}
-                      className="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-                    >
-                      <Icon name='archive' className='text-[18px]' />
-                      Archive Nest
-                    </button>
+                    {nest.status === 'archived' ? (
+                      <button
+                        type="button"
+                        onClick={handleRestore}
+                        className="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 transition-colors"
+                      >
+                        <Icon name='restart_alt' className='text-[18px]' />
+                        Restore Nest
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={handleArchive}
+                        className="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 transition-colors"
+                      >
+                        <Icon name='archive' className='text-[18px]' />
+                        Archive Nest
+                      </button>
+                    )}
                   </div>
                 </>
               )}

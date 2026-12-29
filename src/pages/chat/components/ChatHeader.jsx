@@ -22,23 +22,6 @@ export default function ChatHeader({ conversation, onBack, currentUserId }) {
                 <p className="text-sm font-bold text-slate-900 truncate">{displayName}</p>
                 <p className="text-xs text-slate-400">{subtitle}</p>
             </div>
-            <div className="flex items-center gap-1">
-                {/* Voice + video call buttons removed — feature deferred. */}
-                <button
-                    disabled
-                    title="Coming soon"
-                    className="w-10 h-10 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center opacity-60 cursor-not-allowed"
-                >
-                    <Icon name='search' className='text-xl text-slate-400' />
-                </button>
-                <button
-                    disabled
-                    title="Coming soon"
-                    className="w-10 h-10 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center opacity-60 cursor-not-allowed"
-                >
-                    <Icon name='more_vert' className='text-xl text-slate-400' />
-                </button>
-            </div>
         </div>
     );
 }

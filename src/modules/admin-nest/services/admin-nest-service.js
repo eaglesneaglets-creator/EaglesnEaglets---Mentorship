@@ -52,6 +52,11 @@ const adminNestService = {
     return res?.data;
   },
 
+  restoreNest: async (id) => {
+    const res = await apiClient.patch(`${BASE}/${id}/restore/`, {});
+    return res?.data;
+  },
+
   getActivity: async (id, params = {}) => {
     const qs = new URLSearchParams(params).toString();
     const res = await apiClient.get(`${BASE}/${id}/activity/${qs ? `?${qs}` : ''}`);

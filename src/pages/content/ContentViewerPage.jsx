@@ -137,6 +137,16 @@ const ContentViewerPage = () => {
         toast.success("Lesson completed!", { icon: '✅' });
     };
 
+    // Mentees open modules under their own path, whoever shares the link.
+    const copyLink = async () => {
+        try {
+            await navigator.clipboard.writeText(`${window.location.origin}/eaglet/assignments/${moduleId}`);
+            toast.success('Link for mentees copied.');
+        } catch {
+            toast.error('Could not copy the link.');
+        }
+    };
+
     const handleMarkComplete = () => {
         if (!activeItem?.id) return;
         setIsSaving(true);
@@ -246,16 +256,11 @@ const ContentViewerPage = () => {
                                 <Icon name={sidebarOpen ? 'menu_open' : 'menu'} className='text-[20px]' />
                             </button>
                             <button
-                                disabled
-                                title="Coming soon"
-                                className="hidden sm:flex w-10 h-10 rounded-xl bg-slate-50 items-center justify-center text-slate-400 opacity-60 cursor-not-allowed border border-slate-100"
-                            >
-                                <Icon name='settings' className='text-[20px]' />
-                            </button>
-                            <button
-                                disabled
-                                title="Coming soon"
-                                className="hidden sm:flex w-10 h-10 rounded-xl bg-slate-50 items-center justify-center text-slate-400 opacity-60 cursor-not-allowed border border-slate-100"
+                                type="button"
+                                onClick={copyLink}
+                                title="Copy link for mentees"
+                                aria-label="Copy link for mentees"
+                                className="flex w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-50 items-center justify-center text-slate-500 hover:bg-emerald-50 hover:text-emerald-600 transition-all border border-slate-100"
                             >
                                 <Icon name='share' className='text-[20px]' />
                             </button>
@@ -342,17 +347,20 @@ const ContentViewerPage = () => {
                                                     <h2 className="text-xl sm:text-3xl md:text-5xl font-black text-slate-900 leading-tight tracking-tight">
                                                         {activeItem.title}
                                                     </h2>
-                                                    <button
-                                                        disabled
-                                                        title="Coming soon"
-                                                        className="self-start shrink-0 flex items-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 rounded-2xl border border-slate-200 text-slate-500 font-bold text-sm opacity-60 cursor-not-allowed"
-                                                    >
-                                                        <Icon name='download' className='text-[20px]' />
-                                                        Resources
-                                                    </button>
+                                                    {sanitizeUrl(activeItem.file_url) && (
+                                                        <a
+                                                            href={sanitizeUrl(activeItem.file_url)}
+                                                            target="_blank"
+                                                            rel="noopener noreferrer"
+                                                            className="self-start shrink-0 flex items-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 rounded-2xl border border-slate-200 text-slate-600 font-bold text-sm hover:bg-slate-50"
+                                                        >
+                                                            <Icon name='open_in_new' className='text-[20px]' />
+                                                            Open in new tab
+                                                        </a>
+                                                    )}
                                                 </div>
                                                 <p className="text-sm sm:text-base md:text-xl text-slate-500 leading-relaxed max-w-4xl">
-                                                    {moduleData.description || "Master the concepts of this lesson through a combination of guided materials and practical exercises."}
+                                                    {moduleData.description}
                                                 </p>
                                             </div>
 
@@ -367,12 +375,12 @@ const ContentViewerPage = () => {
                                                     />
                                                     <div>
                                                         <p className="text-[11px] font-black text-slate-400 uppercase tracking-widest leading-none mb-1.5">Instructor</p>
-                                                        <p className="text-sm sm:text-base font-bold text-slate-900 leading-none">{moduleData.created_by?.full_name || 'Elite Mentor'}</p>
+                                                        <p className="text-sm sm:text-base font-bold text-slate-900 leading-none">{moduleData.created_by?.full_name || '—'}</p>
                                                     </div>
                                                 </div>
                                                 <div>
                                                     <p className="text-[11px] font-black text-slate-400 uppercase tracking-widest leading-none mb-1.5">Difficulty</p>
-                                                    <p className="text-sm sm:text-base font-bold text-emerald-600 leading-none capitalize">{moduleData.difficulty || 'Advanced'}</p>
+                                                    <p className="text-sm sm:text-base font-bold text-emerald-600 leading-none capitalize">{moduleData.difficulty || '—'}</p>
                                                 </div>
                                             </div>
 

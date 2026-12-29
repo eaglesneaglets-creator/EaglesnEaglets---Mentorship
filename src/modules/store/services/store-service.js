@@ -22,6 +22,9 @@ function buildProductFormData(data, images = []) {
 const StoreService = {
     // Categories
     getCategories: () => apiClient.get('/store/categories/'),
+    getAllCategories: () => apiClient.get('/store/categories/?include_hidden=true'),
+    saveCategory: ({ id, ...data }) =>
+        id ? apiClient.patch(`/store/categories/${id}/`, data) : apiClient.post('/store/categories/', data),
 
     // Products
     getProducts: (params = {}) => {
