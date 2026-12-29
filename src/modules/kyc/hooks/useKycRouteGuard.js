@@ -1,4 +1,6 @@
+import { useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { useAuthStore } from '@store';
 import { profileService } from '../../profile/services/profile-service';
 
 /**
@@ -27,10 +29,15 @@ export function useKycRouteGuard(role) {
   });
 
   const status = data?.status ?? null;
-  const redirectTo =
-    status === 'approved' ? '/dashboard'
+  const storedStatus = useAuthStore((s) => s.user?.kyc_status);
+  const syncKycStatus = useAuthStore((s) => s.syncKycStatus);
+  useEffect(() => { syncKycStatus(status); }, [status, syncKycStatus]);
+
+  // Wait for the store: AuthGuard would bounce a stale status straight back here.
+  const redirectTo = status !== storedStatus ? null
+    : status === 'approved' ? '/dashboard'
       : (status === 'submitted' || status === 'under_review') ? '/pending-approval'
         : null;
 
-  return { isLoading, status, redirectTo };
+  return { isLoading: isLoading || (!!status && status !== storedStatus), status, redirectTo, profile: data };
 }

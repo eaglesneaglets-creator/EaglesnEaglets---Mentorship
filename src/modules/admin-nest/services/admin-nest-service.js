@@ -71,9 +71,9 @@ const adminNestService = {
     if (search) params.search = search;
     const qs = new URLSearchParams(params).toString();
     const res = await apiClient.get(`/auth/admin/users/?${qs}`);
-    const users = res?.data?.results ?? res?.data ?? [];
-    // Prefer approved-KYC mentors; the create endpoint enforces this server-side too.
-    return users.filter((u) => (u.kyc_status ? u.kyc_status === 'approved' : true));
+    const users = res?.data?.users ?? [];
+    // Only approved-KYC mentors; the create endpoint enforces this server-side too.
+    return users.filter((u) => u.kyc_status === 'approved');
   },
 };
 

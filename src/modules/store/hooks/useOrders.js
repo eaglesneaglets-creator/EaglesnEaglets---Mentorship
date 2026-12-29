@@ -28,3 +28,11 @@ export const useCreateOrder = () => {
         },
     });
 };
+
+export const useCancelOrder = () => {
+    const qc = useQueryClient();
+    return useMutation({
+        mutationFn: (id) => StoreService.cancelOrder(id),
+        onSuccess: () => qc.invalidateQueries({ queryKey: ['store'] }),
+    });
+};

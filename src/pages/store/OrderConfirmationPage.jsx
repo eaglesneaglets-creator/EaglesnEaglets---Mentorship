@@ -1,6 +1,7 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useParams, Link, useLocation, useSearchParams, Navigate } from 'react-router-dom';
-import { useOrderDetail } from '../../modules/store/hooks/useOrders';
+import { toast } from '@shared/components/ui/toast-utils';
+import { useCancelOrder, useOrderDetail } from '../../modules/store/hooks/useOrders';
 import { useAuthStore } from '@store';
 import StoreService from '../../modules/store/services/store-service';
 import StoreHeader from '../../modules/store/components/StoreHeader';
@@ -66,7 +67,17 @@ const STATUS_CONFIG = {
     title: 'Cancelled',
     message: 'This order has been cancelled.',
   },
+  refunded: {
+    icon: 'currency_exchange',
+    color: 'text-slate-500',
+    bg: 'bg-slate-50',
+    border: 'border-slate-200',
+    title: 'Refunded',
+    message: 'This order has been refunded.',
+  },
 };
+
+const AWAITING_PAYMENT = ['pending', 'payment_pending'];
 
 const TIMELINE_STEPS = [
   { key: 'placed', label: 'Placed', icon: 'receipt' },
@@ -100,7 +111,9 @@ const OrderConfirmationPage = () => {
   const location = useLocation();
   const [searchParams] = useSearchParams();
   const { isAuthenticated } = useAuthStore();
-  const shouldVerify = searchParams.get('verify') === '1';
+  const [verifyGaveUp, setVerifyGaveUp] = useState(false);
+  const shouldVerify = searchParams.get('verify') === '1' && !verifyGaveUp;
+  const cancelOrder = useCancelOrder();
 
   const { data: orderResponse, isLoading } = useOrderDetail(id);
   const order = orderResponse?.data ?? orderResponse;
@@ -110,14 +123,14 @@ const OrderConfirmationPage = () => {
   const pollCountRef = useRef(0);
 
   useEffect(() => {
-    if (!isAuthenticated || !shouldVerify || !id || order?.status === 'paid') return;
+    if (!isAuthenticated || !shouldVerify || !id || !AWAITING_PAYMENT.includes(order?.status)) return undefined;
 
     pollRef.current = setInterval(async () => {
       pollCountRef.current += 1;
       try {
         const res = await StoreService.verifyPayment(id);
         const updated = res?.data ?? res;
-        if (updated?.status === 'paid') {
+        if (updated?.status && !AWAITING_PAYMENT.includes(updated.status)) {
           clearInterval(pollRef.current);
           window.location.replace(`/store/orders/${id}`);
         }
@@ -126,11 +139,20 @@ const OrderConfirmationPage = () => {
       }
       if (pollCountRef.current >= 10) {
         clearInterval(pollRef.current);
+        setVerifyGaveUp(true);
       }
     }, 3000);
 
     return () => clearInterval(pollRef.current);
   }, [isAuthenticated, shouldVerify, id, order?.status]);
+
+  const handleCancel = () => {
+    if (!window.confirm('Cancel this order?')) return;
+    cancelOrder.mutate(id, {
+      onSuccess: () => toast.success('Order cancelled.'),
+      onError: (err) => toast.error(err.message || 'Could not cancel the order.'),
+    });
+  };
 
   if (!isAuthenticated) {
     return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
@@ -166,7 +188,7 @@ const OrderConfirmationPage = () => {
             </div>
 
             {/* Timeline */}
-            {order.status !== 'cancelled' && (
+            {!['cancelled', 'refunded'].includes(order.status) && (
               <div className="bg-white rounded-2xl border border-slate-200 p-5 mb-6">
                 <h3 className="text-sm font-semibold text-slate-700 mb-4">Order Progress</h3>
                 <div className="flex items-center justify-between w-full">
@@ -205,14 +227,30 @@ const OrderConfirmationPage = () => {
             )}
 
             {/* Payment CTA (MM-20) */}
-            {(order.status === 'pending' || order.status === 'payment_pending') && (
+            {verifyGaveUp && AWAITING_PAYMENT.includes(order.status) && (
+              <p role="status" className="bg-amber-50 border border-amber-200 rounded-2xl p-4 mb-4 text-amber-800 text-sm">
+                We have not received confirmation of your payment yet. If you were charged, please do not
+                pay again: this order updates as soon as Paystack confirms it.
+              </p>
+            )}
+            {AWAITING_PAYMENT.includes(order.status) && (
               shouldVerify ? (
                 <div className="bg-blue-50 border border-blue-200 rounded-2xl p-4 mb-6 flex items-center gap-3">
                   <span className="w-5 h-5 border-2 border-blue-400 border-t-transparent rounded-full animate-spin flex-shrink-0" />
                   <p className="text-blue-700 text-sm font-medium">Verifying your payment&hellip;</p>
                 </div>
               ) : (
-                <PaystackCheckout order={order} />
+                <>
+                  <PaystackCheckout order={order} />
+                  <button
+                    type="button"
+                    onClick={handleCancel}
+                    disabled={cancelOrder.isPending}
+                    className="block mx-auto -mt-2 mb-6 text-sm text-slate-500 hover:text-red-600 underline disabled:opacity-50"
+                  >
+                    Cancel order
+                  </button>
+                </>
               )
             )}
 
@@ -246,6 +284,15 @@ const OrderConfirmationPage = () => {
                 <span className="font-bold text-primary text-lg">₵{Number(order.total_amount).toLocaleString()}</span>
               </div>
             </div>
+
+            {order.shipping_address?.street && (
+              <div className="bg-white rounded-2xl border border-slate-200 p-5 mb-6 text-sm text-slate-600">
+                <h3 className="font-semibold text-slate-700 mb-2">Delivery Details</h3>
+                <p>{order.shipping_address.street}</p>
+                <p>{[order.shipping_address.city, order.shipping_address.region].filter(Boolean).join(', ')}</p>
+                <p>{order.shipping_address.phone}</p>
+              </div>
+            )}
 
             {/* CTAs */}
             <div className="flex flex-col sm:flex-row gap-3">

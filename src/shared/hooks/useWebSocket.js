@@ -14,7 +14,8 @@ import { refreshAccessToken } from '@api';
 
 function getWsBase() {
     const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:8000/api/v1';
-    const url = new URL(apiUrl);
+    // The base makes a relative VITE_API_URL (same-origin deployment) work.
+    const url = new URL(apiUrl, window.location.origin);
     const wsProtocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
     return `${wsProtocol}//${url.host}`;
 }
@@ -63,12 +64,14 @@ export function useWebSocket({ path, onMessage, onOpen, onClose, enabled = true,
         };
 
         ws.onmessage = (event) => {
+            let data;
             try {
-                const data = JSON.parse(event.data);
-                callbacksRef.current.onMessage?.(data);
+                data = JSON.parse(event.data);
             } catch {
-                // Non-JSON frame — ignore
+                return; // Non-JSON frame
             }
+            // Outside the try: a bug in a handler must surface, not look like a bad frame.
+            callbacksRef.current.onMessage?.(data);
         };
 
         ws.onclose = (event) => {

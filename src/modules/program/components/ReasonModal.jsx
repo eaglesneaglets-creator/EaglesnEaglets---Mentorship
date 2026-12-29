@@ -27,6 +27,7 @@ export default function ReasonModal({ config, onClose }) {
         required = false,
         minLength = 0,
         onConfirm,
+        placeholder = required ? 'Required — explain your decision' : 'Optional — share context with the mentee',
     } = config;
 
     const trimmedLen = reason.trim().length;
@@ -54,7 +55,7 @@ export default function ReasonModal({ config, onClose }) {
                     value={reason}
                     onChange={(e) => setReason(e.target.value)}
                     rows={4}
-                    placeholder={required ? 'Required — explain your decision' : 'Optional — share context with the mentee'}
+                    placeholder={placeholder}
                     className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 resize-none"
                 />
                 {minLength > 0 && (
@@ -92,6 +93,7 @@ ReasonModal.propTypes = {
         variant: PropTypes.oneOf(['danger', 'primary']),
         required: PropTypes.bool,
         minLength: PropTypes.number,
+        placeholder: PropTypes.string,
         onConfirm: PropTypes.func.isRequired,
     }),
     onClose: PropTypes.func.isRequired,

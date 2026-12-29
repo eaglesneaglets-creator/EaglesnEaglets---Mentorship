@@ -44,6 +44,7 @@ const AdminProductForm = ({ product, onSubmit, onCancel, isLoading }) => {
     const [imagePreviews, setImagePreviews] = useState([]);
     // Existing images from the product being edited
     const [existingImages, setExistingImages] = useState(product?.images ?? []);
+    const [removedImageIds, setRemovedImageIds] = useState([]);
     const [imageError, setImageError] = useState('');
 
     // Track which product instance we've last synced image state for.
@@ -52,6 +53,7 @@ const AdminProductForm = ({ product, onSubmit, onCancel, isLoading }) => {
     if (syncedProduct !== product) {
         setSyncedProduct(product);
         setExistingImages(product?.images ?? []);
+        setRemovedImageIds([]);
         setImageFiles([]);
         setImagePreviews([]);
         setImageError('');
@@ -121,11 +123,12 @@ const AdminProductForm = ({ product, onSubmit, onCancel, isLoading }) => {
     };
 
     const removeExistingImage = (index) => {
+        setRemovedImageIds(prev => [...prev, existingImages[index].id]);
         setExistingImages(prev => prev.filter((_, i) => i !== index));
     };
 
     const onFormSubmit = (data) => {
-        onSubmit({ data, images: imageFiles });
+        onSubmit({ data, images: imageFiles, removedImageIds });
     };
 
 
@@ -180,6 +183,7 @@ const AdminProductForm = ({ product, onSubmit, onCancel, isLoading }) => {
                                 <img src={img.image_url} alt="" className="w-full h-full object-cover" />
                                 <button
                                     type="button"
+                                    aria-label={`Remove image ${i + 1}`}
                                     onClick={() => removeExistingImage(i)}
                                     className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center"
                                 >

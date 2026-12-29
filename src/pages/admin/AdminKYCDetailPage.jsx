@@ -411,6 +411,10 @@ const AdminKYCDetailPage = () => {
           <InfoField label="CV / Resume" value={cvFullUrl} isDocument
             onDocClick={() => openDocumentViewer(cvFullUrl, 'Curriculum Vitae')} />
         </div>
+        <div className="sm:col-span-2">
+          <InfoField label="ID Document" value={kyc.government_id} isDocument
+            onDocClick={() => openDocumentViewer(kyc.government_id, 'ID Document')} />
+        </div>
       </div>
     );
   };
@@ -609,7 +613,7 @@ const AdminKYCDetailPage = () => {
             )}
 
             {/* ── Rejection Reason (if rejected) ───────────────────────── */}
-            {kyc.rejection_reason && (
+            {kyc.status === 'rejected' && kyc.rejection_reason && (
               <div className="bg-red-50/60 backdrop-blur-sm rounded-2xl border border-red-200/50 shadow-sm p-5">
                 <div className="flex items-center gap-2 mb-3">
                   <Icon name='warning' className='text-red-400' />

@@ -99,9 +99,9 @@ const MentorCard = ({ nest, index = 0 }) => {
                         {chips.map((c) => (
                             <span
                                 key={c}
-                                className="inline-flex items-center px-2.5 py-1 bg-primary/5 text-primary text-xs font-semibold rounded-lg border border-primary/10"
+                                className="inline-flex items-center px-2.5 py-1 bg-primary/5 text-primary text-xs font-semibold capitalize rounded-lg border border-primary/10"
                             >
-                                {c}
+                                {c.replace(/_/g, ' ')}
                             </span>
                         ))}
                     </div>

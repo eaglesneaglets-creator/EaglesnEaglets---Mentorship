@@ -123,3 +123,15 @@ describe('AwardPointsModal — policy budget (31-02)', () => {
     expect(mockMutate).toHaveBeenCalled();
   });
 });
+
+describe('AwardPointsModal: opened from a mentee row', () => {
+  it('selects the mentee that was clicked, although it was mounted closed', () => {
+    vi.clearAllMocks();
+    mockUseAwardBudget.mockReturnValue(budget());
+    const { rerender } = render(<AwardPointsModal isOpen={false} onClose={vi.fn()} />);
+    rerender(
+      <AwardPointsModal isOpen onClose={vi.fn()} prefillNestId="n1" prefillEagletId="e1" />,
+    );
+    expect(screen.getByRole('combobox')).toHaveValue('e1');
+  });
+});

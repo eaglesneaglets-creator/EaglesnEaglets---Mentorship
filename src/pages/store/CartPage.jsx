@@ -3,6 +3,7 @@ import { useCart, useRemoveFromCart, useUpdateCartItem } from '../../modules/sto
 import { useCreateOrder } from '../../modules/store/hooks/useOrders';
 import { useAuthStore } from '@store';
 import { toast } from '@shared/components/ui/toast-utils';
+import DeliveryFields from '../../modules/store/components/DeliveryFields';
 import StoreHeader from '../../modules/store/components/StoreHeader';
 import { sanitizeImageUrl } from '../../shared/utils/sanitize';
 
@@ -35,8 +36,9 @@ const CartPage = () => {
 
     const handleRemove = (itemId) => removeItem(itemId);
 
-    const handleCheckout = () => {
-        createOrder({}, {
+    const handleCheckout = (event) => {
+        event.preventDefault();
+        createOrder({ shipping_address: Object.fromEntries(new FormData(event.currentTarget)) }, {
             onSuccess: (res) => {
                 const orderId = res?.data?.id ?? res?.id;
                 toast.success('Order placed! Redirecting...');
@@ -139,24 +141,21 @@ const CartPage = () => {
                         {/* Order Summary */}
                         <div className="lg:w-80 xl:w-96 flex-shrink-0">
                             <div className="sticky top-20">
-                                <div className="bg-white rounded-2xl border border-slate-200 p-5">
+                                <form onSubmit={handleCheckout} className="bg-white rounded-2xl border border-slate-200 p-5">
                                     <h2 className="font-bold text-slate-900 mb-4">Order Summary</h2>
                                     <div className="space-y-2 text-sm">
                                         <div className="flex justify-between">
                                             <span className="text-slate-600">Subtotal ({items.length} items)</span>
                                             <span className="font-semibold text-slate-900">₵{subtotal.toLocaleString()}</span>
                                         </div>
-                                        <div className="flex justify-between">
-                                            <span className="text-slate-600">Shipping</span>
-                                            <span className="text-slate-400 italic">Calculated at checkout</span>
-                                        </div>
                                     </div>
                                     <div className="border-t border-slate-200 mt-4 pt-4 flex justify-between">
                                         <span className="font-bold text-slate-900">Total</span>
                                         <span className="font-bold text-primary text-xl">₵{subtotal.toLocaleString()}</span>
                                     </div>
+                                    <DeliveryFields className="mt-5" />
                                     <button
-                                        onClick={handleCheckout}
+                                        type="submit"
                                         disabled={items.length === 0 || isCreatingOrder}
                                         className="w-full mt-5 py-3.5 bg-primary text-white font-bold rounded-2xl hover:bg-primary/90 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 text-sm"
                                     >
@@ -170,7 +169,7 @@ const CartPage = () => {
                                     <Link to="/store" className="block text-center text-sm text-slate-500 hover:text-primary transition-colors mt-3">
                                         Continue Shopping
                                     </Link>
-                                </div>
+                                </form>
                             </div>
                         </div>
                     </div>

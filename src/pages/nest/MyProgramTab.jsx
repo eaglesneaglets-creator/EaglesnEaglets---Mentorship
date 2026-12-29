@@ -6,11 +6,14 @@
  *   - pending request      -> show pending notice with link to Requests tab
  *   - neither              -> empty state nudging to Discover
  */
+import { useState } from 'react';
 import PropTypes from 'prop-types';
 import { Link } from 'react-router-dom';
 import { useActiveProgram, usePendingProgramRequest } from '@store';
 import EmptyState from '../../shared/components/ui/EmptyState';
 import { useEnums } from '@hooks/useEnums';
+import { useRequestExit } from '../../modules/program/hooks/useEnrollments';
+import ReasonModal from '../../modules/program/components/ReasonModal';
 
 import Icon from '@shared/components/ui/Icon';
 
@@ -18,6 +21,18 @@ export default function MyProgramTab({ onSwitchTab }) {
     const active = useActiveProgram();
     const pending = usePendingProgramRequest();
     const enums = useEnums();
+    const requestExit = useRequestExit();
+    const [exitConfig, setExitConfig] = useState(null);
+
+    const askToLeave = () => setExitConfig({
+        title: `Leave ${active.name || 'this program'}?`,
+        message: 'Your mentor has to approve this. Until then you stay enrolled.',
+        confirmLabel: 'Send Request',
+        variant: 'danger',
+        required: true,
+        placeholder: 'Tell your mentor why you want to leave',
+        onConfirm: (reason) => requestExit.mutate({ enrollmentId: active.enrollment_id, reason }),
+    });
 
     if (active) {
         return (
@@ -59,13 +74,27 @@ export default function MyProgramTab({ onSwitchTab }) {
                     <div className="bg-white rounded-2xl border border-slate-200/60 p-5">
                         <p className="text-xs uppercase font-semibold text-slate-500 tracking-wider mb-1">Objectives</p>
                         <p className="text-lg font-bold text-slate-900">
-                            {active.objectives_count ?? 0} required
+                            {active.objectives_completed ?? 0} of {active.objectives_count ?? 0} done
                         </p>
                     </div>
                 </div>
 
                 {active.nest_id && (
-                    <div className="flex justify-end">
+                    <div className="flex items-center justify-between gap-4 flex-wrap">
+                        {active.exit_requested ? (
+                            <p className="text-sm text-amber-700">
+                                You asked to leave this program. Waiting for your mentor.
+                            </p>
+                        ) : (
+                            <button
+                                type="button"
+                                onClick={askToLeave}
+                                disabled={requestExit.isPending}
+                                className="text-sm font-medium text-slate-500 hover:text-red-600 disabled:opacity-50 transition-colors"
+                            >
+                                Ask to leave this program
+                            </button>
+                        )}
                         <Link to={`/eaglet/nest/${active.nest_id}`}
                             className="inline-flex items-center gap-2 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-xl transition-colors">
                             Go to Nest
@@ -73,6 +102,8 @@ export default function MyProgramTab({ onSwitchTab }) {
                         </Link>
                     </div>
                 )}
+
+                <ReasonModal config={exitConfig} onClose={() => setExitConfig(null)} />
             </section>
         );
     }

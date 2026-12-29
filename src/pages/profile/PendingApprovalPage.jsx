@@ -28,6 +28,7 @@ const PendingApprovalPage = () => {
 
         if (response.success) {
           setProfileData(response.data);
+          useAuthStore.getState().syncKycStatus(response.data.status);
 
           // If approved, redirect to dashboard
           if (response.data.status === 'approved') {

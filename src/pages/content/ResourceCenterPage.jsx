@@ -359,7 +359,7 @@ const ResourceCenterPage = () => {
                                         {searchQuery
                                             ? 'No resources match your search.'
                                             : isEagle
-                                                ? 'You haven\'t created any content yet. Head to the Content section to add your first module!'
+                                                ? 'Modules shared with all mentees appear here. Choose "All mentees" when you publish one.'
                                                 : 'Your mentor hasn\'t shared any content yet. Check back soon!'}
                                     </p>
                                 </div>

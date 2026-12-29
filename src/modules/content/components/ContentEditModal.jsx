@@ -10,7 +10,8 @@ const ContentEditModal = ({ isOpen, onClose, module }) => {
         title: module?.title || '',
         description: module?.description || '',
         difficulty: module?.difficulty || 'beginner',
-        estimated_minutes: module?.estimated_minutes || 0,
+        visibility: module?.visibility || 'nest_only',
+        is_published: module?.is_published ?? false,
     });
 
     const updateModuleMutation = useUpdateModule();
@@ -23,7 +24,8 @@ const ContentEditModal = ({ isOpen, onClose, module }) => {
                 title: module.title || '',
                 description: module.description || '',
                 difficulty: module.difficulty || 'beginner',
-                estimated_minutes: module.estimated_minutes || 0,
+                visibility: module.visibility || 'nest_only',
+                is_published: module.is_published ?? false,
             });
         }
     }
@@ -35,7 +37,8 @@ const ContentEditModal = ({ isOpen, onClose, module }) => {
         payload.append('title', formData.title);
         payload.append('description', formData.description);
         payload.append('difficulty', formData.difficulty);
-        payload.append('estimated_minutes', formData.estimated_minutes);
+        payload.append('visibility', formData.visibility);
+        payload.append('is_published', formData.is_published);
 
         if (formData.thumbnail) {
             payload.append('thumbnail', formData.thumbnail);
@@ -68,7 +71,7 @@ const ContentEditModal = ({ isOpen, onClose, module }) => {
                     initial={{ opacity: 0, scale: 0.95, y: 20 }}
                     animate={{ opacity: 1, scale: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.95, y: 20 }}
-                    className="relative w-full max-w-lg bg-white rounded-3xl shadow-2xl overflow-hidden"
+                    className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto bg-white rounded-3xl shadow-2xl"
                 >
                     <div className="p-6 border-b border-slate-100 flex items-center justify-between">
                         <h2 className="text-xl font-black text-slate-900">Edit Module</h2>
@@ -101,7 +104,7 @@ const ContentEditModal = ({ isOpen, onClose, module }) => {
                             />
                         </div>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
                             <div>
                                 <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2 ml-1">Difficulty</label>
                                 <select
@@ -114,18 +117,33 @@ const ContentEditModal = ({ isOpen, onClose, module }) => {
                                     <option value="advanced">Advanced</option>
                                 </select>
                             </div>
-                            <div>
-                                <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2 ml-1">Est. Minutes</label>
-                                <input
-                                    type="number"
-                                    value={formData.estimated_minutes}
-                                    onChange={(e) => setFormData({ ...formData, estimated_minutes: parseInt(e.target.value) || 0 })}
-                                    className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-slate-900 font-medium"
-                                />
-                            </div>
                         </div>
 
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
+                                <label htmlFor="module-visibility" className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2 ml-1">Visibility</label>
+                                <select
+                                    id="module-visibility"
+                                    value={formData.visibility}
+                                    onChange={(e) => setFormData({ ...formData, visibility: e.target.value })}
+                                    className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+                                >
+                                    <option value="nest_only">Nest only</option>
+                                    <option value="all_mentees">All mentees (Resource Center)</option>
+                                </select>
+                            </div>
+                            <label className="flex items-center gap-3 self-end px-1 py-3 text-sm font-semibold text-slate-700 cursor-pointer">
+                                <input
+                                    type="checkbox"
+                                    checked={formData.is_published}
+                                    onChange={(e) => setFormData({ ...formData, is_published: e.target.checked })}
+                                    className="w-4 h-4 accent-primary"
+                                />
+                                Published
+                            </label>
+                        </div>
+
+                        <div>
                             <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2 ml-1">Cover Image (Optional)</label>
                             <div className="flex items-center gap-4">
                                 <div className="w-24 h-24 rounded-2xl bg-slate-50 border-2 border-dashed border-slate-200 overflow-hidden flex items-center justify-center shrink-0">

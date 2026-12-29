@@ -106,6 +106,17 @@ export const useMarkActiveConversationRead = (conversationId) => {
     }, [conversationId, mutate]);
 };
 
+/**
+ * A message arrived somewhere. If that conversation is on screen the user is
+ * reading it, so mark it read before the unread counts are fetched again.
+ */
+export const refreshUnreadChats = async (queryClient, conversationId) => {
+    const isOpen = queryClient.getQueryCache()
+        .find({ queryKey: chatKeys.messages(conversationId) })?.getObserversCount() > 0;
+    if (isOpen) await ChatService.markRead(conversationId).catch(() => {});
+    queryClient.invalidateQueries({ queryKey: chatKeys.conversations() });
+};
+
 // --- WebSocket Hook ---
 
 /**

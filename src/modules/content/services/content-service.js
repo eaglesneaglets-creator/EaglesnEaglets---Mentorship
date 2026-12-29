@@ -25,7 +25,7 @@ const ContentService = {
     },
     getItemDetail: (moduleId, itemId) => apiClient.get(`/content/modules/${moduleId}/items/${itemId}/`),
     createItem: (moduleId, formData) => apiClient.upload(`/content/modules/${moduleId}/items/`, formData),
-    updateItem: (moduleId, itemId, formData) => apiClient.upload(`/content/modules/${moduleId}/items/${itemId}/`, formData),
+    updateItem: (moduleId, itemId, formData) => apiClient.upload(`/content/modules/${moduleId}/items/${itemId}/`, formData, { method: 'PATCH' }),
     deleteItem: (moduleId, itemId) => apiClient.delete(`/content/modules/${moduleId}/items/${itemId}/`),
 
     // --- Assignments ---

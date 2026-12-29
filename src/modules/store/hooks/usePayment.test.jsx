@@ -1,105 +1,36 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { renderHook, act, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { act, renderHook } from '@testing-library/react';
 
-/**
- * usePayment — on-demand Paystack loading.
- *
- * The CDN script is injected only when checkout begins, keeping Paystack's
- * iframe and analytics requests off routes that never accept a payment.
- */
+vi.mock('../services/store-service', () => ({ default: { initializePayment: vi.fn() } }));
 
-const mockNavigate = vi.fn();
-vi.mock('react-router-dom', () => ({ useNavigate: () => mockNavigate }));
+import StoreService from '../services/store-service';
+import { usePayment } from './usePayment';
 
-const mockInitializePayment = vi.fn();
-vi.mock('../services/store-service', () => ({
-  default: { initializePayment: (...a) => mockInitializePayment(...a) },
-}));
-
-const { usePayment } = await import('./usePayment');
-
-const ORDER = { id: 'o1', customer_email: 'buyer@test.com', total_amount: '25.00' };
-
-/** Minimal stand-in for the Paystack global. */
-const fakePaystack = () => {
-  const openIframe = vi.fn();
-  return {
-    openIframe,
-    global: { setup: vi.fn(() => ({ openIframe })) },
-  };
-};
+const assign = vi.fn();
 
 beforeEach(() => {
   vi.clearAllMocks();
-  delete window.PaystackPop;
-  mockInitializePayment.mockResolvedValue({ data: { reference: 'ref_123' } });
+  vi.stubGlobal('location', { ...window.location, assign });
+});
+afterEach(() => vi.unstubAllGlobals());
+
+it('opens the payment page the backend created', async () => {
+  StoreService.initializePayment.mockResolvedValue({
+    data: { authorization_url: 'https://checkout.paystack.com/abc', reference: 'r' },
+  });
+  const { result } = renderHook(() => usePayment({ id: 'o1' }));
+  await act(() => result.current.startPayment());
+
+  expect(StoreService.initializePayment).toHaveBeenCalledWith('o1');
+  expect(assign).toHaveBeenCalledWith('https://checkout.paystack.com/abc');
+  expect(document.querySelector('script[src*="paystack"]')).toBeNull();
 });
 
-afterEach(() => {
-  delete window.PaystackPop;
-  document.querySelector('script[data-paystack-inline]')?.remove();
-  vi.useRealTimers();
-});
+it('shows the reason and lets the customer retry when payment cannot start', async () => {
+  StoreService.initializePayment.mockRejectedValue(new Error('Order was cancelled.'));
+  const { result } = renderHook(() => usePayment({ id: 'o1' }));
+  await act(() => result.current.startPayment());
 
-describe('usePayment — Paystack readiness', () => {
-  it('opens the popup immediately when the script is already loaded', async () => {
-    const fake = fakePaystack();
-    window.PaystackPop = fake.global;
-
-    const { result } = renderHook(() => usePayment(ORDER));
-    await act(async () => { await result.current.startPayment(); });
-
-    expect(fake.global.setup).toHaveBeenCalledTimes(1);
-    expect(fake.openIframe).toHaveBeenCalledTimes(1);
-    expect(result.current.error).toBeNull();
-  });
-
-  it('loads the Paystack script on demand before opening the popup', async () => {
-    const fake = fakePaystack();
-    const { result } = renderHook(() => usePayment(ORDER));
-
-    let payment;
-    act(() => { payment = result.current.startPayment(); });
-
-    const script = document.querySelector('script[data-paystack-inline]');
-    expect(script).not.toBeNull();
-    expect(script.src).toBe('https://js.paystack.co/v1/inline.js');
-
-    window.PaystackPop = fake.global;
-    script.dispatchEvent(new Event('load'));
-
-    await act(async () => { await payment; });
-
-    expect(fake.global.setup).toHaveBeenCalledTimes(1);
-    expect(result.current.error).toBeNull();
-  });
-
-  it('surfaces a usable error if the script fails to load', async () => {
-    const { result } = renderHook(() => usePayment(ORDER));
-
-    let payment;
-    act(() => { payment = result.current.startPayment(); });
-    document.querySelector('script[data-paystack-inline]').dispatchEvent(new Event('error'));
-    await act(async () => { await payment; });
-
-    await waitFor(() => expect(result.current.error).toBeTruthy());
-    expect(result.current.error).toMatch(/could not be loaded/i);
-    // Must not tell the user to refresh — the old message did, and it lost sales.
-    expect(result.current.error).not.toMatch(/refresh/i);
-    expect(result.current.isInitializing).toBe(false);
-    expect(mockInitializePayment).not.toHaveBeenCalled();
-  });
-
-  it('does not charge before the backend returns a reference', async () => {
-    const fake = fakePaystack();
-    window.PaystackPop = fake.global;
-
-    const { result } = renderHook(() => usePayment(ORDER));
-    await act(async () => { await result.current.startPayment(); });
-
-    expect(mockInitializePayment).toHaveBeenCalledWith('o1');
-    expect(fake.global.setup).toHaveBeenCalledWith(
-      expect.objectContaining({ ref: 'ref_123', amount: 2500, currency: 'GHS' }),
-    );
-  });
+  expect(result.current).toMatchObject({ error: 'Order was cancelled.', isInitializing: false });
+  expect(assign).not.toHaveBeenCalled();
 });

@@ -194,6 +194,11 @@ export const refreshAccessToken = async () => {
       body: JSON.stringify({}),
     });
 
+    // Only a refusal means the session is over. Rate limits and server trouble
+    // are temporary and must not sign anyone out.
+    if (response.status === 429 || response.status >= 500) {
+      throw new ApiError('Could not reach the server. Please try again.', response.status, 'refresh_unavailable');
+    }
     if (!response.ok) {
       tokenManager.clearTokens();
       throw new ApiError('Session expired. Please login again.', 401, 'session_expired');
@@ -224,7 +229,7 @@ export const apiClient = {
    */
   async request(endpoint, options = {}) {
     const {
-      retries = 1,
+      retries: requestedRetries,
       retryDelay = 1000,
       skipAuth = false,
       timeout = 30000,
@@ -240,7 +245,12 @@ export const apiClient = {
     };
 
     const method = (fetchOptions.method || 'GET').toUpperCase();
-    if (!['GET', 'HEAD', 'OPTIONS', 'TRACE'].includes(method)) {
+    const isSafeMethod = ['GET', 'HEAD', 'OPTIONS', 'TRACE'].includes(method);
+    // A failed write may still have reached the server (timeout, lost reply), so
+    // resending it could charge a donor or place an order twice. Writes are only
+    // retried when the caller asks for it.
+    const retries = requestedRetries ?? (isSafeMethod ? 1 : 0);
+    if (!isSafeMethod) {
       headers['X-CSRFToken'] = await getCsrfToken();
     }
 
@@ -356,8 +366,9 @@ export const apiClient = {
     } catch (error) {
       processQueue(error, null);
       // Only fire auth:logout when a session actually expired (had a refresh token
-      // but the server rejected it). Don't fire for guests with no token at all.
-      if (error.code !== 'no_refresh_token') {
+      // but the server rejected it). Not for guests with no token at all, and not
+      // for network errors, rate limits or server trouble.
+      if (error.code === 'session_expired') {
         window.dispatchEvent(
           new CustomEvent('auth:logout', {
             detail: { reason: 'session_expired', error: error.message }
@@ -520,33 +531,27 @@ export const apiClient = {
       .finally(finish);
   },
 
+  // Form data goes out as multipart: JSON.stringify would silently turn it into "{}".
+  send(method, endpoint, body, options) {
+    if (body instanceof FormData) return this.upload(endpoint, body, { ...options, method });
+    return this.request(endpoint, { ...options, method, body: JSON.stringify(body) });
+  },
+
   // HTTP method helpers
   get(endpoint, options = {}) {
     return this.request(endpoint, { ...options, method: 'GET' });
   },
 
   post(endpoint, body, options = {}) {
-    return this.request(endpoint, {
-      ...options,
-      method: 'POST',
-      body: JSON.stringify(body),
-    });
+    return this.send('POST', endpoint, body, options);
   },
 
   put(endpoint, body, options = {}) {
-    return this.request(endpoint, {
-      ...options,
-      method: 'PUT',
-      body: JSON.stringify(body),
-    });
+    return this.send('PUT', endpoint, body, options);
   },
 
   patch(endpoint, body, options = {}) {
-    return this.request(endpoint, {
-      ...options,
-      method: 'PATCH',
-      body: JSON.stringify(body),
-    });
+    return this.send('PATCH', endpoint, body, options);
   },
 
   delete(endpoint, options = {}) {
@@ -569,8 +574,8 @@ export const apiClient = {
 
       // Don't set Content-Type - let browser set it with boundary
       const response = await fetch(`${this.baseURL}${endpoint}`, {
-        ...options,
         method: 'POST',
+        ...options,
         headers,
         body: formData,
         credentials: 'include',  // sends httpOnly auth cookies on every upload

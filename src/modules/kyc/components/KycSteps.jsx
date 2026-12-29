@@ -213,8 +213,8 @@ export const DocumentsStep = ({ cvFile, onCvChange, idDocFile, onIdDocChange }) 
                 />
                 <FileDrop
                     label="Upload ID document (optional)"
-                    hint="Driver's license, passport, or national ID"
-                    accept="image/*,.pdf"
+                    hint="Driver's license, passport, or national ID · PDF, JPG or PNG · max 10MB"
+                    accept=".pdf,.jpg,.jpeg,.png"
                     file={idDocFile}
                     onChange={onIdDocChange}
                 />
@@ -230,7 +230,7 @@ const ReviewRow = ({ label, value }) => (
     </div>
 );
 
-export const ReviewStep = ({ role, cvFile }) => {
+export const ReviewStep = ({ role, cvFile, hasSavedCv }) => {
     const { register, watch, formState: { errors } } = useFormContext();
     const v = watch();
     return (
@@ -244,7 +244,7 @@ export const ReviewStep = ({ role, cvFile }) => {
                     <>
                         <ReviewRow label="Location" value={v.location || '—'} />
                         <ReviewRow label="Bio" value={v.profile_description ? `${v.profile_description.slice(0, 60)}…` : '—'} />
-                        <ReviewRow label="CV" value={cvFile?.name || '—'} />
+                        <ReviewRow label="CV" value={cvFile?.name || (hasSavedCv ? 'Already uploaded' : '—')} />
                     </>
                 ) : (
                     <>

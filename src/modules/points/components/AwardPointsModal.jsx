@@ -45,6 +45,17 @@ const buildSchema = (budget) => {
 const AwardPointsModal = ({ isOpen, onClose, prefillEagletId = null, prefillNestId = null }) => {
     const [selectedNestId, setSelectedNestId] = useState(prefillNestId || '');
     const [selectedEagletId, setSelectedEagletId] = useState(prefillEagletId || '');
+    const [wasOpen, setWasOpen] = useState(isOpen);
+
+    // The pages keep this mounted while it is closed, so the initial state above
+    // never sees the row that was clicked. Take it over each time it opens.
+    if (isOpen !== wasOpen) {
+        setWasOpen(isOpen);
+        if (isOpen) {
+            setSelectedNestId(prefillNestId || '');
+            setSelectedEagletId(prefillEagletId || '');
+        }
+    }
 
     // Mentor awarding points must pick from nests they OWN, not nests
     // they're a member of (which is empty for eagles).
@@ -73,8 +84,6 @@ const AwardPointsModal = ({ isOpen, onClose, prefillEagletId = null, prefillNest
 
     const handleClose = () => {
         reset();
-        setSelectedNestId(prefillNestId || '');
-        setSelectedEagletId(prefillEagletId || '');
         onClose();
     };
 

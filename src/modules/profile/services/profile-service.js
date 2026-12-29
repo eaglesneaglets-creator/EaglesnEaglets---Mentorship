@@ -100,6 +100,16 @@ export const profileService = {
     return apiClient.upload('/auth/upload/cv/', formData);
   },
 
+  /**
+   * Upload a mentor's ID document (stored privately; only admins can open it)
+   * @param {File} file - PDF, JPG or PNG
+   */
+  uploadGovernmentId: (file) => {
+    const formData = new FormData();
+    formData.append('government_id', file);
+    return apiClient.upload('/auth/kyc/upload/government-id/', formData);
+  },
+
   // =========================================================================
   // MENTOR AVAILABILITY
   // =========================================================================

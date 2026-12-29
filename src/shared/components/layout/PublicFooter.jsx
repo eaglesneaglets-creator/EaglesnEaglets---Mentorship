@@ -4,21 +4,19 @@
  * Shared footer for all public-facing pages (HomePage, DonationsPage, etc.)
  * Extracted from HomePage so it can be reused without duplication.
  *
- * 4-column layout: Brand | Quick Links | Contact | Newsletter
+ * 3-column layout: Brand | Quick Links | Contact
  */
 
-import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import AppIcon from '@shared/components/ui/Icon';
 const logoImg = '/logo.webp';
 
-// Social link hrefs — placeholders until real URLs are provided
+// An icon is shown once its real URL is filled in here.
 const SOCIAL_LINKS = {
-    facebook: '#',
-    twitter: '#',
-    instagram: '#',
-    tiktok: '#',
+    facebook: '',
+    twitter: '',
+    instagram: '',
+    tiktok: '',
 };
 
 const QUICK_LINKS = [
@@ -60,19 +58,12 @@ const SOCIAL_ICONS = [
 ];
 
 const PublicFooter = () => {
-    const [email, setEmail] = useState('');
-    const [subscribed, setSubscribed] = useState(false);
     const currentYear = new Date().getFullYear();
-
-    const handleSubscribe = (e) => {
-        e.preventDefault();
-        if (email.trim()) { setSubscribed(true); setEmail(''); }
-    };
 
     return (
         <footer id="footer" className="bg-white border-t border-slate-200/70 pt-10 sm:pt-14 lg:pt-16 pb-6 sm:pb-8 px-4 sm:px-6">
             <div className="max-w-7xl mx-auto">
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8 sm:gap-10 mb-8 sm:mb-12">
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8 sm:gap-10 mb-8 sm:mb-12">
 
                     {/* Brand */}
                     <div className="sm:col-span-2 md:col-span-1">
@@ -86,7 +77,7 @@ const PublicFooter = () => {
                             Empowering creators and leaders to make a lasting impact through mentorship and community.
                         </p>
                         <div className="flex gap-2.5">
-                            {SOCIAL_ICONS.map(({ key, label, Icon }) => (
+                            {SOCIAL_ICONS.filter(({ key }) => SOCIAL_LINKS[key]).map(({ key, label, Icon }) => (
                                 <a
                                     key={key}
                                     href={SOCIAL_LINKS[key]}
@@ -129,39 +120,6 @@ const PublicFooter = () => {
                                 </a>
                             </li>
                         </ul>
-                    </div>
-
-                    {/* Newsletter */}
-                    <div>
-                        <h4 className="text-xs font-bold uppercase tracking-[0.15em] text-slate-400 mb-3 sm:mb-5">Newsletter</h4>
-                        <p className="text-xs text-slate-400 leading-relaxed mb-3 sm:mb-4">
-                            Join our mailing list for weekly inspiration and community updates.
-                        </p>
-                        {subscribed ? (
-                            <div className="flex items-center gap-2 text-primary text-sm font-semibold">
-                                <AppIcon name='check_circle' className='text-lg' />
-                                You're subscribed!
-                            </div>
-                        ) : (
-                            <form onSubmit={handleSubscribe} className="space-y-2">
-                                <input
-                                    type="email"
-                                    value={email}
-                                    onChange={(e) => setEmail(e.target.value)}
-                                    placeholder="Your email address"
-                                    required
-                                    className="w-full px-4 py-2.5 text-sm text-slate-700 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-primary/50 focus:ring-2 focus:ring-primary/10 transition-all placeholder:text-slate-400"
-                                />
-                                <motion.button
-                                    whileHover={{ scale: 1.02 }}
-                                    whileTap={{ scale: 0.98 }}
-                                    type="submit"
-                                    className="w-full py-2.5 bg-primary text-white text-sm font-bold rounded-xl hover:bg-primary-dark transition-all shadow-md shadow-primary/20"
-                                >
-                                    Subscribe
-                                </motion.button>
-                            </form>
-                        )}
                     </div>
                 </div>
 

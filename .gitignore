@@ -93,3 +93,6 @@ tests/e2e/screenshots/
 __pycache__/
 *.py[cod]
 .pytest_cache/
+
+# Bundle size report written by `npm run build`
+stats.html

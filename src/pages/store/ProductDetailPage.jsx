@@ -3,6 +3,7 @@ import { useParams, Link, useNavigate, useLocation } from 'react-router-dom';
 import { useProductBySlug, useProducts } from '../../modules/store/hooks/useStore';
 import { useAddToCart } from '../../modules/store/hooks/useCart';
 import { useAuthStore } from '@store';
+import { toast } from '@shared/components/ui/toast-utils';
 import ProductCard from '../../modules/store/components/ProductCard';
 import StoreHeader from '../../modules/store/components/StoreHeader';
 import { sanitizeImageUrl } from '../../shared/utils/sanitize';
@@ -23,26 +24,24 @@ const ProductDetailPage = () => {
     const addToCartMutation = useAddToCart();
 
     const product = productData?.data;
+    const categoryName = product?.category?.name;
     const products = productsData?.data?.results ?? productsData?.data ?? [];
 
     const isOutOfStock = product?.stock_quantity === 0;
     const isAdding = addToCartMutation.isPending;
     const maxQty = product?.stock_quantity ?? 1;
 
-    const images =
-        product?.images?.length > 0
-            ? product.images
-            : [{ image_url: `https://picsum.photos/seed/${product?.slug ?? slug}/600/600`, id: 'placeholder' }];
+    const images = product?.images ?? [];
 
     const stockPercent = product
         ? Math.min(100, Math.round((product.stock_quantity / 50) * 100))
         : 0;
 
-    const related = product
+    const related = categoryName
         ? products
               .filter(
                   (p) =>
-                      p.category_name === product.category_name &&
+                      p.category_name === categoryName &&
                       p.slug !== product.slug
               )
               .slice(0, 4)
@@ -62,7 +61,7 @@ const ProductDetailPage = () => {
                     setTimeout(() => setAddedFeedback(false), 2000);
                 },
                 onError: (err) => {
-                    alert(err.message || 'Failed to add to cart');
+                    toast.error(err.message || 'Failed to add to cart');
                 },
             }
         );
@@ -111,10 +110,10 @@ const ProductDetailPage = () => {
                             Store
                         </Link>
                         <span>/</span>
-                        {product.category_name && (
+                        {categoryName && (
                             <>
                                 <span className="hover:text-primary transition-colors cursor-pointer">
-                                    {product.category_name}
+                                    {categoryName}
                                 </span>
                                 <span>/</span>
                             </>
@@ -129,11 +128,17 @@ const ProductDetailPage = () => {
                         {/* Image gallery — 3/5 */}
                         <div className="md:col-span-3">
                             <div className="rounded-2xl overflow-hidden bg-slate-100 aspect-square">
-                                <img
-                                    src={sanitizeImageUrl(images[activeImage]?.image_url)}
-                                    alt={product.name}
-                                    className="w-full h-full object-cover"
-                                />
+                                {images.length > 0 ? (
+                                    <img
+                                        src={sanitizeImageUrl(images[activeImage]?.image_url)}
+                                        alt={product.name}
+                                        className="w-full h-full object-cover"
+                                    />
+                                ) : (
+                                    <div className="w-full h-full flex items-center justify-center">
+                                        <Icon name='shopping_bag' className='text-8xl text-slate-300' />
+                                    </div>
+                                )}
                             </div>
                             {images.length > 1 && (
                                 <div className="flex gap-2 mt-3 overflow-x-auto pb-1">
@@ -161,9 +166,9 @@ const ProductDetailPage = () => {
                         {/* Product info — 2/5 */}
                         <div className="md:col-span-2 flex flex-col gap-4">
                             {/* Category badge */}
-                            {product.category_name && (
+                            {categoryName && (
                                 <span className="bg-primary/10 text-primary text-xs font-semibold rounded-full px-3 py-1 inline-block self-start">
-                                    {product.category_name}
+                                    {categoryName}
                                 </span>
                             )}
 

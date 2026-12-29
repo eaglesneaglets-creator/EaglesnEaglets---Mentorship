@@ -9,12 +9,21 @@
  * Eagles + admins always pass through unchanged.
  */
 
+import { useEffect } from 'react';
 import PropTypes from 'prop-types';
+import { useAuthStore } from '@store';
 import { useFeatureLock } from '@hooks/useFeatureLock';
 import { LockedFeatureModal } from '@shared/components/feature-lock/LockedFeatureModal';
 
 export function FeatureLockGuard({ featureKey, children }) {
   const { isLocked, isChecking } = useFeatureLock(featureKey);
+  const refreshAccessStatus = useAuthStore((s) => s.refreshAccessStatus);
+
+  // On a direct visit or page refresh nothing else loads the access status: the
+  // layout that normally does is one of the children withheld below.
+  useEffect(() => {
+    if (isChecking) refreshAccessStatus({ force: true });
+  }, [isChecking, refreshAccessStatus]);
 
   // While /auth/me/ is in flight: render a neutral loader, NOT the lock modal.
   // Prevents the modal flash for users who actually have access (bug from

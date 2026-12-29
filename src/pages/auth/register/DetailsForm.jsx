@@ -95,7 +95,7 @@ const DetailsForm = ({ selectedRole, onSubmit, isSubmitting, onGoogle, isGoogleL
         <Input
           label={isEagle ? 'Phone Number' : 'Phone Number (Optional)'}
           type="tel"
-          placeholder="+233543688169"
+          placeholder="+233 24 123 4567"
           required={isEagle}
           autoComplete="tel"
           inputMode="tel"
