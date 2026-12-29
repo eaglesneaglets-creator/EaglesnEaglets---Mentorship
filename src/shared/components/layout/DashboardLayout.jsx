@@ -368,7 +368,7 @@ const DashboardLayout = ({
         // Standalone /eagle/eaglets route kept for deep links / back-compat.
         { to: '/eagle/nests', icon: 'diversity_3', label: 'My Nest' },
         { to: '/eagle/grading', icon: 'grading', label: 'Grading Center' },
-        { to: '/eagle/content', icon: 'upload_file', label: 'Content' },
+        { to: '/eagle/content', icon: 'school', label: 'Courses' },
         { to: '/eagle/messages', icon: 'chat', label: 'Messages', badge: chatBadge },
         { to: '/eagle/resources', icon: 'library_books', label: 'Resources' },
         { to: '/settings', icon: 'settings', label: 'Settings' },
@@ -381,7 +381,7 @@ const DashboardLayout = ({
       { to: '/', icon: 'home', label: 'Home' },
       { to: '/eaglet/dashboard', icon: 'dashboard', label: 'Dashboard' },
       { to: '/eaglet/nest', icon: 'nest_eco_leaf', label: 'Nest' },
-      { to: '/eaglet/assignments', icon: 'assignment', label: 'Assignments', featureKey: 'assignments' },
+      { to: '/eaglet/assignments', icon: 'school', label: 'Learning', featureKey: 'assignments', aliases: ['/eaglet/modules'] },
       { to: '/eaglet/messages', icon: 'chat', label: 'Messages', badge: chatBadge, featureKey: 'messages' },
       { to: '/eaglet/leaderboard', icon: 'leaderboard', label: 'Leaderboard', featureKey: 'leaderboard' },
       { to: '/eaglet/resources', icon: 'library_books', label: 'Resources', featureKey: 'resources' },

@@ -114,8 +114,8 @@ const AssignmentDetailPage = () => {
 
     // moduleId is undefined on the standalone route (/eaglet/assignments/standalone/:itemId)
     const backPath = user?.role === 'eagle'
-        ? (moduleId ? `/eagle/content/${moduleId}` : '/eagle/learning-center')
-        : (moduleId ? `/eaglet/assignments/${moduleId}` : '/eaglet/assignments');
+        ? (moduleId ? `/eagle/content/${moduleId}` : '/eagle/content')
+        : (moduleId ? `/eaglet/assignments/${moduleId}` : '/eaglet/assignments?tab=assignments');
 
     return (
         <DashboardLayout variant={user?.role === 'eagle' ? 'eagle' : 'eaglet'}>

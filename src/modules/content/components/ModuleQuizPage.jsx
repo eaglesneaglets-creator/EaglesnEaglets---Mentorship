@@ -1,244 +1,184 @@
 import { useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
-import DashboardLayout from '../../../shared/components/layout/DashboardLayout';
-import { useAuthStore } from '@store';
-import { useGetQuiz, useSubmitAttempt, useAttemptHistory } from '../hooks/useModuleQuiz';
-
+import { Link, useParams } from 'react-router-dom';
+import PropTypes from 'prop-types';
+import { Button } from '@/components/ui/button';
+import DashboardLayout from '@shared/components/layout/DashboardLayout';
 import Icon from '@shared/components/ui/Icon';
+import LoadError from '@shared/components/ui/LoadError';
+import { useAuthStore } from '@store';
+import { useModuleDetail } from '../hooks/useContent';
+import { useGetQuiz, useSubmitAttempt } from '../hooks/useModuleQuiz';
+import { coursePath } from '../utils/course-paths';
+import { plural } from '../utils/lessons';
 
-/* ─── MCQ question ─── */
-const MCQQuestion = ({ question, answer, onChange }) => (
-    <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
-        <p className="text-sm font-bold text-slate-800">{question.question_text}</p>
-        <div className="space-y-2">
-            {(question.options || []).map((opt, idx) => (
-                <button
-                    key={idx}
-                    type="button"
-                    onClick={() => onChange(String(question.id), idx)}
-                    className={`w-full text-left px-4 py-3 rounded-xl border text-sm font-medium transition-all ${answer === idx
-                        ? 'border-primary bg-primary/5 text-primary font-semibold'
-                        : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 hover:bg-white'
-                        }`}
-                >
-                    <span className="font-bold mr-2">{String.fromCharCode(65 + idx)}.</span>
-                    {opt}
-                </button>
-            ))}
+const Question = ({ question, number, answer, onChange }) => {
+    const name = `question-${question.id}`;
+    if (question.question_type !== 'mcq') {
+        return (
+            <div className="rounded-lg border border-border bg-white p-5">
+                <label htmlFor={name} className="font-semibold leading-snug">{number}. {question.question_text}</label>
+                <p className="mt-1 text-sm text-muted-foreground">For your own reflection. This does not count for your score.</p>
+                <textarea
+                    id={name}
+                    rows={4}
+                    value={answer || ''}
+                    onChange={(event) => onChange(event.target.value)}
+                    className="mt-3 w-full rounded-lg border border-input px-3 py-2 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                />
+            </div>
+        );
+    }
+    return (
+        <fieldset className="rounded-lg border border-border bg-white p-5">
+            <legend className="sr-only">Question {number}</legend>
+            <p className="font-semibold leading-snug">{number}. {question.question_text}</p>
+            <div className="mt-3 space-y-2">
+                {(question.options || []).map((option, index) => (
+                    <label
+                        key={index}
+                        className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-border px-4 py-2.5 transition-colors hover:bg-muted has-checked:border-primary has-checked:bg-accent has-focus-visible:ring-2 has-focus-visible:ring-ring"
+                    >
+                        <input
+                            type="radio"
+                            name={name}
+                            checked={answer === index}
+                            onChange={() => onChange(index)}
+                            className="size-4 shrink-0 accent-primary outline-none"
+                        />
+                        <span>{option}</span>
+                    </label>
+                ))}
+            </div>
+        </fieldset>
+    );
+};
+
+Question.propTypes = {
+    question: PropTypes.object.isRequired,
+    number: PropTypes.number.isRequired,
+    answer: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
+    onChange: PropTypes.func.isRequired,
+};
+
+const Result = ({ result, quiz, back, onRetry }) => (
+    <div role="status" className={`rounded-lg px-6 py-10 sm:px-10 ${result.passed ? 'bg-primary text-white' : 'border border-border bg-white'}`}>
+        <h2 className="text-2xl font-semibold">{result.passed ? 'You passed' : 'Not passed yet'}</h2>
+        <p className={`mt-2 ${result.passed ? 'text-primary-100' : 'text-muted-foreground'}`}>
+            You scored {result.score}%{result.total_mcq > 0 && `, with ${result.correct_count} of ${result.total_mcq} questions right`}.
+            {!result.passed && ` You need ${quiz.pass_score}%.`}
+            {!result.passed && (result.attempts_remaining > 0
+                ? ` You have ${plural(result.attempts_remaining, 'try', 'tries')} left.`
+                : ' You have used all your tries. Ask your mentor for help.')}
+        </p>
+        <div className="mt-6 flex flex-wrap gap-2">
+            {!result.passed && result.attempts_remaining > 0 && <Button size="lg" onClick={onRetry}>Try again</Button>}
+            <Button size="lg" variant="outline" asChild className={result.passed ? 'border-transparent text-primary' : ''}>
+                <Link to={result.passed ? `${back}?lesson=finish` : back}>{result.passed ? 'Continue' : 'Go over the lessons'}</Link>
+            </Button>
         </div>
     </div>
 );
 
-/* ─── Descriptive question ─── */
-const DescriptiveQuestion = ({ question, answer, onChange }) => (
-    <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
-        <p className="text-sm font-bold text-slate-800">{question.question_text}</p>
-        <p className="text-xs text-slate-400 italic">Reflection — not graded</p>
-        <textarea
-            value={answer || ''}
-            onChange={(e) => onChange(String(question.id), e.target.value)}
-            rows={4}
-            placeholder="Write your thoughts..."
-            className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 resize-none focus:outline-none focus:ring-2 focus:ring-primary/30"
-        />
-    </div>
-);
-
-/* ─── Results screen ─── */
-const ResultsScreen = ({ result, quiz, onRetry, onDone }) => {
-    const passed = result.passed;
-    return (
-        <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="max-w-md mx-auto text-center py-12"
-        >
-            <div className={`w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-5 ${passed ? 'bg-primary/10' : 'bg-red-50'}`}>
-                <Icon
-                    name={passed ? 'check_circle' : 'cancel'}
-                    className={`text-4xl ${passed ? 'text-primary' : 'text-red-500'}`} />
-            </div>
-            <h2 className="text-2xl font-black text-slate-900 mb-1">
-                {passed ? 'You Passed!' : 'Not Quite'}
-            </h2>
-            <p className="text-slate-500 text-sm mb-6">
-                You scored <span className={`font-bold ${passed ? 'text-primary' : 'text-red-500'}`}>{result.score}%</span>
-                {result.total_mcq > 0 && ` — ${result.correct_count}/${result.total_mcq} correct`}
-            </p>
-
-            <div className="bg-white rounded-2xl border border-slate-200 p-4 text-left space-y-2 mb-6">
-                <div className="flex justify-between text-sm">
-                    <span className="text-slate-500">Pass score</span>
-                    <span className="font-bold">{quiz?.pass_score}%</span>
-                </div>
-                <div className="flex justify-between text-sm">
-                    <span className="text-slate-500">Attempt</span>
-                    <span className="font-bold">#{result.attempt_number}</span>
-                </div>
-                <div className="flex justify-between text-sm">
-                    <span className="text-slate-500">Attempts remaining</span>
-                    <span className="font-bold">{result.attempts_remaining}</span>
-                </div>
-            </div>
-
-            <div className="flex gap-3 justify-center">
-                {!passed && result.attempts_remaining > 0 && (
-                    <motion.button
-                        whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
-                        onClick={onRetry}
-                        className="px-6 py-2.5 bg-primary text-white font-bold text-sm rounded-xl shadow-lg shadow-primary/20 hover:bg-primary/90"
-                    >
-                        Retry Quiz
-                    </motion.button>
-                )}
-                <button onClick={onDone} className="px-6 py-2.5 bg-white border border-slate-200 text-slate-700 font-bold text-sm rounded-xl hover:bg-slate-50 transition-colors">
-                    {passed ? 'Continue' : 'Back'}
-                </button>
-            </div>
-        </motion.div>
-    );
+Result.propTypes = {
+    result: PropTypes.object.isRequired,
+    quiz: PropTypes.object.isRequired,
+    back: PropTypes.string.isRequired,
+    onRetry: PropTypes.func.isRequired,
 };
 
-/* ─── Main page ─── */
 const ModuleQuizPage = () => {
     const { moduleId } = useParams();
-    const navigate = useNavigate();
     const { user } = useAuthStore();
     const [answers, setAnswers] = useState({});
     const [result, setResult] = useState(null);
+    const [checked, setChecked] = useState(false);
 
-    const { data: quizResponse, isLoading } = useGetQuiz(moduleId);
-    const submitMutation = useSubmitAttempt(moduleId);
-    const { data: attemptsResponse } = useAttemptHistory(moduleId);
+    const { data: courseResponse } = useModuleDetail(moduleId);
+    const { data: quizResponse, isLoading, error, refetch } = useGetQuiz(moduleId, { retry: false });
+    const submit = useSubmitAttempt(moduleId);
 
+    const course = courseResponse?.data;
     const quiz = quizResponse?.data;
-    const attempts = attemptsResponse?.data || [];
-    const attemptsUsed = quiz?.attempts_used ?? attempts.length;
-    const attemptsRemaining = quiz ? (quiz.max_attempts - attemptsUsed) : 0;
-    const isExhausted = attemptsRemaining <= 0 && !result;
+    const questions = quiz?.questions || [];
+    const back = coursePath(user?.role, moduleId);
+    const triesLeft = quiz ? Math.max(quiz.max_attempts - (quiz.attempts_used || 0), 0) : 0;
+    const missing = questions.filter((q) => q.question_type === 'mcq' && answers[q.id] === undefined).length;
 
-    const handleAnswer = (questionId, value) => {
-        setAnswers(prev => ({ ...prev, [questionId]: value }));
-    };
-
-    const handleSubmit = (e) => {
-        e.preventDefault();
-        submitMutation.mutate(answers, {
+    const handleSubmit = (event) => {
+        event.preventDefault();
+        setChecked(true);
+        if (missing) return;
+        submit.mutate(answers, {
             onSuccess: (response) => {
-                setResult(response?.data);
+                setResult(response.data);
+                document.querySelector('main')?.scrollTo?.(0, 0);
             },
         });
     };
 
-    const handleRetry = () => {
+    const retry = () => {
         setResult(null);
         setAnswers({});
+        setChecked(false);
     };
 
-    const layoutVariant = user?.role === 'eagle' ? 'eagle' : 'eaglet';
-
-    if (isLoading) return (
-        <DashboardLayout variant={layoutVariant}>
-            <div className="flex items-center justify-center h-64">
-                <Icon name='sync' className='animate-spin text-primary text-3xl' />
-            </div>
-        </DashboardLayout>
-    );
-
-    if (!quiz) return (
-        <DashboardLayout variant={layoutVariant}>
-            <div className="flex flex-col items-center justify-center h-64 text-slate-500">
-                <Icon name='quiz' className='text-4xl mb-3' />
-                <p>No quiz found for this module.</p>
-            </div>
-        </DashboardLayout>
+    const message = (title, text) => (
+        <div className="rounded-lg border border-border bg-white p-6">
+            <h2 className="text-xl font-semibold">{title}</h2>
+            <p className="mt-1 text-muted-foreground">{text}</p>
+            <Button size="lg" asChild className="mt-5"><Link to={back}>Back to the lessons</Link></Button>
+        </div>
     );
 
     return (
-        <DashboardLayout variant={layoutVariant}>
-            <div className="flex-1 w-full max-w-2xl mx-auto py-8 px-4">
-                {/* Back */}
-                <button
-                    onClick={() => navigate(-1)}
-                    className="flex items-center gap-1.5 text-sm text-slate-500 hover:text-primary mb-6 transition-colors"
-                >
-                    <Icon name='arrow_back' className='text-base' />
-                    Back to module
-                </button>
+        <DashboardLayout variant={user?.role || 'eaglet'}>
+            <div className="mx-auto w-full max-w-2xl py-4 sm:py-6">
+                <Link to={back} className="mb-5 inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-primary">
+                    <Icon name="arrow_back" /> {course?.title || 'Back to the course'}
+                </Link>
 
-                <AnimatePresence mode="wait">
-                    {result ? (
-                        <ResultsScreen
-                            key="results"
-                            result={result}
-                            quiz={quiz}
-                            onRetry={handleRetry}
-                            onDone={() => navigate(-1)}
-                        />
-                    ) : (
-                        <motion.div
-                            key="quiz"
-                            initial={{ opacity: 0, y: 16 }}
-                            animate={{ opacity: 1, y: 0 }}
-                        >
-                            {/* Quiz header */}
-                            <div className="mb-6">
-                                <div className="flex items-center gap-2 mb-1">
-                                    <Icon name='quiz' className='text-amber-500' />
-                                    <h1 className="text-xl font-black text-slate-900">{quiz.title}</h1>
-                                </div>
-                                <div className="flex gap-4 text-xs text-slate-400">
-                                    <span>{quiz.questions?.length} question{quiz.questions?.length !== 1 ? 's' : ''}</span>
-                                    <span>Pass at {quiz.pass_score}%</span>
-                                    <span>{attemptsRemaining} attempt{attemptsRemaining !== 1 ? 's' : ''} remaining</span>
-                                </div>
-                            </div>
-
-                            {isExhausted ? (
-                                <div className="bg-red-50 border border-red-200 rounded-2xl p-6 text-center">
-                                    <Icon name='block' className='text-red-400 text-3xl mb-2 block' />
-                                    <p className="font-bold text-red-700">No attempts remaining</p>
-                                    <p className="text-sm text-red-500 mt-1">You've used all {quiz.max_attempts} attempts for this quiz.</p>
-                                    <button onClick={() => navigate(-1)} className="mt-4 px-5 py-2 bg-white border border-red-200 text-red-600 text-sm font-semibold rounded-xl hover:bg-red-50 transition-colors">
-                                        Go Back
-                                    </button>
-                                </div>
-                            ) : (
-                                <form onSubmit={handleSubmit} className="space-y-4">
-                                    {quiz.questions?.map((q) => (
-                                        q.question_type === 'mcq' ? (
-                                            <MCQQuestion
-                                                key={q.id}
-                                                question={q}
-                                                answer={answers[String(q.id)]}
-                                                onChange={handleAnswer}
-                                            />
-                                        ) : (
-                                            <DescriptiveQuestion
-                                                key={q.id}
-                                                question={q}
-                                                answer={answers[String(q.id)]}
-                                                onChange={handleAnswer}
-                                            />
-                                        )
-                                    ))}
-
-                                    <div className="pt-4 flex justify-end">
-                                        <motion.button
-                                            whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
-                                            type="submit"
-                                            disabled={submitMutation.isPending}
-                                            className="px-8 py-3 bg-primary text-white font-bold rounded-xl shadow-lg shadow-primary/20 hover:bg-primary/90 disabled:opacity-50 transition-all"
-                                        >
-                                            {submitMutation.isPending ? 'Submitting...' : 'Submit Quiz'}
-                                        </motion.button>
-                                    </div>
-                                </form>
-                            )}
-                        </motion.div>
-                    )}
-                </AnimatePresence>
+                {isLoading ? (
+                    <div role="status" aria-label="Loading the quiz" className="h-64 animate-pulse rounded-lg bg-stone-200 motion-reduce:animate-none" />
+                ) : error && error.status !== 404 ? (
+                    <LoadError title="The quiz could not be loaded." detail={error.message} onRetry={refetch} />
+                ) : !quiz ? (
+                    message('This course has no quiz', 'You can finish it with the lessons alone.')
+                ) : result ? (
+                    <Result result={result} quiz={quiz} back={back} onRetry={retry} />
+                ) : (
+                    <>
+                        <h1 className="text-2xl font-semibold tracking-normal text-balance">{quiz.title}</h1>
+                        <p className="mb-6 mt-1 text-muted-foreground">
+                            {plural(questions.length, 'question')}. You need {quiz.pass_score}% to pass and have {plural(triesLeft, 'try', 'tries')} left.
+                        </p>
+                        {course?.quiz?.passed ? message('You already passed this quiz', 'There is nothing more to do here.')
+                            : triesLeft === 0 ? message('No tries left', 'You have used all your tries. Ask your mentor for help.')
+                                : course?.quiz && !course.quiz.open ? message('The quiz is not open yet', 'It opens when you are at least halfway through every lesson.')
+                                    : (
+                                        <form onSubmit={handleSubmit} className="space-y-4">
+                                            {questions.map((question, index) => (
+                                                <Question
+                                                    key={question.id}
+                                                    question={question}
+                                                    number={index + 1}
+                                                    answer={answers[question.id]}
+                                                    onChange={(value) => setAnswers((old) => ({ ...old, [question.id]: value }))}
+                                                />
+                                            ))}
+                                            <div className="flex flex-wrap items-center justify-end gap-3 pt-2">
+                                                {checked && missing > 0 && (
+                                                    <p role="alert" className="text-sm font-medium text-destructive">
+                                                        {plural(missing, 'question')} still {missing === 1 ? 'needs' : 'need'} an answer.
+                                                    </p>
+                                                )}
+                                                <Button type="submit" size="lg" className="h-11 px-6" disabled={submit.isPending}>
+                                                    {submit.isPending ? 'Sending…' : 'Send answers'}
+                                                </Button>
+                                            </div>
+                                        </form>
+                                    )}
+                    </>
+                )}
             </div>
         </DashboardLayout>
     );

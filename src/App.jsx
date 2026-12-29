@@ -37,10 +37,11 @@ const ProgramEditorPage = lazy(() => import('./pages/eagle/ProgramEditorPage'));
 const EnrollmentQueuePage = lazy(() => import('./pages/eagle/EnrollmentQueuePage'));
 
 // Content Pages
-const LearningCenterPage = lazy(() => import('./pages/content/LearningCenterPage'));
+const LearningPage = lazy(() => import('./pages/content/LearningPage'));
+const MentorCoursesPage = lazy(() => import('./pages/content/MentorCoursesPage'));
 const ContentViewerPage = lazy(() => import('./pages/content/ContentViewerPage'));
 const AssignmentDetailPage = lazy(() => import('./pages/content/AssignmentDetailPage'));
-const ContentUploadPage = lazy(() => import('./pages/content/ContentUploadPage'));
+const CourseEditorPage = lazy(() => import('./pages/content/CourseEditorPage'));
 const ResourceCenterPage = lazy(() => import('./pages/content/ResourceCenterPage'));
 const ModuleQuizPage = lazy(() => import('./modules/content/components/ModuleQuizPage'));
 const HomePage = lazy(() => import('./pages/home/HomePage'));
@@ -247,8 +248,9 @@ function App() {
                     <Route path="/eagle/nests/:nestId/requests" element={<MentorshipRequestsPage />} />
                     <Route path="/eagle/nests/:nestId/program" element={<ProgramEditorPage />} />
                     <Route path="/eagle/nests/:nestId/enrollments" element={<EnrollmentQueuePage />} />
-                    <Route path="/eagle/content" element={<LearningCenterPage />} />
-                    <Route path="/eagle/content/upload" element={<ContentUploadPage />} />
+                    <Route path="/eagle/content" element={<MentorCoursesPage />} />
+                    <Route path="/eagle/content/upload" element={<CourseEditorPage />} />
+                    <Route path="/eagle/content/:moduleId/edit" element={<CourseEditorPage />} />
                     <Route path="/eagle/content/:moduleId" element={<ContentViewerPage />} />
                     <Route path="/eagle/leaderboard" element={<PointsLeaderboardPage />} />
                     <Route path="/eagle/eaglets" element={<MyEagletsPage />} />
@@ -269,7 +271,7 @@ function App() {
                     <Route path="/eaglet/mentor/:nestId" element={<MentorPublicProfilePage />} />
                     <Route path="/eaglet/mentor/:nestId/join" element={<NestJoinDetailPage />} />
                     <Route path="/eaglet/my-requests" element={<MyRequestsPage />} />
-                    <Route path="/eaglet/assignments" element={<FeatureLockGuard featureKey="assignments"><LearningCenterPage /></FeatureLockGuard>} />
+                    <Route path="/eaglet/assignments" element={<FeatureLockGuard featureKey="assignments"><LearningPage /></FeatureLockGuard>} />
                     {/* standalone/:itemId must come before :moduleId/:itemId so the literal "standalone" wins */}
                     <Route path="/eaglet/assignments/standalone/:itemId" element={<FeatureLockGuard featureKey="assignments"><AssignmentDetailPage /></FeatureLockGuard>} />
                     <Route path="/eaglet/assignments/:moduleId" element={<FeatureLockGuard featureKey="assignments"><ContentViewerPage /></FeatureLockGuard>} />
@@ -326,8 +328,10 @@ function App() {
                     <Route path="/admin/nests/:nestId" element={<SuperAdminRoute><AdminNestDetailPage /></SuperAdminRoute>} />
                     {/* Admin messaging — all admins (not superadmin-only). Reuses ChatPage. */}
                     <Route path="/admin/messages" element={<ChatPage />} />
-                    <Route path="/admin/content" element={<LearningCenterPage />} />
-                    <Route path="/admin/content/upload" element={<ContentUploadPage />} />
+                    <Route path="/admin/content" element={<MentorCoursesPage />} />
+                    <Route path="/admin/content/upload" element={<CourseEditorPage />} />
+                    <Route path="/admin/content/:moduleId" element={<ContentViewerPage />} />
+                    <Route path="/admin/content/:moduleId/edit" element={<CourseEditorPage />} />
                     <Route path="/admin/store" element={<AdminStorePage />} />
                     <Route path="/admin/store/orders" element={<SuperAdminRoute><AdminOrdersPage /></SuperAdminRoute>} />
                     <Route path="/admin/donations" element={<SuperAdminRoute><AdminDonationsPage /></SuperAdminRoute>} />

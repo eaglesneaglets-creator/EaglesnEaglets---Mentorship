@@ -17,11 +17,11 @@ import StatCard from '../../shared/components/ui/StatCard';
 import Icon from '@shared/components/ui/Icon';
 
 // ─── Custom Tooltip ──────────────────────────────────────────────────────────
-const CustomTooltip = ({ active, payload, label }) => {
+const CustomTooltip = ({ active, payload }) => {
   if (!active || !payload?.length) return null;
   return (
     <div className="bg-slate-800 text-white text-xs py-2 px-3 rounded-xl shadow-xl">
-      <p className="font-semibold text-slate-300 mb-0.5">{label}</p>
+      <p className="font-semibold text-slate-300 mb-0.5">{payload[0].payload.period}</p>
       <p className="font-bold">{payload[0].value} user{payload[0].value !== 1 ? 's' : ''}</p>
     </div>
   );
@@ -61,78 +61,19 @@ const AdminDashboardPage = () => {
     if (newPeriod !== chartPeriod) setChartPeriod(newPeriod);
   };
 
-  // Helper: format date as YYYY-MM-DD using local timezone (matches backend TruncDate)
-  const toLocalDateStr = (date) => {
-    const y = date.getFullYear();
-    const m = String(date.getMonth() + 1).padStart(2, '0');
-    const d = String(date.getDate()).padStart(2, '0');
-    return `${y}-${m}-${d}`;
-  };
-
-  // Build chart data from recent_registrations
-  const chartData = useMemo(() => {
-    const regs = stats?.recent_registrations || [];
-
-    // Match helper: sum counts for a date range (week) or exact date
-    const findCount = (dateStr) => {
-      const match = regs.find((r) => r.date === dateStr);
-      return match?.count || 0;
+  // One bar per week (labelled with its Monday) or per month, as counted by the server.
+  const chartData = useMemo(() => (stats?.recent_registrations || []).map(({ date, count }) => {
+    const start = new Date(`${date}T00:00:00`);
+    const monthly = chartPeriod === 'monthly';
+    return {
+      date,
+      value: count,
+      day: start.toLocaleDateString('en-US', monthly ? { month: 'short' } : { month: 'short', day: 'numeric' }),
+      period: monthly
+        ? start.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
+        : `Week of ${start.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`,
     };
-
-    if (chartPeriod === 'monthly') {
-      // Monthly view: show last 4 weeks, sum each week's daily counts
-      const weekLabels = [];
-      for (let i = 3; i >= 0; i--) {
-        const d = new Date();
-        d.setDate(d.getDate() - i * 7);
-        const weekStart = new Date(d);
-        weekStart.setDate(weekStart.getDate() - weekStart.getDay() + 1); // Monday
-        const label = weekStart.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-
-        // Sum all days in this week
-        let weekTotal = 0;
-        for (let day = 0; day < 7; day++) {
-          const wd = new Date(weekStart);
-          wd.setDate(wd.getDate() + day);
-          weekTotal += findCount(toLocalDateStr(wd));
-        }
-
-        weekLabels.push({
-          day: `Wk ${label}`,
-          value: weekTotal,
-          date: toLocalDateStr(weekStart),
-        });
-      }
-
-      const maxVal = Math.max(...weekLabels.map((d) => d.value), 1);
-      return weekLabels.map((d, idx) => ({
-        ...d,
-        height: Math.max(5, (d.value / maxVal) * 100),
-        isHighlighted: idx === weekLabels.length - 1,
-      }));
-    }
-
-    // Weekly view: show last 7 days
-    const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-    const days = [];
-    for (let i = 6; i >= 0; i--) {
-      const d = new Date();
-      d.setDate(d.getDate() - i);
-      const dateStr = toLocalDateStr(d);
-      days.push({
-        day: dayNames[d.getDay()],
-        value: findCount(dateStr),
-        date: dateStr,
-      });
-    }
-
-    const maxVal = Math.max(...days.map((d) => d.value), 1);
-    return days.map((d, idx) => ({
-      ...d,
-      height: Math.max(5, (d.value / maxVal) * 100),
-      isHighlighted: idx === days.length - 1,
-    }));
-  }, [stats, chartPeriod]);
+  }), [stats, chartPeriod]);
 
   // Total registrations for the period
   const totalChartRegistrations = useMemo(() => {
@@ -153,7 +94,7 @@ const AdminDashboardPage = () => {
     ['Mentees', totalEaglets],
     ['Profiles waiting for review', pendingKYC],
     ...chartData.map((d) => [
-      `New sign-ups, ${chartPeriod === 'monthly' ? 'week of ' : ''}${d.date}`, d.value,
+      `New sign-ups, ${d.period}`, d.value,
     ]),
   ]);
 
@@ -242,7 +183,7 @@ const AdminDashboardPage = () => {
               <div>
                 <h3 className="text-sm md:text-lg font-bold text-slate-900">User Growth Analytics</h3>
                 <p className="text-xs text-slate-500">
-                  {chartPeriod === 'weekly' ? 'New registrations this week' : 'New registrations this month'}
+                  {chartPeriod === 'weekly' ? 'New registrations per week, last 8 weeks' : 'New registrations per month, last 6 months'}
                   {!isLoading && !chartLoading && (
                     <span className="ml-1 font-semibold text-primary">
                       ({totalChartRegistrations} total)

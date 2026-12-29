@@ -7,27 +7,19 @@ export const contentKeys = {
     all: ['content'],
     modules: () => [...contentKeys.all, 'modules'],
     moduleDetail: (id) => [...contentKeys.modules(), id],
-    moduleItems: (moduleId) => [...contentKeys.moduleDetail(moduleId), 'items'],
-    itemDetail: (moduleId, itemId) => [...contentKeys.moduleItems(moduleId), itemId],
-
     assignments: () => [...contentKeys.all, 'assignments'],
     assignmentDetail: (id) => [...contentKeys.assignments(), id],
 
-    progress: () => [...contentKeys.all, 'progress'],
-    myProgress: () => [...contentKeys.progress(), 'my'],
-    /** Per-item progress LIST (rows of ContentProgress), optionally nest-scoped. */
-    progressList: (nestId = null) => [...contentKeys.progress(), 'list', nestId],
     submissions: (params) => [...contentKeys.assignments(), 'submissions', params],
 };
 
 // --- Modules Hooks ---
 
-export const useModules = (params) => {
+/** Every matching course, for the pages that search and filter in the browser. */
+export const useAllModules = (params) => {
     return useQuery({
-        queryKey: [...contentKeys.modules(), params],
-        queryFn: () => ContentService.getModules(params),
-        // Enable if we have a nest OR if user is searching globally (no nest provided)
-        // This allows admins to see global modules correctly.
+        queryKey: [...contentKeys.modules(), 'all', params],
+        queryFn: () => ContentService.getAllModules(params),
     });
 };
 
@@ -45,10 +37,10 @@ export const useCreateModule = () => {
         mutationFn: (data) => ContentService.createModule(data),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: contentKeys.modules() });
-            toast.success('Module created successfully');
+            toast.success('Course created');
         },
         onError: (error) => {
-            toast.error(error.message || 'Failed to create module');
+            toast.error(error.message || 'Could not create the course.');
         }
     });
 };
@@ -57,13 +49,12 @@ export const useUpdateModule = () => {
     const queryClient = useQueryClient();
     return useMutation({
         mutationFn: ({ id, data }) => ContentService.updateModule(id, data),
-        onSuccess: (_, { id }) => {
+        onSuccess: (_, { quiet }) => {
             queryClient.invalidateQueries({ queryKey: contentKeys.modules() });
-            queryClient.invalidateQueries({ queryKey: contentKeys.moduleDetail(id) });
-            toast.success('Module updated successfully');
+            if (!quiet) toast.success('Changes saved');
         },
         onError: (error) => {
-            toast.error(error.message || 'Failed to update module');
+            toast.error(error.message || 'Could not save the changes.');
         }
     });
 };
@@ -74,84 +65,96 @@ export const useDeleteModule = () => {
         mutationFn: (id) => ContentService.deleteModule(id),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: contentKeys.modules() });
-            toast.success('Module deleted successfully');
+            toast.success('Course deleted');
         },
         onError: (error) => {
-            toast.error(error.message || 'Failed to delete module');
+            toast.error(error.message || 'Could not delete the course.');
         }
     });
 };
 
-// --- Items Hooks ---
+// --- Lesson hooks ---
 
-export const useModuleItems = (moduleId, params) => {
-    return useQuery({
-        queryKey: [...contentKeys.moduleItems(moduleId), params],
-        queryFn: () => ContentService.getModuleItems(moduleId, params),
-        enabled: !!moduleId,
-    });
-};
-
-export const useCreateItem = (moduleId) => {
+/** Change the lessons of a course: `run` gets the arguments of mutate(). */
+const useLessonChange = (run, failed) => {
     const queryClient = useQueryClient();
     return useMutation({
-        mutationFn: (formData) => ContentService.createItem(moduleId, formData),
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: contentKeys.modules() });
-            queryClient.invalidateQueries({ queryKey: contentKeys.moduleItems(moduleId) });
-            toast.success('Content item added successfully');
-        },
-        onError: (error) => {
-            toast.error(error.message || 'Failed to add content item');
-        }
+        mutationFn: run,
+        onSettled: () => queryClient.invalidateQueries({ queryKey: contentKeys.modules() }),
+        onError: (error) => toast.error(error.message || failed),
     });
 };
 
-// Note: useUpdateItem / useDeleteItem were removed (2026-07-28) — never
-// exported and no edit/delete UI for content items exists. The backend
-// endpoints (ContentService.updateItem/deleteItem) remain available if that
-// UI is ever built.
+/** mutate({ itemId, data }): adds a lesson, or changes the one with itemId. */
+export const useSaveLesson = (moduleId) => useLessonChange(
+    ({ itemId, data }) => (itemId
+        ? ContentService.updateItem(moduleId, itemId, data)
+        : ContentService.createItem(moduleId, data)),
+    'Could not save the lesson.',
+);
 
-// --- Progress Hooks ---
+export const useDeleteLesson = (moduleId) => useLessonChange(
+    (itemId) => ContentService.deleteItem(moduleId, itemId),
+    'Could not delete the lesson.',
+);
 
-/** Dashboard-style aggregate (total_items, completed, average_progress, etc). */
-export const useMyProgress = () => {
+export const useReorderLessons = (moduleId) => useLessonChange(
+    (itemIds) => ContentService.reorderItems(moduleId, itemIds),
+    'Could not change the order.',
+);
+
+/** Short-lived direct link to a lesson's file, for the PDF reader. */
+export const useLessonFile = (moduleId, itemId, enabled = true) => {
     return useQuery({
-        queryKey: contentKeys.myProgress(),
-        queryFn: () => ContentService.getMyProgress(),
+        queryKey: [...contentKeys.all, 'file', moduleId, itemId],
+        queryFn: () => ContentService.getItemFile(moduleId, itemId),
+        enabled: enabled && !!itemId,
+        staleTime: 45 * 60 * 1000, // the link works for an hour
+        gcTime: 45 * 60 * 1000,
+        refetchOnWindowFocus: false,
+        select: (response) => response?.data?.url,
     });
 };
 
-/**
- * Per-item progress rows — full ContentProgress objects with content_item
- * and status. Use this when you need to know WHICH items are completed
- * (sidebar locks, completion checkmarks). The summary endpoint is not a
- * substitute — it only gives counts.
- */
-export const useContentProgressList = (nestId = null) => {
-    return useQuery({
-        queryKey: contentKeys.progressList(nestId),
-        queryFn: () => ContentService.getContentProgress(nestId ? { nest: nestId } : undefined),
-    });
-};
+// --- Progress hooks ---
 
-export const useUpdateProgress = () => {
+/** Save how far the reader is in a lesson: mutate({ itemId, data }). */
+export const useUpdateProgress = (moduleId) => {
     const queryClient = useQueryClient();
+    const detailKey = contentKeys.moduleDetail(moduleId);
     return useMutation({
         mutationFn: ({ itemId, data }) => ContentService.updateProgress(itemId, data),
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: contentKeys.myProgress() });
-            queryClient.invalidateQueries({ queryKey: contentKeys.progress() });
-            queryClient.invalidateQueries({ queryKey: contentKeys.modules() });
-            queryClient.invalidateQueries({ queryKey: analyticsKeys.eagletDashboard() });
-            // Refresh points data since completion triggers auto-award
-            queryClient.invalidateQueries({ queryKey: ['points'] });
+        onSuccess: (_, { itemId, data }) => {
+            const percentage = data.progress_percentage;
+            const before = queryClient.getQueryData(detailKey)?.data?.items
+                ?.find((item) => item.id === itemId)?.progress?.percentage ?? 0;
+            const reached = (mark) => percentage >= mark && before < mark;
+
+            queryClient.setQueryData(detailKey, (old) => old?.data?.items ? {
+                ...old,
+                data: {
+                    ...old.data,
+                    items: old.data.items.map((item) => (item.id !== itemId || item.progress?.status === 'completed' ? item : {
+                        ...item,
+                        progress: {
+                            status: percentage >= 100 ? 'completed' : 'in_progress',
+                            percentage: Math.max(percentage, item.progress?.percentage ?? 0),
+                            seconds: Math.max(data.watch_duration_seconds ?? 0, item.progress?.seconds ?? 0),
+                        },
+                    })),
+                },
+            } : old);
+
+            // Halfway opens the quiz and done opens the next lesson. The saves in
+            // between only mark the lists as old: they reload when next shown.
+            const refetchType = reached(50) || reached(100) ? 'active' : 'none';
+            queryClient.invalidateQueries({ queryKey: contentKeys.modules(), refetchType });
+            if (reached(100)) {
+                queryClient.invalidateQueries({ queryKey: analyticsKeys.eagletDashboard() });
+                queryClient.invalidateQueries({ queryKey: ['points'] });
+            }
         },
-        onError: (error) => {
-            // Surface BE failures (403, validation, etc) so they stop being
-            // silent — used to look like the Mark-as-Complete button did nothing.
-            toast.error(error?.message || 'Could not save progress.');
-        },
+        onError: (error) => toast.error(error?.message || 'Could not save your progress.'),
     });
 };
 

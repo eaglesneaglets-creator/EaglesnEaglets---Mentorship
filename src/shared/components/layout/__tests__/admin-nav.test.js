@@ -18,7 +18,7 @@ describe('buildAdminNav', () => {
         'User Management',
         'Admin Team',
         'Store',
-        'Content',
+        'Courses',
         'Messages',
         'Settings',
       ]),

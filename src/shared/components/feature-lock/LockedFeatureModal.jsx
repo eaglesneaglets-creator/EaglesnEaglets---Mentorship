@@ -15,7 +15,7 @@ import { useNavigate } from 'react-router-dom';
 import Icon from '@shared/components/ui/Icon';
 
 const FEATURE_LABELS = {
-    assignments: 'Assignments',
+    assignments: 'Learning',
     messages: 'Messages',
     resources: 'Resources',
     leaderboard: 'Leaderboard',

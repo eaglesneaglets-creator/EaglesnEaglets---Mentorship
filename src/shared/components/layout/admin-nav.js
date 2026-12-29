@@ -25,7 +25,7 @@ export function buildAdminNav({ isSuperAdmin, pendingKycCount = 0, chatBadge } =
     },
     { to: '/admin/team', icon: 'shield_person', label: 'Admin Team', aliases: ['/admin/team/requests'] },
     { to: '/admin/store', icon: 'storefront', label: 'Store' },
-    { to: '/admin/content', icon: 'library_books', label: 'Content' },
+    { to: '/admin/content', icon: 'school', label: 'Courses' },
     // Messaging is available to ALL admins (not superadmin-only).
     { to: '/admin/messages', icon: 'chat', label: 'Messages', badge: chatBadge },
     { to: '/settings', icon: 'settings', label: 'Settings' },

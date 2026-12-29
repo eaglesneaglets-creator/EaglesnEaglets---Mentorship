@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { visualizer } from 'rollup-plugin-visualizer';
 import path from 'path';
+import fs from 'fs';
 
 /**
  * Import path aliases — the single source of truth.
@@ -45,6 +46,38 @@ const LAZY_ONLY_CHUNKS = [
   'emoji', // emoji-mart, 108 kB gzipped — opens only when a picker button is clicked
 ];
 
+/**
+ * Serves the decoders and fonts pdf.js fetches only for the PDFs that need
+ * them (scans, unembedded fonts) under /pdfjs/, without copying them into git.
+ */
+const pdfAssets = () => {
+  const root = path.resolve(__dirname, 'node_modules/pdfjs-dist');
+  const folders = ['wasm', 'cmaps', 'standard_fonts'];
+  return {
+    name: 'pdfjs-assets',
+    configureServer(server) {
+      server.middlewares.use('/pdfjs', (req, res, next) => {
+        const file = path.join(root, path.normalize(decodeURIComponent(req.url.split('?')[0])));
+        const allowed = folders.some((folder) => file.startsWith(path.join(root, folder) + path.sep));
+        if (!allowed || !fs.existsSync(file)) return next();
+        if (file.endsWith('.wasm')) res.setHeader('Content-Type', 'application/wasm');
+        return fs.createReadStream(file).pipe(res);
+      });
+    },
+    generateBundle() {
+      for (const folder of folders) {
+        for (const name of fs.readdirSync(path.join(root, folder))) {
+          this.emitFile({
+            type: 'asset',
+            fileName: `pdfjs/${folder}/${name}`,
+            source: fs.readFileSync(path.join(root, folder, name)),
+          });
+        }
+      }
+    },
+  };
+};
+
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
@@ -53,6 +86,7 @@ export default defineConfig(({ mode }) => {
     plugins: [
       react(),
       tailwindcss(),
+      pdfAssets(),
       // Outside dist/, which is served publicly.
       visualizer({ filename: 'stats.html', gzipSize: true, brotliSize: true }),
     ],
