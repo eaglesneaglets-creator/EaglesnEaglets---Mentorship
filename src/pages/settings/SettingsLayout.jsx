@@ -42,7 +42,6 @@ export default function SettingsLayout() {
           <p className="mt-1 text-sm text-slate-500">Manage your account, preferences, and platform configuration.</p>
         </div>
 
-        {/* Mobile section picker (custom dropdown — viewport-safe, SPA-navigation) */}
         <div className="lg:hidden relative" ref={pickerRef}>
           <button
             type="button"
@@ -94,7 +93,6 @@ export default function SettingsLayout() {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-[240px_1fr] gap-6">
-          {/* Desktop section nav */}
           <nav className="hidden lg:flex flex-col gap-1 bg-white/70 backdrop-blur-sm rounded-2xl border border-slate-200/70 p-3 h-fit sticky top-0">
             {sections.map((section) => (
               <NavLink
@@ -115,7 +113,6 @@ export default function SettingsLayout() {
             ))}
           </nav>
 
-          {/* Section outlet */}
           <section className="bg-white/80 backdrop-blur-sm rounded-2xl border border-slate-200/70 p-4 sm:p-6 lg:p-8 min-h-[400px]">
             <Outlet />
           </section>

@@ -1,22 +1,14 @@
 /**
- * AdminInviteAcceptPage (plan 18-02, hardened 18-04 revision).
- *
- * Public route /admin-role/accept/:token. Behavior:
+ * Public route /admin-role/accept/:token.
  *   - Unauthenticated → redirect to /login?next=<current url>
  *   - Authenticated + email matches → silent accept, show success card
  *   - Authenticated + email mismatch → mismatch card with logout CTA
  *   - Invalid/expired token → generic "invite no longer valid" (no enumeration)
  *
- * Hardening notes:
- *   - Module-level `tokenResults` survives strict-mode remounts AND
- *     re-render storms (deps change) so the mutation fires exactly once
- *     per token per SPA session.
- *   - UI state derives from `tokenResults[token]` instead of useState,
- *     so a remount mid-flight still resolves to the correct card once
- *     the underlying mutation completes.
- *   - On success, force `refreshAccessStatus()` so the auth-store's
- *     `user.is_platform_staff` flips to true and the sidebar role
- *     switcher appears immediately without a manual page refresh.
+ * `tokenResults` is module-level so the mutation fires once per token even
+ * across strict-mode remounts, and a remount mid-flight still resolves to the
+ * right card. On success, `refreshAccessStatus()` is forced so the role
+ * switcher appears without a page refresh.
  */
 
 import { useEffect, useReducer } from 'react';
@@ -134,13 +126,11 @@ export default function AdminInviteAcceptPage() {
     accept();
   };
 
-  // Unauthenticated → bounce to login with redirect target.
   if (!isAuthenticated) {
     const next = `/admin-role/accept/${token}`;
     return <Navigate to={`/login?next=${encodeURIComponent(next)}`} replace />;
   }
 
-  // ─── Success ─────────────────────────────────────────────────────────────
   if (recorded?.status === 'success') {
     return (
       <Shell>
@@ -167,7 +157,6 @@ export default function AdminInviteAcceptPage() {
     );
   }
 
-  // ─── Email mismatch ──────────────────────────────────────────────────────
   if (recorded?.status === 'error' && recorded.code === 'email_mismatch') {
     return (
       <Shell>
@@ -206,7 +195,6 @@ export default function AdminInviteAcceptPage() {
     );
   }
 
-  // ─── Already admin ───────────────────────────────────────────────────────
   if (recorded?.status === 'error' && recorded.code === 'already_admin') {
     return (
       <Shell>
@@ -229,7 +217,7 @@ export default function AdminInviteAcceptPage() {
     );
   }
 
-  // ─── Timeout (watchdog) — give a retry CTA, not a dead-end ──────────────
+  // Timeout: give a retry, not a dead end.
   if (recorded?.status === 'error' && recorded.code === 'timeout') {
     return (
       <Shell>
@@ -263,7 +251,7 @@ export default function AdminInviteAcceptPage() {
     );
   }
 
-  // ─── Invalid / expired (generic to prevent enumeration) ──────────────────
+  // Invalid / expired: generic, to prevent enumeration.
   if (recorded?.status === 'error') {
     return (
       <Shell>
@@ -299,7 +287,6 @@ export default function AdminInviteAcceptPage() {
     );
   }
 
-  // ─── Pending (default) ──────────────────────────────────────────────────
   return (
     <Shell>
       <Card icon="hourglass_top" iconBg="bg-amber-50 text-amber-600" title="Processing invite…">

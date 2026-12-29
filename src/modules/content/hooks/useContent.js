@@ -13,8 +13,6 @@ export const contentKeys = {
     submissions: (params) => [...contentKeys.assignments(), 'submissions', params],
 };
 
-// --- Modules Hooks ---
-
 /** Every matching course, for the pages that search and filter in the browser. */
 export const useAllModules = (params) => {
     return useQuery({
@@ -73,8 +71,6 @@ export const useDeleteModule = () => {
     });
 };
 
-// --- Lesson hooks ---
-
 /** Change the lessons of a course: `run` gets the arguments of mutate(). */
 const useLessonChange = (run, failed) => {
     const queryClient = useQueryClient();
@@ -116,8 +112,6 @@ export const useLessonFile = (moduleId, itemId, enabled = true) => {
     });
 };
 
-// --- Progress hooks ---
-
 /** Save how far the reader is in a lesson: mutate({ itemId, data }). */
 export const useUpdateProgress = (moduleId) => {
     const queryClient = useQueryClient();
@@ -157,8 +151,6 @@ export const useUpdateProgress = (moduleId) => {
         onError: (error) => toast.error(error?.message || 'Could not save your progress.'),
     });
 };
-
-// --- Assignment Hooks ---
 
 export const useAssignmentDetail = (id) => {
     return useQuery({

@@ -5,11 +5,6 @@ import Avatar from '@shared/components/ui/Avatar';
 
 import Icon from '@shared/components/ui/Icon';
 
-/**
- * NestCard — a single nest tile for the admin list. Supports two layouts:
- * `variant="grid"` (default, matches the supplied sample) and `variant="list"`
- * (compact row). Emerald theme; category-colored header band.
- */
 const StatusPill = ({ status }) => {
   const s = statusMeta(status);
   return (
@@ -29,7 +24,6 @@ const MemberStack = ({ members = [], count, max }) => {
       <div className="flex -space-x-2">
         {shown.map((m, i) => {
           const u = m.user || m;
-          // Phase 32-03 follow-up
           return <Avatar key={u.id || i} user={u} size="xs" className="ring-2 ring-white" />;
         })}
       </div>
@@ -72,7 +66,6 @@ const NestCard = ({ nest, variant = 'grid' }) => {
 
   return (
     <div className="group flex flex-col rounded-2xl bg-white border border-slate-200 overflow-hidden hover:border-primary/40 hover:shadow-lg transition-all">
-      {/* Gradient header band */}
       <div className={`relative h-24 bg-gradient-to-br ${cat.gradient}`}>
         <div className="absolute top-3 right-3">
           <StatusPill status={nest.status} />
@@ -98,7 +91,6 @@ const NestCard = ({ nest, variant = 'grid' }) => {
           <MemberStack members={nest.members} count={nest.member_count || 0} max={nest.max_members} />
         </div>
 
-        {/* Progress bar */}
         <div className="mt-3 h-1.5 bg-slate-100 rounded-full overflow-hidden">
           <div className={`h-full rounded-full bg-gradient-to-r ${cat.gradient}`} style={{ width: `${pct}%` }} />
         </div>

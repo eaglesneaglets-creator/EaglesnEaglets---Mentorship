@@ -10,18 +10,13 @@ import storyPic960 from '../../assets/story-pic-960.webp';
 
 import Icon from '@shared/components/ui/Icon';
 
-/* ═══════════════════════════════════════════════
-   HERO — text left, photo right with floating badge
-   ═══════════════════════════════════════════════ */
 const HeroSection = () => {
     return (
         <section className="relative pt-24 sm:pt-28 lg:pt-32 pb-14 sm:pb-20 px-4 sm:px-6 bg-white overflow-hidden">
-            {/* Subtle gradient flourish in the top-right corner */}
             <div className="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-bl from-primary/[0.04] via-transparent to-transparent pointer-events-none" />
 
             <div className="relative max-w-7xl mx-auto">
                 <div className="grid lg:grid-cols-2 gap-10 sm:gap-12 lg:gap-16 items-center">
-                    {/* Left: text */}
                     <div>
                         <FadeIn delay={0} direction="right">
                             <span className="inline-block text-[10px] sm:text-xs font-bold uppercase tracking-[0.2em] text-primary bg-primary/10 px-3 py-1 rounded-full mb-4 sm:mb-5">
@@ -53,7 +48,6 @@ const HeroSection = () => {
                         </FadeIn>
                     </div>
 
-                    {/* Right: photo with floating badge */}
                     <FadeIn delay={0.18} direction="left">
                         <div className="relative">
                             <div className="rounded-2xl sm:rounded-3xl overflow-hidden bg-white border border-slate-100 shadow-2xl shadow-slate-300/40 aspect-[4/3]">
@@ -67,9 +61,6 @@ const HeroSection = () => {
     );
 };
 
-/* ═══════════════════════════════════════════════
-   OUR STORY — text + single portrait photo + stats
-   ═══════════════════════════════════════════════ */
 const OurStorySection = () => {
     return (
         <section className="py-14 sm:py-20 px-4 sm:px-6 bg-slate-50">
@@ -105,7 +96,6 @@ const OurStorySection = () => {
                         </div>
                     </FadeIn>
 
-                    {/* Right: story text + stats */}
                     <div>
                         <FadeIn delay={0.08} direction="left">
                             <h2 className="text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 tracking-tight mb-2">Our Story</h2>
@@ -169,9 +159,6 @@ const OurStorySection = () => {
     );
 };
 
-/* ═══════════════════════════════════════════════
-   CORE ECOSYSTEM — 3 feature cards (relocated from HomePage)
-   ═══════════════════════════════════════════════ */
 const CoreEcosystemSection = () => {
     const features = [
         {
@@ -232,11 +219,6 @@ const CoreEcosystemSection = () => {
     );
 };
 
-/* ═══════════════════════════════════════════════
-   HOW MENTORSHIP WORKS — 4 numbered steps on green background
-   (Uses the platform's primary green instead of the inspiration's blue
-    to keep visual continuity with the rest of the site.)
-   ═══════════════════════════════════════════════ */
 const MentorshipWorksSection = () => {
     const steps = [
         {
@@ -263,7 +245,6 @@ const MentorshipWorksSection = () => {
 
     return (
         <section id="mentorship-works" className="py-14 sm:py-20 lg:py-24 px-4 sm:px-6 bg-gradient-to-br from-primary to-emerald-700 text-white relative overflow-hidden">
-            {/* Subtle grid pattern */}
             <div
                 className="absolute inset-0 opacity-[0.06] pointer-events-none"
                 style={{
@@ -303,9 +284,6 @@ const MentorshipWorksSection = () => {
     );
 };
 
-/* ═══════════════════════════════════════════════
-   CTA — Ready to take flight?
-   ═══════════════════════════════════════════════ */
 const CtaSection = () => {
     const navigate = useNavigate();
 
@@ -314,7 +292,6 @@ const CtaSection = () => {
             <div className="max-w-4xl mx-auto">
                 <FadeIn direction="up">
                     <div className="relative rounded-2xl sm:rounded-3xl bg-gradient-to-br from-slate-900 to-slate-800 text-white px-5 sm:px-8 py-10 sm:py-14 lg:py-16 text-center overflow-hidden">
-                        {/* Subtle radial flourish */}
                         <div
                             className="absolute inset-0 opacity-30 pointer-events-none"
                             style={{
@@ -356,9 +333,6 @@ const CtaSection = () => {
     );
 };
 
-/* ═══════════════════════════════════════════════
-   PAGE COMPOSITION
-   ═══════════════════════════════════════════════ */
 const AboutPage = () => {
     useEffect(() => {
         document.documentElement.style.scrollBehavior = 'smooth';

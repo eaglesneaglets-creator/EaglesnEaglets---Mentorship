@@ -1,11 +1,6 @@
 /**
- * MentorPublicProfilePage — Public mentor profile for eaglets browsing (Phase 28-04).
- *
- * Person-first redesign: leads with the mentor (real photo, name, occupation,
- * verified badge, credibility) sourced from `nest.mentor_profile` (MentorKYC,
- * Phase 28-03). The nest is context, not the subject — its name appears once,
- * small, beside the join CTA. No fabricated content: every section renders real
- * KYC data or a graceful empty state.
+ * Leads with the mentor (from `nest.mentor_profile`); the nest is context. No
+ * fabricated content: every section renders real KYC data or an empty state.
  */
 import { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
@@ -41,7 +36,6 @@ const StatCard = ({ icon, value, label, color = 'text-primary' }) => (
     </div>
 );
 
-/** Small empty-state block for tabs the mentor hasn't filled in. */
 const TabEmpty = ({ icon, text }) => (
     <div className="flex flex-col items-center justify-center text-center py-10 text-slate-400">
         <Icon name={icon} className='text-3xl mb-2' />
@@ -76,12 +70,10 @@ const MentorPublicProfilePage = () => {
     const focusArea = nest.industry_focus || nest.focus_area || 'General Mentorship';
     const subtitle = mp.current_occupation || mp.area_of_expertise || focusArea;
 
-    // Real credibility signals.
     const years = Number(mp.years_of_service) || 0;
     const location = mp.location || '';
     const verified = !!mp.kyc_verified;
 
-    // Real expertise chips (no fabricated fallback list).
     const expertise = Array.isArray(mp.mentorship_types) && mp.mentorship_types.length
         ? mp.mentorship_types
         : (mp.area_of_expertise ? [mp.area_of_expertise] : []);
@@ -91,7 +83,6 @@ const MentorPublicProfilePage = () => {
     const memberCount = nest.member_count || nest.members_count || 0;
     const maxMembers = nest.max_members || 20;
     const isFull = memberCount >= maxMembers;
-    // Plan 14.5-02: gate join action on program existence.
     const currentProgram = nest.current_program || null;
     const hasProgram = !!currentProgram;
     const joinDisabled = isFull || !hasProgram;
@@ -103,7 +94,6 @@ const MentorPublicProfilePage = () => {
         return (
             <DashboardLayout variant="eaglet">
                 <div className="max-w-5xl mx-auto space-y-6">
-                    {/* Skeleton */}
                     <div className="h-48 rounded-2xl bg-slate-100 animate-pulse" />
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                         <div className="lg:col-span-2 h-96 bg-slate-50 rounded-2xl animate-pulse" />
@@ -117,7 +107,6 @@ const MentorPublicProfilePage = () => {
     return (
         <DashboardLayout variant="eaglet">
             <div className="max-w-5xl mx-auto space-y-6">
-                {/* Back link */}
                 <Link
                     to="/eaglet/nest"
                     className="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-primary transition-colors duration-300 group"
@@ -128,14 +117,11 @@ const MentorPublicProfilePage = () => {
                     Back to Mentors
                 </Link>
 
-                {/* Mentor Header — person-first */}
                 <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-900 p-8 md:p-10">
-                    {/* Decorative */}
                     <div className="absolute top-0 right-0 w-72 h-72 bg-primary/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/4" />
                     <div className="absolute bottom-0 left-1/3 w-48 h-48 bg-emerald-400/10 rounded-full blur-2xl translate-y-1/3" />
 
                     <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center gap-6">
-                        {/* Avatar — circular, real photo */}
                         <div className="relative flex-shrink-0">
                             {avatarSrc ? (
                                 <img
@@ -148,7 +134,6 @@ const MentorPublicProfilePage = () => {
                                     {initials}
                                 </div>
                             )}
-                            {/* KYC-verified badge (only on approved mentors) */}
                             {verified && (
                                 <span
                                     title="Verified mentor"
@@ -159,7 +144,6 @@ const MentorPublicProfilePage = () => {
                             )}
                         </div>
 
-                        {/* Info */}
                         <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2 flex-wrap mb-1">
                                 <h1 className="text-2xl md:text-3xl font-extrabold text-white">{mentorName}</h1>
@@ -196,7 +180,6 @@ const MentorPublicProfilePage = () => {
                             </div>
                         </div>
 
-                        {/* CTA */}
                         <div className="flex-shrink-0">
                             <button
                                 onClick={() => setShowRequestModal(true)}
@@ -214,7 +197,6 @@ const MentorPublicProfilePage = () => {
                                 <Icon name='send' className='text-lg' />
                                 {isFull ? 'Nest Full' : (!hasProgram ? 'No Program Yet' : 'Request to Join')}
                             </button>
-                            {/* Nest context — small, no longer the hero subtitle */}
                             {nest.name && (
                                 <p className="mt-2 text-center text-[11px] text-slate-400">
                                     Join via <span className="text-slate-300 font-medium">{nest.name}</span>
@@ -224,9 +206,7 @@ const MentorPublicProfilePage = () => {
                     </div>
                 </div>
 
-                {/* Content grid */}
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                    {/* Main content — tabs */}
                     <div className="lg:col-span-2 bg-white rounded-2xl border border-slate-200/60 overflow-hidden">
                         <TabBar
                             tabs={TABS}
@@ -299,9 +279,7 @@ const MentorPublicProfilePage = () => {
                         </div>
                     </div>
 
-                    {/* Sidebar */}
                     <div className="space-y-6">
-                        {/* Stats — mentor-relevant only (dropped nest-internal Resources/Points) */}
                         <div className="space-y-3">
                             <StatCard icon="group" value={memberCount} label="Mentees" />
                             {years > 0 && (
@@ -309,7 +287,6 @@ const MentorPublicProfilePage = () => {
                             )}
                         </div>
 
-                        {/* Members preview */}
                         <div className="bg-white rounded-2xl border border-slate-200/60 p-5">
                             <h3 className="font-bold text-slate-900 text-sm mb-4">Mentees</h3>
                             {memberCount > 0 ? (
@@ -321,7 +298,6 @@ const MentorPublicProfilePage = () => {
                             )}
                         </div>
 
-                        {/* Availability */}
                         <div className="bg-white rounded-2xl border border-slate-200/60 p-5">
                             <h3 className="font-bold text-slate-900 text-sm mb-3">Availability</h3>
                             <div className="flex items-center gap-2 mb-3">
@@ -349,7 +325,6 @@ const MentorPublicProfilePage = () => {
                 </div>
             </div>
 
-            {/* Request Modal */}
             {showRequestModal && (
                 <MentorshipRequestModal
                     nestId={nestId}

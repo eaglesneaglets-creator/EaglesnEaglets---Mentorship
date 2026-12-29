@@ -100,7 +100,6 @@ const AdminNestDetailPage = () => {
   return (
     <DashboardLayout variant="admin">
       <div className="space-y-6 pb-8">
-        {/* Breadcrumb + header */}
         <div>
           <Link to="/admin/nests" className="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-primary transition-colors mb-3">
             <Icon name='arrow_back' className='text-[16px]' />
@@ -125,7 +124,6 @@ const AdminNestDetailPage = () => {
               </div>
             </div>
 
-            {/* Overflow menu */}
             <div className="relative">
               <button
                 type="button"
@@ -165,7 +163,6 @@ const AdminNestDetailPage = () => {
           </div>
         </div>
 
-        {/* Tabs */}
         <div className="flex items-center gap-1 border-b border-slate-200 overflow-x-auto">
           {TABS.map((t) => {
             const active = tab === t.id;
@@ -184,7 +181,6 @@ const AdminNestDetailPage = () => {
           })}
         </div>
 
-        {/* Tab content */}
         {tab === 'overview' && (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
             <div className="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-5">

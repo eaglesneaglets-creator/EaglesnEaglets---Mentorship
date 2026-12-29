@@ -1,8 +1,3 @@
-/**
- * MyRequestsPage — Eaglet's view of their mentorship requests
- *
- * Inspired by Image 5 — table with status badges, date, nest name, row hover.
- */
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import DashboardLayout from '../../shared/components/layout/DashboardLayout';
@@ -66,7 +61,6 @@ const MyRequestsPage = () => {
     return (
         <DashboardLayout variant="eaglet">
             <div className="max-w-5xl mx-auto space-y-6">
-                {/* Header */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
                         <h1 className="text-2xl font-extrabold text-slate-900">My Requests</h1>
@@ -81,7 +75,6 @@ const MyRequestsPage = () => {
                     </Link>
                 </div>
 
-                {/* Stats cards */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                     {[
                         { label: 'Total', count: counts.all, icon: 'description', color: 'bg-slate-50 text-slate-600' },
@@ -104,7 +97,6 @@ const MyRequestsPage = () => {
                     ))}
                 </div>
 
-                {/* Filter tabs + Table */}
                 <div className="bg-white rounded-2xl border border-slate-200/60 overflow-hidden">
                     <TabBar
                         tabs={FILTER_TABS.map(t => ({ ...t, count: counts[t.value] }))}
@@ -137,7 +129,6 @@ const MyRequestsPage = () => {
                         </div>
                     ) : (
                         <>
-                            {/* Desktop table header */}
                             <div className="hidden md:grid grid-cols-12 gap-4 px-6 py-3 bg-slate-50 border-b border-slate-100 text-xs font-semibold text-slate-500 uppercase tracking-wider">
                                 <div className="col-span-4">Nest / Mentor</div>
                                 <div className="col-span-3">Message</div>
@@ -146,7 +137,6 @@ const MyRequestsPage = () => {
                                 <div className="col-span-1"></div>
                             </div>
 
-                            {/* Rows */}
                             <div className="divide-y divide-slate-100">
                                 {filtered.map((request, idx) => {
                                     const nestName = request.nest_name || request.nest?.name || 'Unknown Nest';
@@ -167,9 +157,7 @@ const MyRequestsPage = () => {
                                             className="px-4 md:px-6 py-4 hover:bg-slate-50/80 transition-colors duration-200 group"
                                             style={{ animation: `fadeInUp 0.4s ease-out ${idx * 0.05}s both` }}
                                         >
-                                            {/* Mobile card layout */}
                                             <div className="md:hidden flex flex-col gap-2">
-                                                {/* Top row: icon + name + status badge */}
                                                 <div className="flex items-center gap-3">
                                                     <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary/10 to-emerald-50 flex items-center justify-center flex-shrink-0">
                                                         <Icon name='diversity_3' className='text-primary text-base' />
@@ -182,13 +170,11 @@ const MyRequestsPage = () => {
                                                     </div>
                                                     <StatusBadge status={mappedStatus} size="sm" />
                                                 </div>
-                                                {/* Message */}
                                                 {request.message && (
                                                     <p className="text-xs text-slate-500 line-clamp-2 pl-12">
                                                         {request.message}
                                                     </p>
                                                 )}
-                                                {/* Bottom row: date + action */}
                                                 <div className="flex items-center justify-between pl-12">
                                                     <p className="text-xs text-slate-400">{formatDate(request.created_at || request.sent_at)}</p>
                                                     {(status === 'approved' || status === 'accepted') ? (
@@ -203,9 +189,7 @@ const MyRequestsPage = () => {
                                                 </div>
                                             </div>
 
-                                            {/* Desktop table layout */}
                                             <div className="hidden md:grid grid-cols-12 gap-4 items-center">
-                                                {/* Nest/Mentor */}
                                                 <div className="col-span-4 flex items-center gap-3">
                                                     <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary/10 to-emerald-50 flex items-center justify-center flex-shrink-0">
                                                         <Icon name='diversity_3' className='text-primary text-lg' />
@@ -217,20 +201,16 @@ const MyRequestsPage = () => {
                                                         )}
                                                     </div>
                                                 </div>
-                                                {/* Message */}
                                                 <div className="col-span-3">
                                                     <p className="text-sm text-slate-600 truncate">{request.message || '—'}</p>
                                                 </div>
-                                                {/* Date */}
                                                 <div className="col-span-2">
                                                     <p className="text-sm text-slate-700 font-medium">{formatDate(request.created_at || request.sent_at)}</p>
                                                     <p className="text-xs text-slate-400">{formatTime(request.created_at || request.sent_at)}</p>
                                                 </div>
-                                                {/* Status */}
                                                 <div className="col-span-2">
                                                     <StatusBadge status={mappedStatus} size="sm" />
                                                 </div>
-                                                {/* Action */}
                                                 <div className="col-span-1 flex items-center justify-end">
                                                     {(status === 'approved' || status === 'accepted') ? (
                                                         <Link to={`/eaglet/nest/${request.nest_id || request.nest?.id}`} className="text-xs font-semibold text-primary hover:text-primary-dark transition-colors">

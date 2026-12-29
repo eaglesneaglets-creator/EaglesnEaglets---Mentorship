@@ -1,14 +1,7 @@
 /**
- * Phase 32-03 — backsliding guard.
- *
- * Phase 32-02 created a single <Avatar>; 32-03 swept 20+ call sites onto it.
- * Nothing stops a future change from hand-rolling `name.charAt(0)` again, and
- * the failure is silent: the surface still renders, it just shows a letter where
- * everyone else shows a face. That is exactly the bug this phase set out to fix.
- *
- * So these tests read the source tree rather than rendering components. They are
- * lint rules expressed as tests — they fail loudly the moment a duplicate
- * implementation reappears.
+ * These tests read the source tree rather than rendering components: a
+ * hand-rolled `name.charAt(0)` fails silently (a letter shows where everyone
+ * else shows a face), so they fail loudly the moment one reappears.
  */
 
 import { describe, it, expect } from 'vitest';
@@ -62,10 +55,8 @@ describe('Avatar sweep guard (Phase 32-03)', () => {
 
   it('does not hand-roll initials from a name field in JSX', () => {
     // Matches `first_name?.charAt(0)`, `full_name.charAt(0)`, `name?.charAt(0)`
-    // AND the bracket form `first_name?.[0]` — RoleSwitcher used the latter, which
-    // is why the original 32-03 sweep missed it and stacked admins kept seeing
-    // initials. Deliberately narrow: `status.charAt(0)` in StatusBadge is
-    // capitalize logic, not an avatar, and must keep passing.
+    // AND the bracket form `first_name?.[0]`. Deliberately narrow:
+    // `status.charAt(0)` in StatusBadge is capitalize logic and must keep passing.
     const NAME_FIELD = '(?:first_name|last_name|full_name|user_full_name|name)';
     const pattern = new RegExp(`\\b${NAME_FIELD}\\??(?:\\.charAt\\(0\\)|\\??\\.\\[0\\]|\\[0\\])`);
 

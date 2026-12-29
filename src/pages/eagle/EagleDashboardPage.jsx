@@ -25,9 +25,6 @@ const EAGLET_SORTS = {
   name: { label: 'Name A–Z', compare: (a, b) => a.name.localeCompare(b.name) },
 };
 
-/**
- * Eaglet Performance Row
- */
 const EagletRow = ({ eaglet, delay = 0, onAwardPoints }) => {
   const config = getEagletStatus(eaglet.status);
 
@@ -38,7 +35,6 @@ const EagletRow = ({ eaglet, delay = 0, onAwardPoints }) => {
     >
       <td className="py-4 px-2">
         <div className="flex items-center gap-3 transition-transform duration-500 ease-out group-hover:translate-x-1">
-          {/* Phase 32-03 */}
           <Avatar
             user={eaglet}
             name={eaglet.name}
@@ -83,9 +79,6 @@ const EagletRow = ({ eaglet, delay = 0, onAwardPoints }) => {
     </tr>
   );
 };
-/**
- * Eaglet Mobile Card - shown on small screens instead of table
- */
 const EagletMobileCard = ({ eaglet, delay = 0, onAwardPoints }) => {
   const config = getEagletStatus(eaglet.status);
 
@@ -96,7 +89,6 @@ const EagletMobileCard = ({ eaglet, delay = 0, onAwardPoints }) => {
     >
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          {/* Phase 32-03 */}
           <Avatar user={eaglet} name={eaglet.name} size="md" className="ring-2 ring-white shadow-sm" />
           <div>
             <p className="font-semibold text-sm text-slate-900">{eaglet.name}</p>
@@ -147,9 +139,6 @@ const EagletMobileCard = ({ eaglet, delay = 0, onAwardPoints }) => {
   );
 };
 
-/**
- * Calendar Day Component
- */
 const CalendarDay = ({ day, isCurrentMonth = true, isToday = false, hasEvent = false }) => (
   <div className={`flex items-center justify-center py-2 relative ${!isCurrentMonth ? 'text-slate-300' : ''}`}>
     {isToday ? (
@@ -167,9 +156,6 @@ const CalendarDay = ({ day, isCurrentMonth = true, isToday = false, hasEvent = f
   </div>
 );
 
-/**
- * Session Card Component
- */
 const SessionCard = ({ title, date, link, isUpcoming = false }) => {
   const d = new Date(date);
   const day = d.getDate();
@@ -233,9 +219,6 @@ const EmptyEagletsState = () => (
   </div>
 );
 
-/**
- * Eagle Dashboard Page
- */
 const EagleDashboardPage = () => {
   const navigate = useNavigate();
   const { user } = useAuthStore();
@@ -254,7 +237,6 @@ const EagleDashboardPage = () => {
   const sessions = dashboardData?.upcoming_sessions || [];
   const sessionsPreview = sessions.slice(0, 3);
 
-  // Real Calendar days logic
   const today = new Date();
 
   const [currentDate, setCurrentDate] = useState(new Date());
@@ -327,7 +309,6 @@ const EagleDashboardPage = () => {
     <DashboardLayout variant="eagle">
       <WelcomeTourHost />
       <div className="flex flex-col gap-4 md:gap-6 lg:gap-8">
-        {/* Page Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div>
             <h1 className="text-2xl md:text-3xl font-bold text-slate-900 tracking-tight">
@@ -346,11 +327,8 @@ const EagleDashboardPage = () => {
           </button>
         </div>
 
-        {/* Main Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 md:gap-6 lg:gap-8">
-          {/* Left Column */}
           <div className="lg:col-span-8 flex flex-col gap-4 md:gap-6 lg:gap-8">
-            {/* Stats Row */}
             <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-3 gap-3 md:gap-4">
               <StatCard
                 icon="group"
@@ -378,10 +356,8 @@ const EagleDashboardPage = () => {
               />
             </div>
 
-            {/* Analytics Charts */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 
-              {/* Points Awarded Over Time */}
               <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
                 <div className="flex items-center gap-2 mb-1">
                   <Icon name='military_tech' className='text-base text-emerald-500' />
@@ -406,7 +382,6 @@ const EagleDashboardPage = () => {
                 )}
               </div>
 
-              {/* Eaglet Progress Overview */}
               <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
                 <div className="flex items-center gap-2 mb-1">
                   <Icon name='trending_up' className='text-base text-blue-500' />
@@ -439,7 +414,6 @@ const EagleDashboardPage = () => {
 
             </div>
 
-            {/* Eaglet Performance Table */}
             <div className="bg-white/80 backdrop-blur-sm rounded-2xl border border-slate-200/50 shadow-sm overflow-hidden hover:shadow-lg transition-shadow duration-500">
               <div className="p-4 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 sm:gap-0">
                 <h2 className="text-xl font-bold text-slate-900">Eaglet Performance</h2>
@@ -454,7 +428,6 @@ const EagleDashboardPage = () => {
                   ))}
                 </select>
               </div>
-              {/* Mobile Card View */}
               <div className="sm:hidden p-3 flex flex-col gap-3">
                 {eagletsPreview.length > 0 ? (
                   eagletsPreview.map((eaglet, index) => (
@@ -464,7 +437,6 @@ const EagleDashboardPage = () => {
                   <EmptyEagletsState />
                 )}
               </div>
-              {/* Desktop Table View */}
               <div className="hidden sm:block overflow-x-auto">
                 <table className="w-full min-w-[600px]">
                   <thead>
@@ -502,9 +474,7 @@ const EagleDashboardPage = () => {
             </div>
           </div>
 
-          {/* Right Column - Calendar & Widgets */}
           <div className="lg:col-span-4 flex flex-col gap-4 md:gap-6">
-            {/* Calendar Widget */}
             <div className="bg-white/80 backdrop-blur-sm rounded-2xl border border-slate-200/50 shadow-sm p-6 hover:shadow-lg transition-shadow duration-500">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-lg font-bold text-slate-900">Calendar</h2>
@@ -519,7 +489,6 @@ const EagleDashboardPage = () => {
                 </div>
               </div>
 
-              {/* Calendar Grid */}
               <div className="grid grid-cols-7 mb-2">
                 {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((day, i) => (
                   <div key={`${day}-${i}`} className="text-xs font-medium text-slate-400 text-center py-2">
@@ -533,7 +502,6 @@ const EagleDashboardPage = () => {
 
               <hr className="border-slate-100 my-4" />
 
-              {/* Upcoming Sessions */}
               <h3 className="text-sm font-semibold text-slate-500 mb-3 uppercase tracking-wider">
                 Upcoming Sessions
               </h3>

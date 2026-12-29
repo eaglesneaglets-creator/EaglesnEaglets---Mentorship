@@ -1,18 +1,8 @@
 /**
- * refreshAccessStatus throttle — regression tests (Phase 32-03 follow-up).
- *
- * Reported bug: a user changed their profile picture; Settings showed the new
- * photo but the sidebar kept showing their initials until a hard reload.
- *
- * Cause: `refreshAccessStatus` throttles to one /auth/me/ per 5s. DashboardLayout
- * calls it on mount AND on every window focus — and opening the OS file picker
- * blurs the window, so returning to it fires a refresh moments before the upload
- * finishes. The upload's own refresh then lands inside the throttle window and
- * returns early WITHOUT re-reading the user, so `user.avatar_url` stays stale.
- *
- * The throttle itself is worth keeping (it stops focus-flapping from hammering
- * the endpoint). What it must not do is silently skip a refresh that a mutation
- * explicitly asked for — hence `{ force: true }`.
+ * refreshAccessStatus throttles to one /auth/me/ per 5s. Opening the OS file
+ * picker blurs the window, so returning fires a refresh moments before an
+ * upload finishes; the upload's own refresh must not be skipped by the
+ * throttle, hence `{ force: true }`.
  */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';

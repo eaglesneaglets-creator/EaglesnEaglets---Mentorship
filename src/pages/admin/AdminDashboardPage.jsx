@@ -16,7 +16,6 @@ import StatCard from '../../shared/components/ui/StatCard';
 
 import Icon from '@shared/components/ui/Icon';
 
-// ─── Custom Tooltip ──────────────────────────────────────────────────────────
 const CustomTooltip = ({ active, payload }) => {
   if (!active || !payload?.length) return null;
   return (
@@ -27,7 +26,6 @@ const CustomTooltip = ({ active, payload }) => {
   );
 };
 
-// ─── Activity Item ──────────────────────────────────────────────────────────
 const ActivityItem = ({ icon, icon_bg, iconBg, title, description, time, timestamp }) => (
   <div className="flex items-start gap-4 p-4 rounded-xl hover:bg-slate-50/80 transition-all duration-500 ease-out group cursor-pointer hover:shadow-sm hover:border-slate-200/50 border border-transparent">
     <div className={`w-10 h-10 rounded-xl ${icon_bg || iconBg} flex items-center justify-center flex-shrink-0 transition-transform duration-500 group-hover:scale-105 group-hover:rotate-3`}>
@@ -43,9 +41,6 @@ const ActivityItem = ({ icon, icon_bg, iconBg, title, description, time, timesta
   </div>
 );
 
-// ═══════════════════════════════════════════════════════════════════════════════
-// MAIN
-// ═══════════════════════════════════════════════════════════════════════════════
 const AdminDashboardPage = () => {
   const { user } = useAuthStore();
   // Donations is superadmin-only (backend 403s + SuperAdminRoute redirects);
@@ -75,12 +70,10 @@ const AdminDashboardPage = () => {
     };
   }), [stats, chartPeriod]);
 
-  // Total registrations for the period
   const totalChartRegistrations = useMemo(() => {
     return chartData.reduce((sum, d) => sum + d.value, 0);
   }, [chartData]);
 
-  // Derived values
   const totalUsers = stats?.users?.total || 0;
   const totalEagles = stats?.users?.eagles || 0;
   const totalEaglets = stats?.users?.eaglets || 0;
@@ -114,7 +107,6 @@ const AdminDashboardPage = () => {
   return (
     <DashboardLayout variant="admin">
       <div className="flex flex-col gap-6">
-        {/* Page Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div>
             <h1 className="text-2xl md:text-3xl font-bold text-slate-900 tracking-tight">Platform Overview</h1>
@@ -136,7 +128,6 @@ const AdminDashboardPage = () => {
           </div>
         </div>
 
-        {/* Stats Grid */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
           <StatCard
             icon="group"
@@ -174,11 +165,8 @@ const AdminDashboardPage = () => {
           </Link>
         </div>
 
-        {/* Charts Section */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-6">
-          {/* User Growth Chart */}
           <div className="lg:col-span-2 bg-white/80 backdrop-blur-sm rounded-2xl border border-slate-200/50 p-4 md:p-6 shadow-sm hover:shadow-lg transition-shadow duration-500">
-            {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-start justify-between mb-4 md:mb-6 gap-2 sm:gap-3">
               <div>
                 <h3 className="text-sm md:text-lg font-bold text-slate-900">User Growth Analytics</h3>
@@ -192,7 +180,6 @@ const AdminDashboardPage = () => {
                 </p>
               </div>
               <div className="flex items-center gap-2 flex-shrink-0 flex-wrap">
-                {/* Chart type toggle */}
                 <div className="flex bg-slate-100 rounded-lg p-1">
                   <button
                     onClick={() => setChartType('bar')}
@@ -209,7 +196,6 @@ const AdminDashboardPage = () => {
                     <Icon name='show_chart' className='text-base leading-none' />
                   </button>
                 </div>
-                {/* Period toggle */}
                 <div className="flex bg-slate-100 rounded-lg p-1">
                   <button
                     onClick={() => handlePeriodChange('weekly')}
@@ -227,7 +213,6 @@ const AdminDashboardPage = () => {
               </div>
             </div>
 
-            {/* Chart */}
             <div className="h-44 md:h-52 w-full">
               {chartLoading ? (
                 <div className="h-full flex items-center justify-center">
@@ -264,7 +249,6 @@ const AdminDashboardPage = () => {
             </div>
           </div>
 
-          {/* Platform Stats */}
           <div className="bg-white/80 backdrop-blur-sm rounded-2xl border border-slate-200/50 p-4 md:p-6 shadow-sm hover:shadow-lg transition-shadow duration-500 flex flex-col">
             <h3 className="text-base md:text-lg font-bold text-slate-900 mb-4">Platform Stats</h3>
             <div className="flex-1 flex flex-col gap-4">
@@ -305,9 +289,7 @@ const AdminDashboardPage = () => {
           </div>
         </div>
 
-        {/* Recent Activity & Quick Actions */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-6">
-          {/* Recent Activity */}
           <div className="lg:col-span-2 bg-white/80 backdrop-blur-sm rounded-2xl border border-slate-200/50 shadow-sm overflow-hidden hover:shadow-lg transition-shadow duration-500">
             <div className="p-6 border-b border-slate-100">
               <div className="flex items-center justify-between">
@@ -344,7 +326,6 @@ const AdminDashboardPage = () => {
             )}
           </div>
 
-          {/* Quick Actions */}
           <div className="bg-white/80 backdrop-blur-sm rounded-2xl border border-slate-200/50 p-6 shadow-sm hover:shadow-lg transition-shadow duration-500">
             <h3 className="text-lg font-bold text-slate-900 mb-4">Quick Actions</h3>
             <div className="space-y-3">

@@ -1,18 +1,12 @@
 /**
- * SectionTabs — pill-style tab strip used to group related admin pages
- * under a single sidebar entry (Users + KYC, Team + Admin Requests,
- * Store + Orders).
+ * Pill-style tab strip grouping related admin pages under one sidebar entry.
  *
- * Usage:
  *   <SectionTabs
  *     tabs={[
  *       { label: 'Users', to: '/admin/users' },
  *       { label: 'KYC Reviews', to: '/admin/kyc', badge: pendingCount },
  *     ]}
  *   />
- *
- * Active tab is determined by route match (NavLink `end` prop). Mobile
- * gets horizontal scroll if the tabs overflow the viewport width.
  */
 
 import PropTypes from 'prop-types';

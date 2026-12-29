@@ -21,7 +21,6 @@ const EagleNestPage = () => {
 
     useEffect(() => {
         if (!isLoading && nests.length > 0) {
-            // Redirect to the eagle's first (and typically only) nest
             navigate(`/eagle/nests/${nests[0].id}`, { replace: true });
         }
     }, [isLoading, nests, navigate]);
@@ -53,7 +52,6 @@ const EagleNestPage = () => {
         );
     }
 
-    // No nest yet — pending approval or hasn't been auto-created
     return (
         <DashboardLayout variant="eagle">
             <div className="max-w-3xl mx-auto p-8 flex flex-col items-center justify-center min-h-[60vh] animate-fade-in">

@@ -136,7 +136,6 @@ const ChatPage = () => {
     return (
         <DashboardLayout variant={variant} fullHeight>
             <div className="h-full min-h-0 flex flex-col">
-                {/* Page Header */}
                 <div className="flex items-center justify-between mb-4 flex-shrink-0">
                     <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary/80 to-emerald-600 flex items-center justify-center shadow-md shadow-primary/15">
@@ -154,11 +153,8 @@ const ChatPage = () => {
                     )}
                 </div>
 
-                {/* Chat Layout */}
                 <div className="flex-1 flex rounded-2xl border border-slate-200/50 bg-white shadow-sm overflow-hidden min-h-0">
-                    {/* Conversations Sidebar */}
                     <div className={`w-full lg:w-80 flex-shrink-0 border-r border-slate-100 flex flex-col ${!showMobileList ? 'hidden lg:flex' : 'flex'}`}>
-                        {/* Search + New Chat */}
                         <div className="p-3 border-b border-slate-100">
                             <div className="relative flex items-center gap-2">
                                 <div className="relative flex-1">
@@ -185,7 +181,6 @@ const ChatPage = () => {
                                     <Icon name={showNewChat ? 'close' : 'person_add'} className='text-lg' />
                                 </button>
                             </div>
-                            {/* New Chat Dropdown */}
                             {showNewChat && (
                                 <div className="relative mt-2">
                                     <NewChatDropdown
@@ -196,7 +191,6 @@ const ChatPage = () => {
                             )}
                         </div>
 
-                        {/* Conversation List */}
                         <div className="flex-1 overflow-y-auto">
                             {convsLoading ? (
                                 <>
@@ -223,7 +217,6 @@ const ChatPage = () => {
                         </div>
                     </div>
 
-                    {/* Message Area */}
                     <div className={`flex-1 flex flex-col min-w-0 ${showMobileList ? 'hidden lg:flex' : 'flex'}`}>
                         {activeConversation ? (
                             <>

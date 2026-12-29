@@ -80,11 +80,7 @@ FloatingNavbarGuestAuth.propTypes = {
 };
 
 export function FloatingNavbarUserAvatar({ user }) {
-  // Phase 32-03: delegates to <Avatar>. The previous version read only
-  // `user.avatar`, so it never showed the `avatar_url` added in 32-01.
-  // The old `size` prop was inert — both 'sm' and 'md' resolved to w-8 h-8 —
-  // so it is gone rather than carried forward as a lie.
-  // `eager`: persistent navbar chrome, visible at first paint.
+  // `eager`: the navbar is always visible, so don't lazy-load.
   return <Avatar user={user} size="sm" eager className="ring-2 ring-primary/30" />;
 }
 

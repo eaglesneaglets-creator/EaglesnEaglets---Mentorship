@@ -1,13 +1,3 @@
-/**
- * PublicNavbar
- *
- * Shared floating navbar for all public-facing pages (HomePage, DonationsPage, etc.)
- * Auth-aware: shows user avatar + dropdown when logged in, Login/Join when not.
- *
- * Mobile: full-width top bar + right slide-over drawer (industry-standard pattern).
- * Desktop: centered floating pill (unchanged).
- */
-
 import { useNavigate, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useAuthStore } from '@store';
@@ -67,7 +57,6 @@ export default function PublicNavbar() {
         transition={{ duration: 0.6, ease: 'easeOut' }}
         className={`fixed left-1/2 -translate-x-1/2 z-50 transition-all duration-500 max-md:left-0 max-md:translate-x-0 max-md:w-full ${navShellOffsetClass(useDarkText)}`}
       >
-        {/* Desktop — floating pill */}
         <div className={navPillClass(useDarkText)}>
           <FloatingNavbarBrand useDarkText={useDarkText} />
           <div className={navDividerClass(useDarkText, { wide: true })} />
@@ -91,7 +80,6 @@ export default function PublicNavbar() {
         </div>
       </motion.nav>
 
-      {/* Mobile — full-width top bar (separate fixed layer for correct edge-to-edge layout) */}
       <div className={navMobileShellClass(useDarkText)}>
         <div className={navPillClass(useDarkText, { mobile: true })}>
           <FloatingNavbarBrand useDarkText={useDarkText} compact />

@@ -21,8 +21,6 @@ export const selectMessages = (data) => {
     };
 };
 
-// --- REST Hooks ---
-
 export const useConversations = ({ enabled = true } = {}) =>
     useQuery({
         queryKey: chatKeys.conversations(),
@@ -94,7 +92,6 @@ const useMarkRead = () => {
     return useMutation({
         mutationFn: (conversationId) => ChatService.markRead(conversationId),
         onSuccess: () => {
-            // Refresh conversations to update unread counts in sidebar
             queryClient.invalidateQueries({ queryKey: chatKeys.conversations() });
         },
     });
@@ -125,8 +122,6 @@ export const refreshUnreadChats = async (queryClient, conversationId) => {
     if (isOpen) await ChatService.markRead(conversationId).catch(() => {});
     queryClient.invalidateQueries({ queryKey: chatKeys.conversations() });
 };
-
-// --- WebSocket Hook ---
 
 /**
  * useChatSocket — connects to the chat WS for a specific conversation.

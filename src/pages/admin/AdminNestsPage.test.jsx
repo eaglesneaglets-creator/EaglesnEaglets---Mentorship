@@ -1,6 +1,3 @@
-/**
- * Tests for AdminNestsPage (Phase 27-02).
- */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
@@ -75,7 +72,6 @@ describe('AdminNestsPage', () => {
     renderPage();
     const statusSelect = screen.getByLabelText(/Filter by status/i);
     fireEvent.change(statusSelect, { target: { value: 'forming' } });
-    // hook is called again with the new status
     const calledWith = useAdminNests.mock.calls.map((c) => c[0]);
     expect(calledWith.some((f) => f?.status === 'forming')).toBe(true);
   });

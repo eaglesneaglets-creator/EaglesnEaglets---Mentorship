@@ -2,10 +2,6 @@ import { useState } from 'react';
 import PropTypes from 'prop-types';
 import Modal from '@shared/components/ui/Modal';
 
-/**
- * Modal for submitting an admin-role Expression of Interest.
- * The reason field must be ≥50 chars — enforced server-side too.
- */
 export default function EOISubmitModal({ open, onClose, onSubmit, isLoading }) {
   const [reason, setReason] = useState('');
 

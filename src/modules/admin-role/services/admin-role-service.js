@@ -1,22 +1,13 @@
-/**
- * Admin Role Management — API client (plan 18-02).
- *
- * Returns unwrapped data (strips {success, data} envelope) for ergonomic
- * use inside React Query hooks.
- */
-
 import { apiClient } from '@api';
 
 const BASE = '/admin-role';
 
 const adminRoleService = {
-  // ─── Eligibility ─────────────────────────────────────────────────────────
   getEligibility: async () => {
     const res = await apiClient.get(`${BASE}/eligibility/`);
     return res?.data ?? { eligible: false, reasons: [] };
   },
 
-  // ─── Self / EOI ──────────────────────────────────────────────────────────
   getMyRequest: async () => {
     const res = await apiClient.get(`${BASE}/requests/me/`);
     return res?.data ?? null;
@@ -32,7 +23,6 @@ const adminRoleService = {
     return res?.data;
   },
 
-  // ─── Admin queue ─────────────────────────────────────────────────────────
   listRequests: async (status = 'pending') => {
     const qs = status && status !== 'all' ? `?status=${encodeURIComponent(status)}` : '';
     const res = await apiClient.get(`${BASE}/requests/${qs}`);
@@ -49,7 +39,6 @@ const adminRoleService = {
     return res?.data;
   },
 
-  // ─── Invites ─────────────────────────────────────────────────────────────
   listInvites: async (status = 'sent') => {
     const qs = status && status !== 'all' ? `?status=${encodeURIComponent(status)}` : '';
     const res = await apiClient.get(`${BASE}/invites/${qs}`);
@@ -71,7 +60,6 @@ const adminRoleService = {
     return res?.data;
   },
 
-  // ─── Team ────────────────────────────────────────────────────────────────
   listTeam: async () => {
     const res = await apiClient.get(`${BASE}/team/`);
     return res?.data ?? [];
@@ -95,7 +83,6 @@ const adminRoleService = {
     return res?.data;
   },
 
-  // ─── Audit ───────────────────────────────────────────────────────────────
   listAudit: async () => {
     const res = await apiClient.get(`${BASE}/audit/`);
     return res?.data ?? [];

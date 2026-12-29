@@ -1,6 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-// Mock @api before importing the store
 vi.mock('@api', () => ({
   apiClient: {
     post: vi.fn(),
@@ -13,7 +12,6 @@ vi.mock('@api', () => ({
   },
 }));
 
-// Import store after mock is set up
 const { useAuthStore } = await import('./auth-store');
 
 const initialState = {
@@ -26,7 +24,6 @@ const initialState = {
 
 describe('useAuthStore — synchronous actions', () => {
   beforeEach(() => {
-    // Reset store state before each test
     useAuthStore.setState(initialState);
   });
 
@@ -89,7 +86,6 @@ describe('useAuthStore — synchronous actions', () => {
   it('setAuth updates user, isAuthenticated and accessToken', async () => {
     const { tokenManager } = await import('@api');
     const user = { id: '1', name: 'Test User', role: 'eagle' };
-    // Use mock tokens that clearly indicate they're test values
     const mockAccessToken = 'mock_access_token_for_testing_only';
 
     useAuthStore.getState().setAuth({

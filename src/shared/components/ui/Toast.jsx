@@ -1,10 +1,5 @@
 import { Toaster as SonnerToaster } from 'sonner';
 
-/**
- * Toaster — place once in App.jsx root
- *
- * <Toaster />
- */
 export function Toaster() {
   return (
     <SonnerToaster

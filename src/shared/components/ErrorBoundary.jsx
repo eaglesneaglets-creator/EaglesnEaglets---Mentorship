@@ -18,7 +18,6 @@ class ErrorBoundary extends Component {
   }
 
   static getDerivedStateFromError(error) {
-    // Update state so the next render shows the fallback UI
     return { hasError: true, error };
   }
 
@@ -30,38 +29,30 @@ class ErrorBoundary extends Component {
       return;
     }
 
-    // Log error to error reporting service
     this.setState({ errorInfo });
 
-    // Log to console in development
     if (import.meta.env.DEV) {
       console.error('Error caught by ErrorBoundary:', error, errorInfo);
     }
 
-    // Send to Sentry error tracking service
     this._captureError(error, errorInfo);
 
-    // Call custom onError handler if provided
     if (this.props.onError) {
       this.props.onError(error, errorInfo);
     }
   }
 
   _captureError(error, errorInfo) {
-    // Only send to Sentry in production
     if (import.meta.env.PROD) {
       try {
-        // Dynamic import to avoid loading Sentry in dev
         import('@sentry/react').then((Sentry) => {
           Sentry.captureException(error, {
             extra: {
               componentStack: errorInfo?.componentStack,
-              // Add context for debugging
               errorBoundary: this.props.name || 'AnonymousBoundary',
             },
           });
         }).catch(() => {
-          // Sentry not configured, fail silently
           console.error('Failed to send error to Sentry');
         });
       } catch {
@@ -79,7 +70,6 @@ class ErrorBoundary extends Component {
 
   render() {
     if (this.state.hasError) {
-      // Custom fallback UI
       if (this.props.fallback) {
         return this.props.fallback({
           error: this.state.error,
@@ -88,7 +78,6 @@ class ErrorBoundary extends Component {
         });
       }
 
-      // Default fallback UI
       return (
         <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
           <div className="max-w-md w-full text-center">
@@ -131,7 +120,6 @@ class ErrorBoundary extends Component {
               </button>
             </div>
 
-            {/* Show error details in development */}
             {import.meta.env.DEV && this.state.error && (
               <details className="mt-8 text-left">
                 <summary className="cursor-pointer text-sm text-gray-500 hover:text-gray-700">

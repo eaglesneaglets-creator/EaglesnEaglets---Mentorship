@@ -1,4 +1,3 @@
-// src/modules/nest/components/CommentBubble.jsx
 import React, { useState, useRef } from 'react';
 import { formatDistanceToNow } from 'date-fns';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -40,12 +39,9 @@ const CommentBubble = ({ comment, postId, nestId }) => {
 
   return (
     <div className="flex gap-2.5">
-      {/* Avatar */}
-      {/* Phase 32-03 follow-up */}
       <Avatar user={author} size="sm" className="mt-0.5" />
 
       <div className="flex-1 min-w-0">
-        {/* Comment bubble */}
         <div className="bg-slate-50 rounded-2xl rounded-tl-sm px-3.5 py-2.5">
           <p className="text-xs font-bold text-slate-900">
             {author?.first_name} {author?.last_name}
@@ -53,7 +49,6 @@ const CommentBubble = ({ comment, postId, nestId }) => {
           <p className="text-sm text-slate-700 mt-0.5 break-words">{comment.content}</p>
         </div>
 
-        {/* Actions row */}
         <div className="flex items-center gap-3 mt-1 ml-1">
           <span className="text-[10px] text-slate-400">{timestamp}</span>
           <button
@@ -75,7 +70,6 @@ const CommentBubble = ({ comment, postId, nestId }) => {
           )}
         </div>
 
-        {/* Inline reply input */}
         <AnimatePresence>
           {isReplying && (
             <motion.div
@@ -110,7 +104,6 @@ const CommentBubble = ({ comment, postId, nestId }) => {
           )}
         </AnimatePresence>
 
-        {/* Replies list */}
         <AnimatePresence>
           {showReplies && replies.length > 0 && (
             <motion.div
@@ -126,7 +119,6 @@ const CommentBubble = ({ comment, postId, nestId }) => {
                   : '';
                 return (
                   <div key={reply.id} className="flex gap-2">
-                    {/* Phase 32-03 follow-up */}
                     <Avatar user={replyAuthor} size="xs" className="mt-0.5" />
                     <div className="flex-1 min-w-0">
                       <div className="bg-slate-50 rounded-2xl rounded-tl-sm px-3 py-2">

@@ -1,10 +1,6 @@
 /**
- * MenteeLevelCard — 5-level progression widget (plan 14-05 T6).
- * Reads mentee_level from access_status (current/next thresholds + mentor_eligible).
- *
- * Plan 16-02: when the user becomes mentor-eligible, replace the static
- * "Eligible to apply" banner with a state-aware CTA strip that mirrors the
- * /eaglet/mentor-application page (eligible / submitted / approved / rejected).
+ * Mentee level progress, from access_status.mentee_level. Once the user is
+ * mentor-eligible, a call to action mirrors the /eaglet/mentor-application page.
  */
 import { Link } from 'react-router-dom';
 import {
@@ -89,7 +85,6 @@ function MentorApplicationStrip() {
         );
     }
 
-    // Eligible + no prior application → fresh apply CTA.
     if (eligible) {
         return (
             <Link

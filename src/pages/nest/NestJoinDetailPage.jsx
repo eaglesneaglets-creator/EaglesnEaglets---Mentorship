@@ -1,8 +1,3 @@
-/**
- * NestJoinDetailPage — Detailed nest overview with join form
- *
- * Inspired by Image 7 — nest overview, membership benefits, community stats, join form.
- */
 import { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import DashboardLayout from '../../shared/components/layout/DashboardLayout';
@@ -82,7 +77,6 @@ const NestJoinDetailPage = () => {
     return (
         <DashboardLayout variant="eaglet">
             <div className="max-w-5xl mx-auto space-y-6">
-                {/* Back link */}
                 <Link
                     to={`/eaglet/mentor/${nestId}`}
                     className="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-primary transition-colors duration-300 group"
@@ -93,17 +87,14 @@ const NestJoinDetailPage = () => {
                     Back to Mentor Profile
                 </Link>
 
-                {/* Nest overview header */}
                 <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/5 via-white to-emerald-50 border border-primary/10 p-8">
                     <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/4" />
 
                     <div className="relative z-10 flex flex-col md:flex-row items-start gap-6">
-                        {/* Avatar */}
                         <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-primary to-emerald-600 flex items-center justify-center text-white font-extrabold text-2xl shadow-lg shadow-primary/20 flex-shrink-0">
                             <Icon name='diversity_3' className='text-3xl' />
                         </div>
 
-                        {/* Info */}
                         <div className="flex-1">
                             <div className="flex flex-wrap items-center gap-3 mb-2">
                                 <h1 className="text-2xl font-extrabold text-slate-900">{nest.name || 'Nest'}</h1>
@@ -122,7 +113,6 @@ const NestJoinDetailPage = () => {
                             </div>
                         </div>
 
-                        {/* Quick stats */}
                         <div className="flex gap-6 flex-shrink-0">
                             <div className="text-center">
                                 <p className="text-2xl font-extrabold text-slate-900">
@@ -140,11 +130,8 @@ const NestJoinDetailPage = () => {
                     </div>
                 </div>
 
-                {/* Content grid */}
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                    {/* Left — Benefits + Description */}
                     <div className="lg:col-span-2 space-y-6">
-                        {/* Description */}
                         {nest.description && (
                             <div className="bg-white rounded-2xl border border-slate-200/60 p-6">
                                 <h2 className="font-bold text-slate-900 mb-3 flex items-center gap-2">
@@ -155,7 +142,6 @@ const NestJoinDetailPage = () => {
                             </div>
                         )}
 
-                        {/* Benefits */}
                         <div className="bg-white rounded-2xl border border-slate-200/60 p-6">
                             <h2 className="font-bold text-slate-900 mb-4 flex items-center gap-2">
                                 <Icon name='workspace_premium' className='text-primary text-lg' />
@@ -181,9 +167,7 @@ const NestJoinDetailPage = () => {
                         </div>
                     </div>
 
-                    {/* Right — Join form + Community */}
                     <div className="space-y-6">
-                        {/* Join form */}
                         <div className="bg-white rounded-2xl border border-slate-200/60 p-6 sticky top-0">
                             <h2 className="font-bold text-slate-900 mb-4 flex items-center gap-2">
                                 <Icon name='send' className='text-primary text-lg' />
@@ -258,7 +242,6 @@ const NestJoinDetailPage = () => {
                             )}
                         </div>
 
-                        {/* Community preview */}
                         <div className="bg-white rounded-2xl border border-slate-200/60 p-6">
                             <h2 className="font-bold text-slate-900 text-sm mb-4">Community</h2>
                             {memberCount > 0 ? (

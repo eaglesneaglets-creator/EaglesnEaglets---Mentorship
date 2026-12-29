@@ -1,16 +1,6 @@
-/**
- * HTML Sanitization Utilities
- * Uses DOMPurify to prevent XSS attacks
- */
-
 import DOMPurify from 'dompurify';
 
-/**
- * Default DOMPurify configuration
- * Allows safe HTML tags while blocking dangerous content
- */
 const DEFAULT_CONFIG = {
-  // Allow these tags
   ALLOWED_TAGS: [
     'p', 'br', 'b', 'i', 'em', 'strong', 'u', 's', 'strike',
     'ul', 'ol', 'li',
@@ -18,31 +8,19 @@ const DEFAULT_CONFIG = {
     'blockquote', 'pre', 'code',
     'a', 'span', 'div',
   ],
-  // Allow these attributes
   ALLOWED_ATTR: ['href', 'title', 'target', 'rel', 'class'],
-  // Force all links to open in new tab with security attributes
   ADD_ATTR: ['target', 'rel'],
-  // Don't allow data: URLs
   ALLOW_DATA_ATTR: false,
   // Force target="_blank" links to have rel="noopener noreferrer"
   FORCE_BODY: false,
 };
 
-/**
- * Plain text only - strips all HTML
- */
 const TEXT_ONLY_CONFIG = {
   ALLOWED_TAGS: [],
   ALLOWED_ATTR: [],
   KEEP_CONTENT: true,
 };
 
-/**
- * Sanitize HTML content to prevent XSS attacks
- * @param {string} dirty - The untrusted HTML string
- * @param {Object} config - Optional DOMPurify configuration
- * @returns {string} Sanitized HTML string
- */
 function sanitizeHtml(dirty, config = DEFAULT_CONFIG) {
   if (!dirty || typeof dirty !== 'string') {
     return '';
@@ -70,7 +48,6 @@ export function sanitizeToText(dirty) {
  */
 export function stripCloudinarySignature(url) {
   if (!url || typeof url !== 'string') return url;
-  // Match /s--<base64url_chars>--/ and remove it
   return url.replace(/\/s--[A-Za-z0-9_-]+--(?=\/)/, '');
 }
 
@@ -86,7 +63,6 @@ export function sanitizeUrl(url) {
 
   const trimmedUrl = url.trim().toLowerCase();
 
-  // Block dangerous protocols
   const dangerousProtocols = [
     'javascript:',
     'data:',
@@ -100,7 +76,6 @@ export function sanitizeUrl(url) {
     }
   }
 
-  // Allow http, https, mailto, tel, and relative URLs
   const safeProtocols = ['http://', 'https://', 'mailto:', 'tel:', '/', '#'];
   const isRelative = !trimmedUrl.includes(':');
   const isSafe = safeProtocols.some(p => trimmedUrl.startsWith(p));
@@ -125,7 +100,6 @@ export function sanitizeImageUrl(url) {
 
   const trimmedUrl = url.trim().toLowerCase();
 
-  // Block all dangerous protocols including data:
   const dangerousProtocols = [
     'javascript:',
     'data:',
@@ -140,7 +114,6 @@ export function sanitizeImageUrl(url) {
     }
   }
 
-  // Only allow http, https, and relative URLs
   const isRelative = !trimmedUrl.includes(':');
   const isHttpHttps = trimmedUrl.startsWith('http://') || trimmedUrl.startsWith('https://');
 
@@ -165,7 +138,6 @@ export function validateRedirectUrl(redirectUrl, fallback = '/') {
 
   const trimmed = redirectUrl.trim();
 
-  // Block dangerous patterns
   const dangerousPatterns = [
     'javascript:',
     'data:',
@@ -178,30 +150,23 @@ export function validateRedirectUrl(redirectUrl, fallback = '/') {
     }
   }
 
-  // Allow relative paths (starting with / or #)
   if (trimmed.startsWith('/') || trimmed.startsWith('#')) {
-    // Block paths that go above root (e.g., /../)
     if (trimmed.includes('..')) {
       return fallback;
     }
     return trimmed;
   }
 
-  // Allow same-origin absolute paths (but block external URLs)
   if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
-    // Only allow same origin
     try {
       const url = new URL(trimmed);
-      // Allow if same origin as current page
       if (url.origin === window.location.origin) {
         return trimmed;
       }
     } catch {
-      // Invalid URL
       return fallback;
     }
   }
 
   return fallback;
 }
-

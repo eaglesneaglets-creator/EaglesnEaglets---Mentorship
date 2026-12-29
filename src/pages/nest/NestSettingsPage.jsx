@@ -12,8 +12,6 @@ import Avatar from '../../shared/components/ui/Avatar';
 
 import Icon from '@shared/components/ui/Icon';
 
-/* ─── Soft animated background ─── */
-
 const inputClass = "w-full bg-slate-50 border border-slate-200 rounded-xl py-3 px-4 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/40 transition-all";
 
 const NestSettingsPage = () => {
@@ -56,7 +54,6 @@ const NestSettingsPage = () => {
         }
     }
 
-    // Banner image file upload state
     const [bannerFile, setBannerFile] = useState(null);
     const [bannerPreview, setBannerPreview] = useState(null);
     const [isUploadingBanner, setIsUploadingBanner] = useState(false);
@@ -103,7 +100,6 @@ const NestSettingsPage = () => {
 
         let patchData = { ...formData };
 
-        // If a new banner image file was selected, upload it first
         if (bannerFile) {
             setIsUploadingBanner(true);
             try {
@@ -149,7 +145,6 @@ const NestSettingsPage = () => {
             <AnimatedBg />
 
             <div className="flex-1 w-full max-w-3xl mx-auto py-6 md:py-8 px-4">
-                {/* Header */}
                 <motion.div
                     initial={{ opacity: 0, y: -8 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -167,7 +162,6 @@ const NestSettingsPage = () => {
                     </div>
                 </motion.div>
 
-                {/* Settings Form */}
                 <motion.div
                     initial={{ opacity: 0, y: 12 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -175,7 +169,6 @@ const NestSettingsPage = () => {
                     className="bg-white rounded-2xl border border-slate-200/70 shadow-sm overflow-hidden"
                 >
                     <form onSubmit={handleSubmit}>
-                        {/* Basic Info Section */}
                         <div className="p-6 md:p-8 space-y-5">
                             <h2 className="text-base font-bold text-slate-900 flex items-center gap-2 pb-3 border-b border-slate-100">
                                 <span className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
@@ -225,7 +218,6 @@ const NestSettingsPage = () => {
 
                             <div>
                                 <label className="block text-sm font-bold text-slate-700 mb-2">Banner Image</label>
-                                {/* Preview */}
                                 {(bannerPreview || formData.banner_image) && (
                                     <div className="relative mb-3 rounded-xl overflow-hidden border border-slate-200 h-32">
                                         <img
@@ -244,7 +236,6 @@ const NestSettingsPage = () => {
                                         )}
                                     </div>
                                 )}
-                                {/* File picker */}
                                 <input
                                     ref={bannerInputRef}
                                     type="file"
@@ -278,7 +269,6 @@ const NestSettingsPage = () => {
                             </div>
                         </div>
 
-                        {/* Pending Requests Section */}
                         <div className="p-6 md:p-8 border-t border-slate-100 space-y-4">
                             <h2 className="text-base font-bold text-slate-900 flex items-center gap-2 pb-3 border-b border-slate-100">
                                 <span className="w-8 h-8 rounded-lg bg-amber-50 flex items-center justify-center">
@@ -302,7 +292,6 @@ const NestSettingsPage = () => {
                                     {pendingRequests.map(req => (
                                         <div key={req.id} className="flex items-center justify-between p-4 bg-slate-50 rounded-xl border border-slate-100 hover:border-slate-200 transition-all">
                                             <div className="flex items-center gap-3">
-                                                {/* Phase 32-03 */}
                                                 <Avatar user={req.eaglet} size="md" />
                                                 <div>
                                                     <p className="text-sm font-bold text-slate-900">
@@ -333,7 +322,6 @@ const NestSettingsPage = () => {
                             )}
                         </div>
 
-                        {/* Footer actions */}
                         <div className="p-6 md:p-8 border-t border-slate-100 flex justify-end gap-3">
                             <button type="button"
                                 onClick={() => navigate(`/eagle/nests/${nestId}`)}

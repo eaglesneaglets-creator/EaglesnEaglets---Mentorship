@@ -1,31 +1,12 @@
-/**
- * Authentication Service
- * API calls for authentication and user management
- */
-
 import { apiClient } from '@api';
 
 export const authService = {
-  /**
-   * Register a new user
-   * @param {Object} data - Registration data
-   * @param {Object} [options] - Extra apiClient options (e.g. `timeout`)
-   */
   register: (data, options = {}) =>
     apiClient.post('/auth/register/', data, { skipAuth: true, ...options }),
 
-  /**
-   * Login user
-   * @param {string} email - User email
-   * @param {string} password - User password
-   */
   login: (email, password) =>
     apiClient.post('/auth/login/', { email, password }, { skipAuth: true }),
 
-  /**
-   * Get Google OAuth login URL
-   * @param {string} role - User role (eagle/eaglet)
-   */
   getGoogleAuthUrl: (role) =>
     apiClient.get(
       role ? `/auth/google/login/?role=${role}` : '/auth/google/login/',
@@ -53,33 +34,15 @@ export const authService = {
   refreshToken: () =>
     apiClient.post('/auth/token/refresh/', {}, { skipAuth: true }),
 
-  /**
-   * Verify email with token
-   * @param {string} token - Email verification token
-   */
   verifyEmail: (token) =>
     apiClient.post('/auth/email/verify/', { token }, { skipAuth: true }),
 
-  /**
-   * Resend verification email
-   * @param {string} email - User email
-   */
   resendVerification: (email) =>
     apiClient.post('/auth/email/resend/', { email }, { skipAuth: true }),
 
-  /**
-   * Request password reset
-   * @param {string} email - User email
-   */
   requestPasswordReset: (email) =>
     apiClient.post('/auth/password/reset/', { email }, { skipAuth: true }),
 
-  /**
-   * Confirm password reset
-   * @param {string} token - Password reset token
-   * @param {string} newPassword - New password
-   * @param {string} newPasswordConfirm - New password confirmation
-   */
   confirmPasswordReset: (token, newPassword, newPasswordConfirm) =>
     apiClient.post('/auth/password/reset/confirm/', {
       token,
@@ -87,12 +50,6 @@ export const authService = {
       new_password_confirm: newPasswordConfirm,
     }, { skipAuth: true }),
 
-  /**
-   * Change password for authenticated user
-   * @param {string} oldPassword - Current password
-   * @param {string} newPassword - New password
-   * @param {string} newPasswordConfirm - New password confirmation
-   */
   changePassword: (oldPassword, newPassword, newPasswordConfirm) => {
     const payload = {
       new_password: newPassword,
@@ -104,16 +61,9 @@ export const authService = {
     return apiClient.post('/auth/password/change/', payload);
   },
 
-  /**
-   * Get current user profile
-   */
   getCurrentUser: () =>
     apiClient.get('/auth/me/'),
 
-  /**
-   * Update current user profile
-   * @param {Object} data - Profile data to update
-   */
   updateProfile: (data) =>
     apiClient.patch('/auth/me/', data),
 
@@ -132,121 +82,53 @@ export const authService = {
   confirmEmailChange: (token) =>
     apiClient.get(`/auth/email/change/confirm/${token}/`, { skipAuth: true }),
 
-  /**
-   * Soft-delete the authenticated user's account.
-   */
   deleteAccount: (currentPassword) =>
     apiClient.post('/auth/account/delete/', {
       current_password: currentPassword,
     }),
 };
 
-// Note: a local `kycService` object (wrapping /auth/kyc/ get/update/step/submit
-// + government-id and recommendation uploads) was removed (2026-07-28). It was
-// never exported or called — the live KYC flow goes through profile-service.js
-// ("API calls for profile/KYC management, both mentors and mentees"). The
-// backend /auth/kyc/ endpoints still exist if that surface is ever needed.
-
 export const eagletProfileService = {
-  /**
-   * Get eaglet profile for current user
-   */
   getProfile: () =>
     apiClient.get('/auth/eaglet/profile/'),
 
-  /**
-   * Update eaglet profile
-   * @param {Object} data - Profile data to update
-   */
   updateProfile: (data) =>
     apiClient.patch('/auth/eaglet/profile/', data),
 
-  /**
-   * Complete eaglet onboarding
-   * @param {Object} data - Onboarding data
-   */
   completeOnboarding: (data) =>
     apiClient.post('/auth/eaglet/onboarding/', data),
 
-  /**
-   * Skip eaglet onboarding
-   */
   skipOnboarding: () =>
     apiClient.post('/auth/eaglet/onboarding/skip/'),
 };
 
 
-/**
- * Admin Service
- * API calls for admin management
- */
 export const adminService = {
-  /**
-   * Get admin dashboard stats
-   * @param {Object} params - Query parameters (e.g. { period: 'weekly' | 'monthly' })
-   */
   getStats: (params = {}) => {
     const query = new URLSearchParams(params).toString();
     return apiClient.get(`/auth/admin/stats/${query ? `?${query}` : ''}`);
   },
 
-  /**
-   * Get KYC applications list
-   * @param {Object} params - Query parameters (role, status, search, ordering, page, per_page)
-   */
   getKYCList: (params = {}) => {
     const query = new URLSearchParams(params).toString();
     return apiClient.get(`/auth/admin/kyc/${query ? `?${query}` : ''}`);
   },
 
-  /**
-   * Get single KYC application details
-   * @param {string} kycId - KYC application ID
-   * @param {string} role - 'mentor' or 'mentee'
-   */
   getKYCDetail: (kycId, role = 'mentor') =>
     apiClient.get(`/auth/admin/kyc/${kycId}/?role=${role}`),
 
-  /**
-   * Approve KYC application
-   * @param {string} kycId - KYC application ID
-   * @param {string} role - 'mentor' or 'mentee'
-   * @param {Object} data - Review notes (optional)
-   */
   approveKYC: (kycId, role, data = {}) =>
     apiClient.post(`/auth/admin/kyc/${kycId}/approve/`, { ...data, role }),
 
-  /**
-   * Reject KYC application
-   * @param {string} kycId - KYC application ID
-   * @param {string} role - 'mentor' or 'mentee'
-   * @param {Object} data - Rejection reason and notes
-   */
   rejectKYC: (kycId, role, data) =>
     apiClient.post(`/auth/admin/kyc/${kycId}/reject/`, { ...data, role }),
 
-  /**
-   * Request changes on KYC application
-   * @param {string} kycId - KYC application ID
-   * @param {string} role - 'mentor' or 'mentee'
-   * @param {Object} data - Review notes
-   */
   requestKYCChanges: (kycId, role, data) =>
     apiClient.post(`/auth/admin/kyc/${kycId}/request-changes/`, { ...data, role }),
 
-  /**
-   * Add internal note to KYC application
-   * @param {string} kycId - KYC application ID
-   * @param {string} role - 'mentor' or 'mentee'
-   * @param {string} note - Note content
-   */
   addKYCNote: (kycId, role, note) =>
     apiClient.post(`/auth/admin/kyc/${kycId}/notes/`, { note, role }),
 
-  /**
-   * Get paginated list of all platform users
-   * @param {Object} params - role, status, search, ordering, page, per_page
-   */
   getUsers: (params = {}) => {
     const query = new URLSearchParams(
       Object.fromEntries(Object.entries(params).filter(([, v]) => v != null && v !== '' && v !== 'all'))
@@ -254,19 +136,9 @@ export const adminService = {
     return apiClient.get(`/auth/admin/users/${query ? `?${query}` : ''}`);
   },
 
-  /**
-   * Suspend a user (revoke platform access)
-   * @param {string} userId - User ID
-   * @param {string} reason - Suspension reason
-   */
   suspendUser: (userId, reason) =>
     apiClient.post(`/auth/admin/users/${userId}/suspend/`, { reason }),
 
-  /**
-   * Reactivate a suspended user
-   * @param {string} userId - User ID
-   */
   reactivateUser: (userId) =>
     apiClient.post(`/auth/admin/users/${userId}/reactivate/`),
 };
-

@@ -1,10 +1,3 @@
-/**
- * AdminUsersPage
- *
- * Matches the platform's light glass-morphism aesthetic with blue-indigo admin
- * accent, shared StatCard gradient cards, and Tailwind slate palette.
- */
-
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -20,8 +13,6 @@ import { downloadCSV, fetchAllPages } from '@utils/csv';
 import { toast } from '@shared/components/ui/toast-utils';
 
 import Icon from '@shared/components/ui/Icon';
-
-// ─── Helpers ─────────────────────────────────────────────────────────────────
 
 const ROLE_CONFIG = {
   eagle:  { label: 'Eagle',  bg: 'bg-emerald-50',  text: 'text-emerald-700', dot: 'bg-emerald-500' },
@@ -59,8 +50,6 @@ const formatDate = (d) => {
   return new Date(d).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' });
 };
 
-// ─── Export Utility ──────────────────────────────────────────────────────────
-
 const EXPORT_PAGE_SIZE = 100;
 
 const exportUsersCSV = async (queryParams) => {
@@ -78,8 +67,6 @@ const exportUsersCSV = async (queryParams) => {
       .map((u) => [u.full_name, u.email, u.role, u.status, u.kyc_status, day(u.created_at), day(u.last_login)])
   );
 };
-
-// ─── Suspend Modal ────────────────────────────────────────────────────────────
 
 const SuspendModal = ({ user, onClose, onConfirm, isLoading }) => {
   const [reason, setReason] = useState('');
@@ -146,8 +133,6 @@ const SuspendModal = ({ user, onClose, onConfirm, isLoading }) => {
   );
 };
 
-// ─── User Detail Slide-over Panel ────────────────────────────────────────────
-
 const DetailRow = ({ label, value, icon, mono = false }) => (
   <div className="flex items-start gap-3 py-3 border-b border-slate-100 last:border-0">
     <Icon name={icon} className='text-base mt-0.5 shrink-0 text-slate-400' />
@@ -183,7 +168,6 @@ const UserDetailPanel = ({ user, onClose, onSuspend, onReactivate }) => {
         onClick={e => e.stopPropagation()}
         className="relative w-full max-w-md h-full overflow-y-auto bg-white border-l border-slate-200 shadow-2xl"
       >
-        {/* Close */}
         <button
           onClick={onClose}
           className="absolute top-4 right-4 w-10 h-10 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center transition-all hover:bg-slate-100 z-10"
@@ -191,12 +175,9 @@ const UserDetailPanel = ({ user, onClose, onSuspend, onReactivate }) => {
           <Icon name='close' className='text-lg text-slate-400' />
         </button>
 
-        {/* Header */}
         <div className="px-6 pt-8 pb-5 bg-gradient-to-b from-blue-50/60 to-white">
           <div className="flex items-start gap-4">
-            {/* Phase 32-03: read only `user.avatar`, so the admin serializer's
-                `avatar_url` never showed. w-16 sits between the shared lg/xl
-                steps, so the size is pinned via `!` overrides. */}
+            {/* w-16 sits between the shared steps, so the size is pinned with `!`. */}
             <Avatar
               user={user}
               name={user.full_name}
@@ -222,7 +203,6 @@ const UserDetailPanel = ({ user, onClose, onSuspend, onReactivate }) => {
 
         <div className="mx-6 h-px bg-gradient-to-r from-transparent via-slate-200 to-transparent" />
 
-        {/* Detail rows */}
         <div className="px-6 py-2">
           <DetailRow label="User ID" value={user.id} icon="fingerprint" mono />
           <DetailRow label="Phone Number" value={user.phone_number} icon="call" mono />
@@ -234,7 +214,6 @@ const UserDetailPanel = ({ user, onClose, onSuspend, onReactivate }) => {
           {user.bio && <DetailRow label="Bio" value={user.bio} icon="description" />}
         </div>
 
-        {/* Activity summary — role-specific metrics from backend */}
         <div className="mx-6 mt-4 rounded-xl p-4 bg-slate-50 border border-slate-100">
           <p className="text-[10px] uppercase tracking-wider mb-3 font-bold text-slate-400">
             {user.role === 'eagle' ? 'Mentor Activity' : 'Learner Progress'}
@@ -258,7 +237,6 @@ const UserDetailPanel = ({ user, onClose, onSuspend, onReactivate }) => {
           </div>
         </div>
 
-        {/* Actions */}
         {user.role !== 'admin' && (
           <div className="px-6 py-6">
             {user.status === 'suspended' ? (
@@ -284,8 +262,6 @@ const UserDetailPanel = ({ user, onClose, onSuspend, onReactivate }) => {
     </motion.div>
   );
 };
-
-// ─── Bulk Action Bar ─────────────────────────────────────────────────────────
 
 const BulkActionBar = ({ count, onSuspendAll, onDeselectAll }) => (
   <motion.div
@@ -321,8 +297,6 @@ const BulkActionBar = ({ count, onSuspendAll, onDeselectAll }) => (
   </motion.div>
 );
 
-// ─── User Row ─────────────────────────────────────────────────────────────────
-
 const UserRow = ({ user, index, onSuspend, onReactivate, selected, onSelect, onViewDetail }) => {
   const role = ROLE_CONFIG[user.role] || ROLE_CONFIG.eaglet;
   const st = STATUS_CONFIG[user.status] || STATUS_CONFIG.inactive;
@@ -336,7 +310,6 @@ const UserRow = ({ user, index, onSuspend, onReactivate, selected, onSelect, onV
       className="cursor-pointer group hover:bg-slate-50/80 transition-colors duration-200 border-b border-slate-100 last:border-0"
       onClick={() => onViewDetail(user)}
     >
-      {/* Checkbox */}
       <td className="pl-4 pr-1 py-4 w-10">
         <label
           className="flex items-center justify-center min-w-[44px] min-h-[44px] cursor-pointer"
@@ -351,11 +324,9 @@ const UserRow = ({ user, index, onSuspend, onReactivate, selected, onSelect, onV
         </label>
       </td>
 
-      {/* Avatar + Name */}
       <td className="px-4 py-4">
         <div className="flex items-center gap-3">
           <div className="relative shrink-0">
-            {/* Phase 32-03 */}
             <Avatar
               user={user}
               name={user.full_name}
@@ -371,7 +342,6 @@ const UserRow = ({ user, index, onSuspend, onReactivate, selected, onSelect, onV
         </div>
       </td>
 
-      {/* Role */}
       <td className="px-4 py-4">
         <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold uppercase tracking-wider ${role.bg} ${role.text}`}>
           <span className={`w-1.5 h-1.5 rounded-full ${role.dot}`} />
@@ -379,7 +349,6 @@ const UserRow = ({ user, index, onSuspend, onReactivate, selected, onSelect, onV
         </span>
       </td>
 
-      {/* Status */}
       <td className="px-4 py-4">
         <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold ${st.bg} ${st.text}`}>
           {user.status === 'active' && <span className={`w-1.5 h-1.5 rounded-full animate-pulse ${st.dot}`} />}
@@ -387,7 +356,6 @@ const UserRow = ({ user, index, onSuspend, onReactivate, selected, onSelect, onV
         </span>
       </td>
 
-      {/* KYC */}
       <td className="px-4 py-4">
         <span className={`flex items-center gap-1.5 text-xs ${kyc.color}`}>
           <Icon name={kyc.icon} className='text-sm' />
@@ -395,17 +363,14 @@ const UserRow = ({ user, index, onSuspend, onReactivate, selected, onSelect, onV
         </span>
       </td>
 
-      {/* Joined */}
       <td className="px-4 py-4">
         <span className="text-xs text-slate-500 font-mono">{formatDate(user.created_at)}</span>
       </td>
 
-      {/* Last Login */}
       <td className="px-4 py-4">
         <span className="text-xs text-slate-500 font-mono">{formatRelativeTime(user.last_login)}</span>
       </td>
 
-      {/* Actions */}
       <td className="px-4 py-4">
         <div className="flex items-center gap-2" onClick={e => e.stopPropagation()}>
           {user.status === 'suspended' ? (
@@ -433,8 +398,6 @@ const UserRow = ({ user, index, onSuspend, onReactivate, selected, onSelect, onV
   );
 };
 
-// ─── User Mobile Card ────────────────────────────────────────────────────────
-
 const UserMobileCard = ({ user, index, onSuspend, onReactivate, selected, onSelect, onViewDetail }) => {
   const role = ROLE_CONFIG[user.role] || ROLE_CONFIG.eaglet;
   const st = STATUS_CONFIG[user.status] || STATUS_CONFIG.inactive;
@@ -452,7 +415,6 @@ const UserMobileCard = ({ user, index, onSuspend, onReactivate, selected, onSele
       }`}
       onClick={() => onViewDetail(user)}
     >
-      {/* Top row: checkbox + avatar/name + role */}
       <div className="flex items-start gap-3">
         <label
           className="flex items-center justify-center min-w-[44px] min-h-[44px] cursor-pointer shrink-0"
@@ -468,7 +430,6 @@ const UserMobileCard = ({ user, index, onSuspend, onReactivate, selected, onSele
 
         <div className="flex items-center gap-3 flex-1 min-w-0">
           <div className="relative shrink-0">
-            {/* Phase 32-03 */}
             <Avatar
               user={user}
               name={user.full_name}
@@ -488,7 +449,6 @@ const UserMobileCard = ({ user, index, onSuspend, onReactivate, selected, onSele
         </div>
       </div>
 
-      {/* Metadata grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 sm:pl-[56px]">
         <div className="flex items-center gap-2">
           <span className="text-[10px] uppercase tracking-wider text-slate-400">Status</span>
@@ -514,7 +474,6 @@ const UserMobileCard = ({ user, index, onSuspend, onReactivate, selected, onSele
         </div>
       </div>
 
-      {/* Action button */}
       {user.role !== 'admin' && (
         <div className="pt-1 sm:pl-[56px]" onClick={e => e.stopPropagation()}>
           {user.status === 'suspended' ? (
@@ -540,8 +499,6 @@ const UserMobileCard = ({ user, index, onSuspend, onReactivate, selected, onSele
   );
 };
 
-// ─── Filter Bar ───────────────────────────────────────────────────────────────
-
 const FilterBar = ({ filters, onChange, total, loading }) => {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const roles    = [['all','All Roles'],['eagle','Eagle'],['eaglet','Eaglet']];
@@ -564,7 +521,6 @@ const FilterBar = ({ filters, onChange, total, loading }) => {
 
   return (
     <div className="rounded-2xl p-4 bg-white/80 backdrop-blur-sm border border-slate-200/50">
-      {/* Search + toggle */}
       <div className="flex items-center gap-3">
         <div className="relative flex-1 min-w-0">
           <Icon
@@ -578,7 +534,6 @@ const FilterBar = ({ filters, onChange, total, loading }) => {
           />
         </div>
 
-        {/* Mobile filter toggle */}
         <button
           onClick={() => setFiltersOpen(!filtersOpen)}
           className={`md:hidden flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold transition-all min-h-[44px] shrink-0 border ${
@@ -595,7 +550,6 @@ const FilterBar = ({ filters, onChange, total, loading }) => {
           )}
         </button>
 
-        {/* Desktop inline filters */}
         <div className="hidden md:flex items-center gap-1.5">
           {roles.map(([v, l]) => <Pill key={v} value={v} label={l} field="role" current={filters.role} />)}
         </div>
@@ -610,7 +564,6 @@ const FilterBar = ({ filters, onChange, total, loading }) => {
         </div>
       </div>
 
-      {/* Mobile expanded filters */}
       <AnimatePresence>
         {filtersOpen && (
           <motion.div
@@ -645,8 +598,6 @@ const FilterBar = ({ filters, onChange, total, loading }) => {
   );
 };
 
-// ─── Pagination ───────────────────────────────────────────────────────────────
-
 const PaginationBtn = ({ p, activePage, onChange, children, disabled }) => (
   <button
     onClick={() => !disabled && onChange(p)}
@@ -678,8 +629,6 @@ const Pagination = ({ page, totalPages, onChange }) => {
     </div>
   );
 };
-
-// ─── Sortable Table Header ───────────────────────────────────────────────────
 
 const SortableHeader = ({ label, ordering, onSort }) => {
   const sortConfig = SORT_COLUMNS[label];
@@ -721,21 +670,18 @@ const SortableHeader = ({ label, ordering, onSort }) => {
   );
 };
 
-// ─── Main Page ────────────────────────────────────────────────────────────────
-
 const AdminUsersPage = () => {
   const queryClient = useQueryClient();
 
   const [filters, setFilters] = useState({ role: 'all', status: 'all', search: '', ordering: '-created_at', page: 1, per_page: 15 });
   const [suspendTarget, setSuspendTarget] = useState(null);
-  const [confirmConfig, setConfirmConfig] = useState(null); // C5: replace window.confirm
+  const [confirmConfig, setConfirmConfig] = useState(null);
   const [searchDebounced, setSearchDebounced] = useState('');
   const [selectedIds, setSelectedIds] = useState(new Set());
   const [detailUser, setDetailUser] = useState(null);
   const [showAllMobileUsers, setShowAllMobileUsers] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
 
-  // Debounce search
   useEffect(() => {
     const t = setTimeout(() => setSearchDebounced(filters.search), 380);
     return () => clearTimeout(t);
@@ -746,14 +692,12 @@ const AdminUsersPage = () => {
     search: searchDebounced,
   }), [filters, searchDebounced]);
 
-  // Fetch users list
   const { data: usersData, isLoading: usersLoading, isFetching } = useQuery({
     queryKey: ['admin-users', queryParams],
     queryFn: () => adminService.getUsers(queryParams),
     keepPreviousData: true,
   });
 
-  // Fetch platform stats (for stat tiles + recent activity)
   const { data: statsData, isLoading: statsLoading } = useQuery({
     queryKey: ['admin-stats'],
     queryFn: () => adminService.getStats(),
@@ -788,7 +732,6 @@ const AdminUsersPage = () => {
     }
   };
 
-  // Selection handlers
   const toggleSelect = useCallback((id) => {
     setSelectedIds(prev => {
       const next = new Set(prev);
@@ -812,7 +755,6 @@ const AdminUsersPage = () => {
     return nonAdminUsers.length > 0 && selectedIds.size === nonAdminUsers.length;
   }, [users, selectedIds]);
 
-  // Suspend
   const suspendMutation = useMutation({
     mutationFn: ({ userId, reason }) => adminService.suspendUser(userId, reason),
     onSuccess: (_, { userName }) => {
@@ -826,7 +768,6 @@ const AdminUsersPage = () => {
     },
   });
 
-  // Reactivate
   const reactivateMutation = useMutation({
     mutationFn: (userId) => adminService.reactivateUser(userId),
     onSuccess: () => {
@@ -875,10 +816,8 @@ const AdminUsersPage = () => {
       <DashboardLayout variant="admin">
         <div className="flex flex-col gap-5 sm:gap-6">
 
-        {/* Sub-section tabs (relocated from sidebar) */}
         <SectionTabs tabs={ADMIN_USERS_TABS} />
 
-        {/* ── Header ── */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div>
             <h1 className="text-2xl md:text-3xl font-bold text-slate-900 tracking-tight">
@@ -911,7 +850,6 @@ const AdminUsersPage = () => {
           </div>
         </div>
 
-        {/* ── Stat Cards ── */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
           <StatCard
             icon="group"
@@ -947,7 +885,6 @@ const AdminUsersPage = () => {
           />
         </div>
 
-        {/* ── Filters ── */}
         <FilterBar
           filters={filters}
           onChange={setFilters}
@@ -955,10 +892,8 @@ const AdminUsersPage = () => {
           loading={isFetching}
         />
 
-        {/* ── Users Table ── */}
         <div className="bg-white/80 backdrop-blur-sm rounded-2xl border border-slate-200/50 shadow-sm overflow-hidden hover:shadow-lg transition-shadow duration-500">
 
-            {/* Mobile Card View */}
             <div className="md:hidden">
               <div className="p-3 flex flex-col gap-3">
                 <AnimatePresence mode="wait">
@@ -1009,7 +944,6 @@ const AdminUsersPage = () => {
               </div>
             </div>
 
-            {/* Desktop Table View */}
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full">
                 <thead>
@@ -1075,7 +1009,6 @@ const AdminUsersPage = () => {
               </table>
             </div>
 
-            {/* Pagination */}
             {pagination.total_pages > 1 && (
               <div className="px-5 py-4 border-t border-slate-100">
                 <Pagination
@@ -1090,7 +1023,6 @@ const AdminUsersPage = () => {
 
       </div>
 
-      {/* Suspend modal */}
       <AnimatePresence>
         {suspendTarget && (
           <SuspendModal
@@ -1102,7 +1034,6 @@ const AdminUsersPage = () => {
         )}
       </AnimatePresence>
 
-      {/* User detail slide-over */}
       <AnimatePresence>
         {detailUser && (
           <UserDetailPanel
@@ -1114,7 +1045,6 @@ const AdminUsersPage = () => {
         )}
       </AnimatePresence>
 
-      {/* Bulk action bar */}
       <AnimatePresence>
         {selectedIds.size > 0 && (
           <BulkActionBar

@@ -80,7 +80,6 @@ const CartPage = () => {
                     </div>
                 ) : (
                     <div className="flex flex-col lg:flex-row gap-6">
-                        {/* Cart Items */}
                         <div className="flex-1 space-y-3">
                             {items.map((item) => (
                                 <div
@@ -138,7 +137,6 @@ const CartPage = () => {
                             ))}
                         </div>
 
-                        {/* Order Summary */}
                         <div className="lg:w-80 xl:w-96 flex-shrink-0">
                             <div className="sticky top-20">
                                 <form onSubmit={handleCheckout} className="bg-white rounded-2xl border border-slate-200 p-5">

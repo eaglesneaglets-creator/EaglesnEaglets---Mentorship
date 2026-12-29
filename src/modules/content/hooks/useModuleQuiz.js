@@ -8,8 +8,6 @@ const quizKeys = {
     attempts: (moduleId) => [...contentKeys.moduleDetail(moduleId), 'quiz', 'attempts'],
 };
 
-// --- Eagle hooks ---
-
 export const useGetQuiz = (moduleId, options) => {
     return useQuery({
         queryKey: quizKeys.quiz(moduleId),
@@ -46,8 +44,6 @@ export const useDeleteQuiz = (moduleId) => {
         onError: (error) => toast.error(error.message || 'Could not remove the quiz.'),
     });
 };
-
-// --- Eaglet hooks ---
 
 export const useSubmitAttempt = (moduleId) => {
     const queryClient = useQueryClient();

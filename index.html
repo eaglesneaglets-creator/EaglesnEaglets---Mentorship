@@ -8,33 +8,23 @@
     <title>Eagles &amp; Eaglets — Mentorship that earns its wings</title>
     <meta name="description" content="Eagles &amp; Eaglets is a mentorship and capacity-building platform where Eagles guide Eaglets through structured programs, content, and community." />
 
-    <!-- Open Graph / Facebook / LinkedIn / WhatsApp -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Eagles &amp; Eaglets" />
     <meta property="og:title" content="Eagles &amp; Eaglets — Mentorship that earns its wings" />
     <meta property="og:description" content="A mentorship platform where Eagles guide Eaglets through structured programs, content, and community." />
-    <!-- og:image: temporary use of /logo.webp until Plan 22-01 ships a dedicated
-         1200x630 asset (public/og-default.jpg). -->
     <meta property="og:image" content="/logo.webp" />
     <meta property="og:locale" content="en_GH" />
 
-    <!-- Twitter / X -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Eagles &amp; Eaglets — Mentorship that earns its wings" />
     <meta name="twitter:description" content="A mentorship platform where Eagles guide Eaglets through structured programs, content, and community." />
     <meta name="twitter:image" content="/logo.webp" />
 
-    <!-- og:url + canonical are deferred to Plan 22-01 (PageHead component)
-         where they will be set per-route from VITE_PUBLIC_URL + pathname.
-         Hardcoding here would mislabel every route as the homepage. -->
-    <!-- Google Fonts: Inter (Modern Sans-Serif) -->
+    <!-- No og:url or canonical here: a fixed value would label every route as the homepage. -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <!-- Icons are inline SVG (lucide-react via shared/components/ui/Icon.jsx);
-         the Material Symbols icon font was removed. -->
-    <!-- Preconnect to API origin — shaves the TLS+DNS handshake off the first
-         auth request (register/login submit). -->
+    <!-- Speeds up the first login/register request. -->
     <link rel="preconnect" href="https://eaglesneaglet-backend-production.up.railway.app" crossorigin>
     <link rel="dns-prefetch" href="https://eaglesneaglet-backend-production.up.railway.app">
   </head>

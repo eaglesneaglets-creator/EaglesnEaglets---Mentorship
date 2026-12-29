@@ -3,11 +3,8 @@ import { render, screen, waitFor, fireEvent, within } from '@testing-library/rea
 import userEvent from '@testing-library/user-event';
 
 /**
- * Phase 32-02 — the Settings profile-picture control.
- *
- * The headline behaviour: this works for ANY user regardless of KYC status. The
- * old KYC picture endpoint blocked approved users entirely, which is why the
- * feature appeared missing.
+ * The Settings profile-picture control must work for ANY user, whatever their
+ * KYC status.
  */
 
 const mockUpload = vi.fn();

@@ -1,10 +1,6 @@
 /**
- * RuleTemplatePicker — modal popup showing the rule templates (plan 14-06 T3,
- * upgraded to modal in phase 15 follow-up).
- *
- * Why modal not dropdown: dropdown pushed objective card layout around at
- * narrow widths and clipped at viewport edges. Modal centers, backdrop
- * darkens context, ESC + click-away close cleanly.
+ * A modal rather than a dropdown: a dropdown clips at narrow widths and pushes
+ * the objective card layout around.
  */
 import PropTypes from 'prop-types';
 import { useState, useEffect } from 'react';
@@ -23,12 +19,10 @@ export default function RuleTemplatePicker({ onSelect, disabled }) {
         onSelect(template);
     };
 
-    // ESC to close
     useEffect(() => {
         if (!open) return;
         const onKey = (e) => { if (e.key === 'Escape') close(); };
         document.addEventListener('keydown', onKey);
-        // Lock background scroll while modal open
         const prev = document.body.style.overflow;
         document.body.style.overflow = 'hidden';
         return () => {
@@ -58,7 +52,6 @@ export default function RuleTemplatePicker({ onSelect, disabled }) {
                     aria-labelledby="rule-picker-title"
                 >
                     <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[85vh] flex flex-col overflow-hidden">
-                        {/* Header */}
                         <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
                             <div>
                                 <h3 id="rule-picker-title" className="text-base font-bold text-slate-900">Add a rule</h3>
@@ -74,7 +67,6 @@ export default function RuleTemplatePicker({ onSelect, disabled }) {
                             </button>
                         </div>
 
-                        {/* List */}
                         <div className="flex-1 overflow-y-auto p-2">
                             {RULE_TEMPLATES.map((t) => (
                                 <button

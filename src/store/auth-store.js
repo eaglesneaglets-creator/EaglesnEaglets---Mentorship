@@ -1,8 +1,3 @@
-/**
- * Authentication Store
- * Manages user authentication state with Zustand
- */
-
 import { create } from 'zustand';
 import { devtools, persist } from 'zustand/middleware';
 import { tokenManager } from '@api';
@@ -16,12 +11,11 @@ const initialState = {
   // Access token kept in memory only (not localStorage) — used for WebSocket ?token= param.
   // httpOnly cookie is the primary auth mechanism for HTTP requests.
   accessToken: null,
-  // Program access status from /auth/me/ (plan 14-02 BE / 14-05 FE).
-  // Drives sidebar lock badges, route gating, and dashboard widgets.
+  // Program access status from /auth/me/. Drives sidebar lock badges, route
+  // gating, and dashboard widgets.
   accessStatus: null,
-  // Role context for stacked-admin users (plan 18-03).
-  // Values: 'mentor' | 'admin' | null. Computed on /auth/me/ hydration —
-  // see hydrateCurrentMode(). Single-role users have it forced to their role.
+  // Role context for stacked-admin users: 'mentor' | 'mentee' | 'admin' | null.
+  // Computed on /auth/me/ hydration, see hydrateCurrentMode().
   currentMode: null,
 };
 
@@ -32,7 +26,6 @@ const MODE_STORAGE_KEY = 'ee_role_mode';
 const readStoredMode = () => {
   try {
     const m = localStorage.getItem(MODE_STORAGE_KEY);
-    // Tri-mode contract (plan 22-02): 'admin' | 'mentor' | 'mentee'.
     return m === 'admin' || m === 'mentor' || m === 'mentee' ? m : null;
   } catch {
     return null;
@@ -49,16 +42,11 @@ const writeStoredMode = (mode) => {
 };
 
 /**
- * Pick the right mode for a user given:
- *  - whether they're stacked (eagle OR eaglet, plus is_platform_staff — plan 22)
- *  - whether the BE flagged a first-admin-session moment
- *  - persisted localStorage value
- *
- * Tri-mode contract (plan 22-02): 'admin' | 'mentor' | 'mentee'.
+ * Pick the mode for a user: 'admin' | 'mentor' | 'mentee'.
  *  - Stacked mentor (eagle + is_platform_staff): toggles 'mentor' <-> 'admin'
  *  - Stacked mentee (eaglet + is_platform_staff): toggles 'mentee' <-> 'admin'
  *  - Pure admin: forced to 'admin'
- *  - Pure mentor / pure mentee: forced to their non-admin mode; switcher hidden
+ *  - Pure mentor / pure mentee: forced to their own mode; switcher hidden
  */
 export const resolveCurrentMode = (user) => {
   if (!user) return null;
@@ -69,7 +57,6 @@ export const resolveCurrentMode = (user) => {
   if (isPureAdmin) return 'admin';
   const nonAdminMode = user.role === 'eaglet' ? 'mentee' : 'mentor';
   if (!isStackedAdmin) return nonAdminMode; // pure mentor or pure mentee
-  // Stacked path:
   if (user.admin_request?.first_admin_session) return 'admin';
   const stored = readStoredMode();
   // Only honour stored value if it's compatible with the user's role pair.
@@ -77,19 +64,13 @@ export const resolveCurrentMode = (user) => {
   return validForRole ? stored : nonAdminMode;
 };
 
-/**
- * Map error codes/messages to user-friendly messages
- */
 const getErrorMessage = (error) => {
-  // Handle AbortError (request cancelled/timeout)
   if (error.name === 'AbortError') {
     return 'Request was cancelled. Please try again.';
   }
 
-  // Use the error message directly if it's already user-friendly
   const message = error.message || error.detail || 'An error occurred';
 
-  // Map common error patterns to friendlier messages
   const errorMappings = {
     'Invalid email or password': 'Invalid email or password. Please check your credentials and try again.',
     'Account is temporarily locked': 'Your account is temporarily locked due to too many failed attempts. Please try again later.',
@@ -105,7 +86,6 @@ const getErrorMessage = (error) => {
     'An error occurred': 'Something went wrong. Please try again.',
   };
 
-  // Check for partial matches
   for (const [pattern, friendlyMessage] of Object.entries(errorMappings)) {
     if (message.toLowerCase().includes(pattern.toLowerCase())) {
       return friendlyMessage;
@@ -121,11 +101,7 @@ export const useAuthStore = create(
       (set, get) => ({
         ...initialState,
 
-        /**
-         * Login user with email and password
-         */
         login: async (email, password) => {
-          // Prevent double submission
           if (get().isLoading) {
             return null;
           }
@@ -145,8 +121,6 @@ export const useAuthStore = create(
               tokenManager.setTokens(accessToken);
             }
 
-            // Resolve role-switcher mode at login time. Stacked admins
-            // land in mentor mode unless the BE flags first_admin_session.
             const currentMode = resolveCurrentMode(user);
             if (currentMode) writeStoredMode(currentMode);
 
@@ -176,11 +150,7 @@ export const useAuthStore = create(
           }
         },
 
-        /**
-         * Register new user
-         */
         register: async (userData) => {
-          // Prevent double submission
           if (get().isLoading) {
             return null;
           }
@@ -211,9 +181,6 @@ export const useAuthStore = create(
           }
         },
 
-        /**
-         * Logout user
-         */
         logout: async () => {
           try {
             // Backend reads the refresh token from the httpOnly cookie and
@@ -227,13 +194,9 @@ export const useAuthStore = create(
           writeStoredMode(null);
           set(initialState);
 
-          // Dispatch event for other components to react
           window.dispatchEvent(new CustomEvent('auth:logout', { detail: { reason: 'user_initiated' } }));
         },
 
-        /**
-         * Fetch current user profile
-         */
         fetchUser: async ({ force = false } = {}) => {
           // With httpOnly cookies, we can't check localStorage for a token.
           // The cookie is sent automatically — just attempt the request.
@@ -259,7 +222,6 @@ export const useAuthStore = create(
 
             return user;
           } catch (error) {
-            // If unauthorized, clear auth state
             if (error.status === 401) {
               tokenManager.clearTokens();
               set(initialState);
@@ -284,9 +246,6 @@ export const useAuthStore = create(
           }
         },
 
-        /**
-         * Update user profile
-         */
         updateProfile: async (data) => {
           set({ isLoading: true, error: null });
 
@@ -312,9 +271,6 @@ export const useAuthStore = create(
           }
         },
 
-        /**
-         * Change password
-         */
         changePassword: async (oldPassword, newPassword, newPasswordConfirm) => {
           set({ isLoading: true, error: null });
 
@@ -334,9 +290,6 @@ export const useAuthStore = create(
           }
         },
 
-        /**
-         * Request password reset email
-         */
         requestPasswordReset: async (email) => {
           set({ isLoading: true, error: null });
 
@@ -354,9 +307,6 @@ export const useAuthStore = create(
           }
         },
 
-        /**
-         * Confirm password reset with token
-         */
         confirmPasswordReset: async (token, newPassword, newPasswordConfirm) => {
           set({ isLoading: true, error: null });
 
@@ -374,9 +324,6 @@ export const useAuthStore = create(
           }
         },
 
-        /**
-         * Verify email with token
-         */
         verifyEmail: async (token) => {
           set({ isLoading: true, error: null });
 
@@ -394,9 +341,6 @@ export const useAuthStore = create(
           }
         },
 
-        /**
-         * Resend verification email (no auth required)
-         */
         resendVerification: async (email) => {
           set({ isLoading: true, error: null });
 
@@ -429,21 +373,12 @@ export const useAuthStore = create(
         /**
          * Force-refetch /auth/me/ to refresh access_status.
          *
-         * Dedupe + throttle: this is wired to window-focus in two places
-         * (DashboardLayout + EagletNestPage). Without guards a single focus
-         * event can fire two /auth/me/ calls back-to-back, and rapid alt-tab
-         * sequences in production blew through the 1000/hr user throttle.
+         * Wired to window-focus in two places, so concurrent callers share one request
+         * and repeat calls within 5 seconds are ignored (the user throttle is real).
          *
-         * - In-flight dedupe: concurrent callers reuse the same promise.
-         * - 5-second min interval: ignore repeat calls in tight windows.
-         *
-         * `{ force: true }` skips the time throttle (but NOT the in-flight
-         * dedupe). Use it after a mutation that changes the user record —
-         * an avatar upload, a role change. Those callers know the server data
-         * just changed, so silently serving a cached miss leaves the UI stale:
-         * opening the OS file picker blurs the window, and the refocus fires a
-         * throttled refresh moments before the upload resolves, which used to
-         * swallow the upload's own refresh and keep initials in the sidebar.
+         * `{ force: true }` skips the time limit (but NOT the sharing). Use it after a
+         * mutation that changes the user record: the OS file picker blurs the window,
+         * and the refocus refresh would otherwise swallow the upload's own.
          */
         refreshAccessStatus: async ({ force = false } = {}) => {
           const now = Date.now();
@@ -456,9 +391,6 @@ export const useAuthStore = create(
             try {
               const response = await authService.getCurrentUser();
               const user = response.data || response;
-              // Recompute current mode whenever /auth/me/ lands. The BE may
-              // have flipped `admin_request.first_admin_session` to true to
-              // force admin mode on the next render — see plan 18-03.
               const nextMode = resolveCurrentMode(user);
               if (nextMode) writeStoredMode(nextMode);
               set({
@@ -478,7 +410,7 @@ export const useAuthStore = create(
         },
 
         /**
-         * Switch the role context for stacked-admin users (plan 18-03).
+         * Switch the role context for stacked-admin users.
          * Persists to localStorage so refresh + cross-tab stays in sync.
          */
         setCurrentMode: (mode) => {
@@ -487,9 +419,6 @@ export const useAuthStore = create(
           set({ currentMode: mode });
         },
 
-        /**
-         * Clear any errors
-         */
         clearError: () => set({ error: null }),
 
         /**
@@ -508,27 +437,15 @@ export const useAuthStore = create(
           });
         },
 
-        /**
-         * Check if user has specific role
-         */
         hasRole: (role) => {
           const user = get().user;
           return user?.role === role;
         },
 
-        /**
-         * Check if user is an Eagle (mentor)
-         */
         isEagle: () => get().hasRole('eagle'),
 
-        /**
-         * Check if user is an Eaglet (mentee)
-         */
         isEaglet: () => get().hasRole('eaglet'),
 
-        /**
-         * Check if user is an admin
-         */
         isAdmin: () => {
           const user = get().user;
           return user?.role === 'admin' || user?.is_staff;
@@ -547,11 +464,8 @@ export const useAuthStore = create(
   )
 );
 
-// ---------------------------------------------------------------------------
-// Selector hooks (plan 14-05)
 // Each selector subscribes to a single slice so consumers don't re-render on
 // unrelated store changes.
-// ---------------------------------------------------------------------------
 
 export const useHasActiveProgram = () =>
   useAuthStore((s) => Boolean(s.accessStatus?.has_active_program));
@@ -573,10 +487,7 @@ export const useLockedFeatures = () =>
 export const useMentorEligibility = () =>
   useAuthStore((s) => Boolean(s.accessStatus?.mentor_eligibility));
 
-// ─── Mentor Application passthroughs (plan 16-02) ──────────────────────────
-// /auth/me/ exposes mentor_application_status + mentor_application_eligible
-// on the user payload (eaglet branch). These selectors avoid a parallel store
-// slice — the canonical source stays the /auth/me/ payload.
+// Read straight from the /auth/me/ payload, which stays the canonical source.
 
 export const useMentorApplicationStatus = () =>
   useAuthStore((s) => s.user?.mentor_application_status ?? null);
@@ -584,16 +495,16 @@ export const useMentorApplicationStatus = () =>
 export const useMentorApplicationEligible = () =>
   useAuthStore((s) => Boolean(s.user?.mentor_application_eligible));
 
-// ─── Role-switcher selectors (plan 18-03) ──────────────────────────────────
-
 export const useCurrentMode = () =>
   useAuthStore((s) => s.currentMode);
 
 export const useSetCurrentMode = () =>
   useAuthStore((s) => s.setCurrentMode);
 
-/** True iff the user is a mentor OR mentee who also holds platform-admin
- *  privileges (plan 22-02 extended this from eagle-only). */
+/**
+ * True iff the user is a mentor OR mentee who also holds platform-admin
+ * privileges.
+ */
 export const useIsStackedAdmin = () =>
   useAuthStore((s) =>
     Boolean(
@@ -618,7 +529,6 @@ tokenManager.onTokenChange?.((token) => {
   }
 });
 
-// Listen for logout events from other parts of the app
 if (typeof window !== 'undefined') {
   window.addEventListener('auth:logout', (event) => {
     const store = useAuthStore.getState();

@@ -1,7 +1,3 @@
-/**
- * Admin Role Management — React Query hooks (plan 18-02).
- */
-
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from '@shared/components/ui/toast-utils';
 import adminRoleService from '../services/admin-role-service';
@@ -16,14 +12,11 @@ const adminRoleKeys = {
   audit: () => [...adminRoleKeys.all, 'audit'],
 };
 
-/** Extract a friendly error message from API responses. */
 const errMsg = (err, fallback) =>
   err?.details?.reasons?.join(' ') ||
   err?.message ||
   err?.response?.data?.error?.message ||
   fallback;
-
-// ─── Eligibility / self EOI ────────────────────────────────────────────────
 
 export const useAdminRoleEligibility = () =>
   useQuery({
@@ -65,8 +58,6 @@ export const useWithdrawAdminRequest = () => {
   });
 };
 
-// ─── Admin queue ───────────────────────────────────────────────────────────
-
 export const usePendingAdminRequests = (status = 'pending') =>
   useQuery({
     queryKey: adminRoleKeys.requests(status),
@@ -97,8 +88,6 @@ export const useRejectAdminRequest = () => {
     onError: (err) => toast.error(errMsg(err, 'Could not reject request.')),
   });
 };
-
-// ─── Invites ───────────────────────────────────────────────────────────────
 
 export const usePendingInvites = (status = 'sent', { enabled = true } = {}) =>
   useQuery({
@@ -139,8 +128,6 @@ export const useAcceptInvite = () =>
     // mismatch / expired / invalid) — a global toast on top of that
     // would just duplicate the message. Page is the canonical surface.
   });
-
-// ─── Team ──────────────────────────────────────────────────────────────────
 
 export const useAdminTeam = () =>
   useQuery({

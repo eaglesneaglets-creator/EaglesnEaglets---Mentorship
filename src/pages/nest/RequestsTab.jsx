@@ -1,7 +1,3 @@
-/**
- * RequestsTab — eaglet's mentorship/program request history.
- * Extracted from MyRequestsPage for in-Nest tab embedding (plan 14-05 T5).
- */
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useMyRequests } from '../../modules/nest/hooks/useNests';
@@ -93,7 +89,6 @@ export default function RequestsTab() {
                             const nestName = request.nest_name || request.nest?.name || 'Unknown Nest';
                             const mentorName = request.mentor_name || request.nest?.mentor_name || '';
                             const status = request.status?.toLowerCase() || 'pending';
-                            // Map BE status → StatusBadge variant via groups (single source of truth).
                             const isApproved = isStatusInGroup(groups, status, 'approved') || status === 'approved' || status === 'accepted';
                             const isDeclined = isStatusInGroup(groups, status, 'declined');
                             const mappedStatus = isApproved ? 'approved' : isDeclined ? 'declined' : 'pending';

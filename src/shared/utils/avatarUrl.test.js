@@ -1,19 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { sizedAvatarUrl } from './avatarUrl';
 
-/**
- * Phase 32-03 follow-up — avatars rendered soft/blurry.
- *
- * The backend stores the RAW Cloudinary secure_url: no f_auto, no q_auto, no
- * resize. Every avatar therefore downloaded a full-size upload and let the
- * browser scale it into a 32-96px box, which is exactly what looks fuzzy.
- * (The backend does compute optimized_url/thumbnail_url, but returns them once
- * and never persists them — nothing can read them later.)
- *
- * Fixing it at render time rather than upload time also repairs the pictures
- * already in the database, and covers Google avatars, which arrive at a fixed
- * =s96-c and were being UPSCALED into the 96px xl slot on 2x displays.
- */
+/** Avatars must be requested at the size they are shown, or they render soft. */
 
 const CLOUDINARY = 'https://res.cloudinary.com/demo/image/upload/v123/folder/pic.jpg';
 const GOOGLE = 'https://lh3.googleusercontent.com/a/ABC123=s96-c';

@@ -15,11 +15,9 @@ test.describe('Mentor: upload content module with file', () => {
         await page.getByLabel('Course title').fill(moduleTitle);
         await page.getByLabel('What mentees will learn').fill('E2E auto-created module for testing.');
 
-        // Real DOM: native <select> for difficulty, <input type="number"> for points.
         await page.getByLabel('Level').selectOption('beginner').catch(() => { });
         await page.getByLabel('Points for finishing').fill('20').catch(() => { });
 
-        // Visibility — default OK
         const createBtn = page.getByRole('button', { name: /create course/i }).first();
         await createBtn.click();
 

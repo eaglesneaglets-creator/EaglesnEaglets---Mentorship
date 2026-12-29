@@ -1,6 +1,4 @@
 /**
- * Mentor Application Service — wraps Phase 16-01 backend endpoints.
- *
  * Endpoints (mounted under /api/v1/auth/):
  *   GET  /auth/mentor-application/                                  → my application + eligibility
  *   POST /auth/mentor-application/                                  → submit (no body)
@@ -21,7 +19,6 @@ export const MentorApplicationService = {
     withdrawApplication: (id) =>
         apiClient.post(`/auth/mentor-application/${id}/withdraw/`, {}),
 
-    // Admin queue (16-03 consumes these)
     adminListApplications: (params) =>
         apiClient.get(`/auth/admin/mentor-applications/${qs(params)}`),
     adminDecide: (id, action, body = {}) =>

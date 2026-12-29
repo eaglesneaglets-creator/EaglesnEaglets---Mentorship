@@ -3,13 +3,8 @@ import SharedAvatar from '../../../shared/components/ui/Avatar';
 import Icon from '@shared/components/ui/Icon';
 
 /**
- * Chat avatar. Phase 32-03: the person branch now delegates to the shared
- * <Avatar>, so a real profile picture shows here instead of a single letter.
- * Pass `user` (the chat payloads carry `avatar_url` via UserMinimalSerializer);
- * `name` alone still works and simply falls back to initials.
- *
- * The nest branch stays hand-rolled — it is a group icon, not a person, and has
- * no picture to resolve.
+ * Chat avatar. Pass `user` for a real picture; `name` alone falls back to
+ * initials. A nest gets a group icon: it is not a person.
  */
 export const Avatar = ({ user, name, isOnline, size = 'md', isNest = false }) => {
     // Chat's sm/md/lg names match the shared scale's, so `size` passes straight

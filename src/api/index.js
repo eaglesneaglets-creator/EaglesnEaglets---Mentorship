@@ -1,18 +1,8 @@
-/**
- * API Client Configuration
- * Production-ready API client with:
- * - Automatic token refresh
- * - Request retry with exponential backoff
- * - Request/response interceptors
- * - Comprehensive error handling
- */
-
 // Relative base — dev: vite.config.js proxies /api -> backend; prod: vercel.json rewrites /api/* -> Railway.
 // Both routes make FE+BE same-origin so the httpOnly refresh cookie is first-party (not blocked by browsers).
 // VITE_API_URL still honored as escape hatch for non-proxied deployments (e.g. mobile webview, Storybook).
 const API_BASE_URL = import.meta.env.VITE_API_URL || '/api/v1';
 
-// Request queue for token refresh
 let isRefreshing = false;
 let failedQueue = [];
 
@@ -27,9 +17,6 @@ const processQueue = (error, token = null) => {
   failedQueue = [];
 };
 
-/**
- * Custom API Error class
- */
 class ApiError extends Error {
   constructor(message, status, code, details = null) {
     super(message);
@@ -40,9 +27,6 @@ class ApiError extends Error {
   }
 }
 
-/**
- * Sleep function for retry delays
- */
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** Access tokens live in memory; refresh tokens are cookie-only. */
@@ -218,15 +202,9 @@ export const refreshAccessToken = async () => {
   return _refreshPromise;
 };
 
-/**
- * Main API client
- */
 export const apiClient = {
   baseURL: API_BASE_URL,
 
-  /**
-   * Core request method with retry logic and token refresh
-   */
   async request(endpoint, options = {}) {
     const {
       retries: requestedRetries,
@@ -238,7 +216,6 @@ export const apiClient = {
 
     const url = `${this.baseURL}${endpoint}`;
 
-    // Build headers
     const headers = {
       'Content-Type': 'application/json',
       ...options.headers,
@@ -254,7 +231,6 @@ export const apiClient = {
       headers['X-CSRFToken'] = await getCsrfToken();
     }
 
-    // Add authorization header
     if (!skipAuth) {
       const token = tokenManager.getAccessToken();
       if (token) {
@@ -280,11 +256,9 @@ export const apiClient = {
         });
         clearTimeout(timeoutId);
 
-        // Handle 401 - Token expired
         if (response.status === 401 && !skipAuth) {
           const newToken = await this.handleTokenRefresh();
           if (newToken) {
-            // Retry request with new token and a fresh controller
             headers['Authorization'] = `Bearer ${newToken}`;
             const retryController = new AbortController();
             const retryTimeoutId = setTimeout(() => retryController.abort(), timeout);
@@ -324,7 +298,6 @@ export const apiClient = {
           throw error;
         }
 
-        // Don't retry if we've exhausted attempts
         if (attempt === retries) {
           throw error;
         }
@@ -338,12 +311,8 @@ export const apiClient = {
     throw lastError;
   },
 
-  /**
-   * Handle token refresh with queue management
-   */
   async handleTokenRefresh() {
     if (isRefreshing) {
-      // Wait for the refresh to complete
       return new Promise((resolve, reject) => {
         failedQueue.push({ resolve, reject });
       });
@@ -355,7 +324,6 @@ export const apiClient = {
       const token = await refreshAccessToken();
       processQueue(null, token);
 
-      // Dispatch token refreshed event (for UI notifications if needed)
       window.dispatchEvent(
         new CustomEvent('auth:token_refreshed', {
           detail: { timestamp: Date.now() }
@@ -381,9 +349,6 @@ export const apiClient = {
     }
   },
 
-  /**
-   * Extract clean error message from various API response formats
-   */
   extractErrorMessage(data) {
     if (!data) return 'An error occurred';
 
@@ -423,7 +388,6 @@ export const apiClient = {
       }
     }
 
-    // Generic error message
     if (data.message) {
       return data.message;
     }
@@ -431,14 +395,10 @@ export const apiClient = {
     return 'An error occurred';
   },
 
-  /**
-   * Handle response and errors
-   */
   async handleResponse(response) {
     let data;
 
     try {
-      // Check if response has content
       const contentType = response.headers.get('content-type');
       if (contentType && contentType.includes('application/json')) {
         data = await response.json();
@@ -490,15 +450,12 @@ export const apiClient = {
 
   /**
    * Tear down the session and route to the suspended notice.
-   * Idempotent — concurrent in-flight requests may each hit a 403.
+   * Idempotent: concurrent in-flight requests may each hit a 403.
    *
-   * CRITICAL: the auth tokens live in **httpOnly cookies**, which JavaScript
-   * cannot delete — only a server response carrying an expiring Set-Cookie can.
-   * So clearing local state is not enough: we must call the logout endpoint
+   * The auth tokens live in httpOnly cookies, which JavaScript cannot delete, so
+   * clearing local state is not enough: the logout endpoint must be called
    * (exempted from the suspension block server-side) or the browser keeps
-   * sending valid suspended-user cookies forever. That previously caused the
-   * /suspended page to reappear on any navigation AND hijacked a *different*
-   * person signing in on the same browser.
+   * sending the suspended user's cookies, even for the next person signing in.
    */
   handleAccountSuspended() {
     if (typeof window === 'undefined') return;
@@ -537,7 +494,6 @@ export const apiClient = {
     return this.request(endpoint, { ...options, method, body: JSON.stringify(body) });
   },
 
-  // HTTP method helpers
   get(endpoint, options = {}) {
     return this.request(endpoint, { ...options, method: 'GET' });
   },
@@ -558,10 +514,6 @@ export const apiClient = {
     return this.request(endpoint, { ...options, method: 'DELETE' });
   },
 
-  /**
-   * Upload files with multipart form data
-   * Includes token refresh handling for expired tokens
-   */
   async upload(endpoint, formData, options = {}) {
     const makeUploadRequest = async () => {
       const token = tokenManager.getAccessToken();
@@ -586,7 +538,6 @@ export const apiClient = {
 
     let response = await makeUploadRequest();
 
-    // Handle 401 - Token expired: refresh and retry once
     if (response.status === 401) {
       const newToken = await this.handleTokenRefresh();
       if (newToken) {

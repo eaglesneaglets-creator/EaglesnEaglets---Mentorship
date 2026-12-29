@@ -9,9 +9,6 @@ import Avatar from '../../shared/components/ui/Avatar';
 
 import Icon from '@shared/components/ui/Icon';
 
-/**
- * Stat Card Component
- */
 // Current profiles pick mentorship areas; area_of_expertise only exists on old ones.
 const expertiseLabel = (app) =>
   (app.area_of_expertise ? [app.area_of_expertise] : app.mentorship_types || [])
@@ -23,7 +20,6 @@ const StatCard = ({ icon, iconBg, gradient, label, value, change, pulse, delay =
     className={`group relative rounded-2xl p-4 md:p-6 shadow-sm hover:shadow-xl transition-all duration-500 hover:-translate-y-1 overflow-hidden ${gradient || 'bg-white/80 backdrop-blur-sm border border-slate-200/50'}`}
     style={{ animationDelay: `${delay}ms` }}
   >
-    {/* Decorative Wave */}
     {gradient && (
       <div className="absolute bottom-0 right-0 w-20 h-20 md:w-32 md:h-32 opacity-20">
         <svg viewBox="0 0 100 100" className="w-full h-full">
@@ -60,9 +56,6 @@ const StatCard = ({ icon, iconBg, gradient, label, value, change, pulse, delay =
   </div>
 );
 
-/**
- * KYC Mobile Card — shown on small screens instead of table row
- */
 const KYCApplicationCard = ({ app, onReview, formatDate, getStatusConfig }) => {
   const statusConfig = getStatusConfig(app.status);
   const appRole = app.role || (app.kyc_type === 'mentee' ? 'mentee' : 'mentor');
@@ -71,11 +64,7 @@ const KYCApplicationCard = ({ app, onReview, formatDate, getStatusConfig }) => {
   return (
     <div className="p-4 border-b border-slate-100 last:border-0 hover:bg-slate-50/60 transition-colors">
       <div className="flex items-start gap-3">
-        {/* Avatar — Phase 32-03. The previous version paired an <img> with a
-            sibling <div> and swapped their inline `display` from onError, which
-            mutates the DOM behind React's back. <Avatar> holds that in state.
-            KYC rows expose the URL as flat user_-prefixed keys, so `src` is
-            passed explicitly rather than relying on Avatar's user-shape lookup. */}
+        {/* KYC rows expose the photo as flat user_-prefixed keys, so `src` is passed explicitly. */}
         <Avatar
           src={app.user_avatar || app.user_profile_picture_url}
           name={app.user_full_name}
@@ -83,21 +72,18 @@ const KYCApplicationCard = ({ app, onReview, formatDate, getStatusConfig }) => {
           className="!rounded-xl ring-2 ring-white shadow-sm"
         />
 
-        {/* Main info */}
         <div className="flex-1 min-w-0">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
               <p className="font-semibold text-slate-900 text-sm truncate">{app.user_full_name}</p>
               <p className="text-xs text-slate-500 truncate">{app.user_email}</p>
             </div>
-            {/* Status badge */}
             <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-semibold capitalize border flex-shrink-0 ${statusConfig.bg} ${statusConfig.border} ${statusConfig.text}`}>
               <span className={`w-1.5 h-1.5 rounded-full ${statusConfig.dot}`} />
               {app.status?.replace(/_/g, ' ')}
             </span>
           </div>
 
-          {/* Meta row */}
           <div className="flex items-center gap-2 mt-2 flex-wrap">
             <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-xs font-semibold ${
               isEagle
@@ -115,7 +101,6 @@ const KYCApplicationCard = ({ app, onReview, formatDate, getStatusConfig }) => {
         </div>
       </div>
 
-      {/* Action row */}
       <div className="mt-3 flex justify-end">
         <button
           onClick={() => onReview(app.id, appRole)}
@@ -128,9 +113,6 @@ const KYCApplicationCard = ({ app, onReview, formatDate, getStatusConfig }) => {
   );
 };
 
-/**
- * KYC Application Row — desktop table row
- */
 const KYCApplicationRow = ({ app, onReview, formatDate, formatTimeAgo, getStatusConfig }) => {
   const statusConfig = getStatusConfig(app.status);
   const appRole = app.role || (app.kyc_type === 'mentee' ? 'mentee' : 'mentor');
@@ -140,7 +122,6 @@ const KYCApplicationRow = ({ app, onReview, formatDate, formatTimeAgo, getStatus
     <tr className="group hover:bg-slate-50/80 transition-colors duration-300">
       <td className="px-6 py-4">
         <div className="flex items-center gap-3">
-          {/* Phase 32-03: see the card variant above — same onError DOM-swap retired. */}
           <Avatar
             src={app.user_avatar || app.user_profile_picture_url}
             name={app.user_full_name}
@@ -197,10 +178,6 @@ const KYCApplicationRow = ({ app, onReview, formatDate, formatTimeAgo, getStatus
   );
 };
 
-/**
- * AdminKYCPortalPage Component
- * Uses shared DashboardLayout for consistent navigation
- */
 const AdminKYCPortalPage = () => {
   const navigate = useNavigate();
   const [applications, setApplications] = useState([]);
@@ -220,18 +197,13 @@ const AdminKYCPortalPage = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
 
-  // Filters
   const [statusFilter, setStatusFilter] = useState('pending');
   const [roleFilter, setRoleFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
 
-  // Admin Requests moved to /admin/team in plan 18-04 revision —
-  // KYC Portal now shows only KYC reviews. The shared SectionTabs strip
-  // at the top of the page handles navigation between Users and KYC.
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [showAllMobileApplications, setShowAllMobileApplications] = useState(false);
 
-  // Debounce search
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedSearch(searchQuery);
@@ -239,7 +211,6 @@ const AdminKYCPortalPage = () => {
     return () => clearTimeout(timer);
   }, [searchQuery]);
 
-  // Fetch applications
   useEffect(() => {
     const fetchApplications = async () => {
       setIsLoading(true);
@@ -320,10 +291,8 @@ const AdminKYCPortalPage = () => {
   return (
     <DashboardLayout variant="admin">
       <div className="flex flex-col gap-4 md:gap-6 lg:gap-8">
-        {/* Sub-section tabs (relocated from sidebar) */}
         <SectionTabs tabs={ADMIN_USERS_TABS} />
 
-        {/* Page Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div>
             <div className="flex items-center gap-2 mb-2">
@@ -351,16 +320,13 @@ const AdminKYCPortalPage = () => {
           </div>
         </div>
 
-        {/* Summary Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
           {summaryCards.map((card, index) => (
             <StatCard key={card.label} {...card} delay={index * 100} />
           ))}
         </div>
 
-        {/* Filters Section */}
         <div className="bg-white/80 backdrop-blur-sm rounded-2xl p-3 md:p-6 border border-slate-200/50 shadow-sm">
-          {/* Role Filter Tabs */}
           <div className="flex flex-wrap items-center gap-2 mb-4 pb-4 border-b border-slate-200/50">
             <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Role:</span>
             {[
@@ -388,7 +354,6 @@ const AdminKYCPortalPage = () => {
           </div>
 
           <div className="flex flex-col lg:flex-row gap-3 items-start lg:items-center justify-between">
-            {/* Status Filter Pills */}
             <div className="flex flex-wrap gap-1.5">
               {[
                 { value: 'pending', label: 'Pending', count: summary.pending },
@@ -420,7 +385,6 @@ const AdminKYCPortalPage = () => {
               ))}
             </div>
 
-            {/* Search Input */}
             <div className="relative w-full lg:w-80 group">
               <Icon
                 name='search'
@@ -436,14 +400,12 @@ const AdminKYCPortalPage = () => {
           </div>
         </div>
 
-        {/* Error Alert */}
         {error && (
           <Alert variant="error" className="animate-shake" onClose={() => setError('')}>
             {error}
           </Alert>
         )}
 
-        {/* Applications Table */}
         <div className="bg-white/80 backdrop-blur-sm rounded-2xl border border-slate-200/50 shadow-sm overflow-hidden">
           {isLoading ? (
             <div className="p-12 text-center">
@@ -464,7 +426,6 @@ const AdminKYCPortalPage = () => {
             </div>
           ) : (
             <>
-              {/* Mobile card list — no horizontal scroll */}
               <div className="md:hidden divide-y divide-slate-100">
                 {mobileApplications.map((app) => (
                   <KYCApplicationCard
@@ -488,7 +449,6 @@ const AdminKYCPortalPage = () => {
                 )}
               </div>
 
-              {/* Desktop table */}
               <div className="hidden md:block overflow-x-auto">
                 <table className="w-full text-left">
                   <thead>
@@ -516,7 +476,6 @@ const AdminKYCPortalPage = () => {
                 </table>
               </div>
 
-              {/* Pagination */}
               {pagination.total_pages > 1 && (
                 <div className="flex items-center justify-between px-6 py-4 bg-slate-50/50 border-t border-slate-100">
                   <p className="text-sm text-slate-500">

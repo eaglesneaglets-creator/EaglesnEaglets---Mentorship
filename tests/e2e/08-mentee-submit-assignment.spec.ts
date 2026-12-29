@@ -9,7 +9,6 @@ test.describe('Mentee: submit assignment', () => {
 
     test('mentee opens first available assignment + submits text + file', async ({ page }) => {
         await page.goto('/eaglet/assignments');
-        // Toggle to Assignments tab if separate from Modules
         const assignmentsTab = page.getByRole('tab', { name: /^assignments/i }).first();
         if (await assignmentsTab.isVisible({ timeout: 2_000 }).catch(() => false)) {
             await assignmentsTab.click();

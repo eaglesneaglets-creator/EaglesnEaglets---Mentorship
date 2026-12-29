@@ -1,9 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { useLocation } from 'react-router-dom';
 
-/**
- * Shared open/close + logout state for PublicNavbar and StoreHeader.
- */
 export function useFloatingNavbarState({ logout, navigate }) {
   // Store the pathname where the drawer was opened so route changes close it
   // without a setState-in-effect (mobileOpenPath !== pathname => closed).
@@ -34,7 +31,6 @@ export function useFloatingNavbarState({ logout, navigate }) {
     return () => document.removeEventListener('mousedown', handler);
   }, []);
 
-  // Lock body scroll while the mobile drawer is open.
   useEffect(() => {
     if (!mobileOpen) return undefined;
 
@@ -45,7 +41,6 @@ export function useFloatingNavbarState({ logout, navigate }) {
     };
   }, [mobileOpen]);
 
-  // Escape closes the mobile drawer (WCAG / platform convention).
   useEffect(() => {
     if (!mobileOpen) return undefined;
 

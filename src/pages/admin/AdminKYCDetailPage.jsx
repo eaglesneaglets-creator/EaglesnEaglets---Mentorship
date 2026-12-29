@@ -11,7 +11,6 @@ const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api/
 const BACKEND_URL = API_BASE_URL.replace('/api/v1', '');
 
 
-// ─── Status Helpers ──────────────────────────────────────────────────────────
 const STATUS_MAP = {
   draft: { label: 'Draft', bg: 'bg-slate-100', text: 'text-slate-600', icon: 'edit_note' },
   submitted: { label: 'Submitted', bg: 'bg-blue-50', text: 'text-blue-700', icon: 'send' },
@@ -31,8 +30,6 @@ const USER_STATUS_MAP = {
 const formatDate = (d) => d ? new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '—';
 const formatDateTime = (d) => d ? new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—';
 const daysBetween = (d) => d ? Math.max(0, Math.floor((Date.now() - new Date(d)) / 86400000)) : 0;
-
-// ─── Sub-components ──────────────────────────────────────────────────────────
 
 const Badge = ({ config }) => (
   <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold ${config.bg} ${config.text}`}>
@@ -80,7 +77,6 @@ const MentorshipChip = ({ type }) => {
   );
 };
 
-// ─── Modal Component ─────────────────────────────────────────────────────────
 const Modal = ({ isOpen, onClose, title, icon, children }) => {
   if (!isOpen) return null;
   return (
@@ -102,9 +98,8 @@ const Modal = ({ isOpen, onClose, title, icon, children }) => {
   );
 };
 
-// ─── Document Viewer ─────────────────────────────────────────────────────────
-// Note: PDFs from the backend cannot be embedded in an iframe due to the server's
-// X-Frame-Options: SAMEORIGIN header. We open them in a new tab instead.
+// PDFs from the backend cannot be embedded in an iframe due to the server's
+// X-Frame-Options: SAMEORIGIN header, so they open in a new tab.
 const DocumentViewer = ({ isOpen, onClose, url, title }) => {
   if (!isOpen) return null;
   const rawUrl = url?.startsWith('http') ? url : `${BACKEND_URL}${url}`;
@@ -144,8 +139,6 @@ const DocumentViewer = ({ isOpen, onClose, url, title }) => {
               }}
             />
           ) : isPdf ? (
-            // PDFs cannot be iframed due to X-Frame-Options: SAMEORIGIN on the backend.
-            // Direct the admin to open in a new tab for proper viewing.
             <div className="text-center py-12">
               <div className="w-20 h-20 bg-red-50 rounded-2xl flex items-center justify-center mx-auto mb-4">
                 <Icon name='picture_as_pdf' className='text-4xl text-red-400' />
@@ -176,16 +169,11 @@ const DocumentViewer = ({ isOpen, onClose, url, title }) => {
   );
 };
 
-// ═══════════════════════════════════════════════════════════════════════════════
-// MAIN COMPONENT
-// ═══════════════════════════════════════════════════════════════════════════════
-
 const AdminKYCDetailPage = () => {
   const { kycId } = useParams();
   const [searchParams] = useSearchParams();
   const roleParam = searchParams.get('role') || 'mentor';
 
-  // ─── State ───────────────────────────────────────────────────────────────
   const [kyc, setKyc] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
@@ -210,7 +198,6 @@ const AdminKYCDetailPage = () => {
 
   const isMentor = roleParam === 'mentor' || roleParam === 'eagle';
 
-  // Helper to safely open document viewer with sanitized URL
   const openDocumentViewer = (url, title) => {
     const safeUrl = sanitizeUrl(url);
     if (safeUrl) {
@@ -218,7 +205,6 @@ const AdminKYCDetailPage = () => {
     }
   };
 
-  // ─── Data Fetching ───────────────────────────────────────────────────────
   const fetchKYC = useCallback(async () => {
     setIsLoading(true);
     setError('');
@@ -234,7 +220,6 @@ const AdminKYCDetailPage = () => {
 
   useEffect(() => { fetchKYC(); }, [fetchKYC]);
 
-  // ─── Actions ─────────────────────────────────────────────────────────────
   const handleApprove = async () => {
     setIsApproving(true);
     setError('');
@@ -317,7 +302,6 @@ const AdminKYCDetailPage = () => {
     finally { setIsReactivating(false); }
   };
 
-  // ─── Loading ─────────────────────────────────────────────────────────────
   if (isLoading) {
     return (
       <DashboardLayout variant="admin">
@@ -356,7 +340,6 @@ const AdminKYCDetailPage = () => {
     );
   }
 
-  // ─── Computed ─────────────────────────────────────────────────────────────
   const canTakeAction = kyc.status === 'submitted' || kyc.status === 'under_review';
   const isApproved = kyc.status === 'approved';
   const userStatus = kyc.user_status || (isApproved ? 'active' : 'pending');
@@ -378,7 +361,6 @@ const AdminKYCDetailPage = () => {
     { id: 'preferences', label: 'Preferences', icon: 'favorite' },
   ];
 
-  // ─── Tab Content Renderers ───────────────────────────────────────────────
   const renderPersonalTab = () => (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-5">
       <InfoField label="Full Name" value={fullName} />
@@ -477,14 +459,10 @@ const AdminKYCDetailPage = () => {
     }
   };
 
-  // ═══════════════════════════════════════════════════════════════════════════
-  // RENDER
-  // ═══════════════════════════════════════════════════════════════════════════
   return (
     <DashboardLayout variant="admin">
       <div className="max-w-6xl mx-auto flex flex-col gap-6">
 
-        {/* ── Breadcrumb ──────────────────────────────────────────────────── */}
         <nav className="flex items-center gap-2 text-sm">
           <Link to="/admin" className="text-slate-400 hover:text-primary transition-colors">Admin</Link>
           <Icon name='chevron_right' className='text-slate-300 text-sm' />
@@ -493,7 +471,6 @@ const AdminKYCDetailPage = () => {
           <span className="text-slate-900 font-medium">#{kycId?.slice(0, 8)}</span>
         </nav>
 
-        {/* ── Messages ────────────────────────────────────────────────────── */}
         {successMessage && (
           <div className="flex items-center gap-3 px-5 py-3.5 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-700 text-sm font-medium">
             <Icon name='check_circle' className='text-lg' />
@@ -508,9 +485,7 @@ const AdminKYCDetailPage = () => {
           </div>
         )}
 
-        {/* ── Profile Header Card ─────────────────────────────────────────── */}
         <div className="bg-white/80 backdrop-blur-sm rounded-2xl border border-slate-200/50 shadow-sm overflow-hidden">
-          {/* Suspended banner */}
           {isSuspended && (
             <div className="flex items-center gap-3 px-6 py-3 bg-red-500 text-white text-sm font-medium">
               <Icon name='gpp_bad' className='text-lg' />
@@ -520,12 +495,7 @@ const AdminKYCDetailPage = () => {
           )}
 
           <div className="p-6 flex flex-col sm:flex-row items-start gap-6">
-            {/* Avatar */}
             <div className="relative flex-shrink-0">
-              {/* Phase 32-03: <Avatar> owns the 404 fallback in state instead of
-                  swapping two siblings' inline `display` from onError. It also
-                  degrades to initials on a dead URL, so the click-to-enlarge is
-                  attached only when there is actually a picture to enlarge. */}
               <Avatar
                 src={fullAvatarUrl ? sanitizeImageUrl(fullAvatarUrl) : ''}
                 name={fullName}
@@ -542,7 +512,6 @@ const AdminKYCDetailPage = () => {
               )}
             </div>
 
-            {/* Info */}
             <div className="flex-1 min-w-0">
               <h1 className="text-2xl font-bold text-slate-900 tracking-tight mb-1">{fullName}</h1>
               <p className="text-slate-500 text-sm mb-3">{email}</p>
@@ -562,7 +531,6 @@ const AdminKYCDetailPage = () => {
               </div>
             </div>
 
-            {/* Quick Stats */}
             <div className="flex items-center gap-6 bg-slate-50/80 rounded-xl px-6 py-4 border border-slate-100">
               <StatBadge icon="calendar_today" label="Submitted" value={formatDate(kyc.submitted_at)} />
               <div className="w-px h-10 bg-slate-200" />
@@ -577,13 +545,10 @@ const AdminKYCDetailPage = () => {
           </div>
         </div>
 
-        {/* ── Main Content Grid ───────────────────────────────────────────── */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
-          {/* ── Left Column: Tabbed Profile Data ─────────────────────────── */}
           <div className="lg:col-span-2 flex flex-col gap-6">
             <div className="bg-white/80 backdrop-blur-sm rounded-2xl border border-slate-200/50 shadow-sm overflow-hidden">
-              {/* Tab Bar */}
               <div className="flex border-b border-slate-100 bg-slate-50/50">
                 {tabs.map((tab) => (
                   <button key={tab.id} onClick={() => setActiveTab(tab.id)}
@@ -597,11 +562,9 @@ const AdminKYCDetailPage = () => {
                 ))}
               </div>
 
-              {/* Tab Content */}
               <div className="p-6">{renderTabContent()}</div>
             </div>
 
-            {/* ── Review Notes (if any) ─────────────────────────────────── */}
             {kyc.review_notes && (
               <div className="bg-white/80 backdrop-blur-sm rounded-2xl border border-slate-200/50 shadow-sm p-5">
                 <div className="flex items-center gap-2 mb-3">
@@ -612,7 +575,6 @@ const AdminKYCDetailPage = () => {
               </div>
             )}
 
-            {/* ── Rejection Reason (if rejected) ───────────────────────── */}
             {kyc.status === 'rejected' && kyc.rejection_reason && (
               <div className="bg-red-50/60 backdrop-blur-sm rounded-2xl border border-red-200/50 shadow-sm p-5">
                 <div className="flex items-center gap-2 mb-3">
@@ -624,10 +586,8 @@ const AdminKYCDetailPage = () => {
             )}
           </div>
 
-          {/* ── Right Column: Actions & Timeline ─────────────────────────── */}
           <div className="flex flex-col gap-6">
 
-            {/* ── Review Actions ────────────────────────────────────────── */}
             {canTakeAction && (
               <div className="bg-white/80 backdrop-blur-sm rounded-2xl border border-slate-200/50 shadow-sm p-5">
                 <h3 className="text-base font-bold text-slate-900 mb-4">Review Actions</h3>
@@ -653,7 +613,6 @@ const AdminKYCDetailPage = () => {
               </div>
             )}
 
-            {/* ── User Management (post-approval) ──────────────────────── */}
             {isApproved && (
               <div className="bg-white/80 backdrop-blur-sm rounded-2xl border border-slate-200/50 shadow-sm p-5">
                 <h3 className="text-base font-bold text-slate-900 mb-1">User Management</h3>
@@ -682,7 +641,6 @@ const AdminKYCDetailPage = () => {
               </div>
             )}
 
-            {/* ── Timeline ──────────────────────────────────────────────── */}
             <div className="bg-white/80 backdrop-blur-sm rounded-2xl border border-slate-200/50 shadow-sm p-5">
               <div className="flex items-center gap-2 mb-4">
                 <Icon name='timeline' className='text-slate-400 text-lg' />
@@ -690,7 +648,6 @@ const AdminKYCDetailPage = () => {
               </div>
 
               <div className="relative pl-6 space-y-4 before:absolute before:left-[9px] before:top-1 before:bottom-1 before:w-0.5 before:bg-slate-200">
-                {/* Created */}
                 <div className="relative">
                   <div className="absolute -left-6 top-0.5 w-[18px] h-[18px] rounded-full bg-slate-200 flex items-center justify-center">
                     <div className="w-2 h-2 rounded-full bg-slate-400" />
@@ -699,7 +656,6 @@ const AdminKYCDetailPage = () => {
                   <p className="text-xs text-slate-400">{formatDateTime(kyc.created_at)}</p>
                 </div>
 
-                {/* Submitted */}
                 {kyc.submitted_at && (
                   <div className="relative">
                     <div className="absolute -left-6 top-0.5 w-[18px] h-[18px] rounded-full bg-blue-100 flex items-center justify-center">
@@ -710,7 +666,6 @@ const AdminKYCDetailPage = () => {
                   </div>
                 )}
 
-                {/* Reviewed */}
                 {kyc.reviewed_at && (
                   <div className="relative">
                     <div className={`absolute -left-6 top-0.5 w-[18px] h-[18px] rounded-full flex items-center justify-center ${kyc.status === 'approved' ? 'bg-emerald-100' : kyc.status === 'rejected' ? 'bg-red-100' : 'bg-amber-100'
@@ -726,7 +681,6 @@ const AdminKYCDetailPage = () => {
                   </div>
                 )}
 
-                {/* Suspended */}
                 {kyc.suspended_at && (
                   <div className="relative">
                     <div className="absolute -left-6 top-0.5 w-[18px] h-[18px] rounded-full bg-red-100 flex items-center justify-center">
@@ -742,9 +696,6 @@ const AdminKYCDetailPage = () => {
         </div>
       </div>
 
-      {/* ═══ MODALS ═══════════════════════════════════════════════════════════ */}
-
-      {/* Reject Modal */}
       <Modal isOpen={showRejectModal} onClose={() => setShowRejectModal(false)} title="Reject Application" icon="cancel">
         <div className="space-y-4">
           <div>
@@ -772,7 +723,6 @@ const AdminKYCDetailPage = () => {
         </div>
       </Modal>
 
-      {/* Request Changes Modal */}
       <Modal isOpen={showChangesModal} onClose={() => setShowChangesModal(false)} title="Request Changes" icon="edit">
         <div className="space-y-4">
           <div>
@@ -794,7 +744,6 @@ const AdminKYCDetailPage = () => {
         </div>
       </Modal>
 
-      {/* Suspend User Modal */}
       <Modal isOpen={showSuspendModal} onClose={() => setShowSuspendModal(false)} title="Suspend User" icon="gpp_bad">
         <div className="space-y-4">
           <div className="p-3 bg-red-50 rounded-xl text-sm text-red-700 flex items-start gap-2">
@@ -824,7 +773,6 @@ const AdminKYCDetailPage = () => {
         </div>
       </Modal>
 
-      {/* Document Viewer */}
       <DocumentViewer
         isOpen={documentViewer.isOpen}
         onClose={() => setDocumentViewer({ isOpen: false, url: '', title: '' })}

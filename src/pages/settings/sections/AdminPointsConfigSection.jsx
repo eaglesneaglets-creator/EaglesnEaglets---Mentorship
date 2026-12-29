@@ -123,12 +123,8 @@ function ConfigRow({ config }) {
 }
 
 /**
- * Manual-award governance (Phase 31).
- *
- * Distinct from the per-activity rows below: those set values the platform
- * awards AUTOMATICALLY, while this caps what a mentor can hand out by hand.
- * Before this existed, manual awards were bounded only by a hardcoded value in
- * the API layer, with no daily limit at all.
+ * Manual-award governance: the per-activity rows below set what the platform
+ * awards AUTOMATICALLY, this caps what a mentor can hand out by hand.
  */
 function ManualAwardPolicyCard() {
   const { data: policy, isLoading } = usePointsPolicy();

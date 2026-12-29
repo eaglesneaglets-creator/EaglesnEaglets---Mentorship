@@ -92,7 +92,6 @@ const RegisterPage = () => {
     }
   };
 
-  // Result screens
   if (failed) {
     return (
       <EmailVerifySent
@@ -120,7 +119,6 @@ const RegisterPage = () => {
     <div className="min-h-screen bg-background relative overflow-hidden">
       {showBg && <FloatingShapesBackground />}
 
-      {/* Header */}
       <header className="relative z-10 bg-white/90 backdrop-blur-md border-b border-border/50">
         <div className="max-w-7xl mx-auto px-3 sm:px-4 py-3 sm:py-4 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2 group">
@@ -135,7 +133,6 @@ const RegisterPage = () => {
         </div>
       </header>
 
-      {/* Main — single centered column, responsive at every breakpoint */}
       <main className="relative z-10 w-full max-w-2xl mx-auto px-4 sm:px-6 py-6 sm:py-8 lg:py-12">
         <div className="text-center mb-6 sm:mb-8">
           <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black text-text-primary mb-1 sm:mb-2">

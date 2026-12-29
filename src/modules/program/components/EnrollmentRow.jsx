@@ -1,7 +1,5 @@
 /**
- * EnrollmentRow — single enrollment with status-aware action buttons (plan 14-06 T4).
- *
- * Action visibility per status:
+ * Actions per status:
  *   pending   -> Approve / Reject
  *   active    -> Release / Complete (Complete disabled until objectives met)
  *   completed -> none

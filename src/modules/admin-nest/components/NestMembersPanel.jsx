@@ -5,16 +5,11 @@ import { ConfirmModal } from '@shared/components/ui/ConfirmModal';
 import { useRemoveNestMember } from '../hooks/useAdminNests';
 import Avatar from '@shared/components/ui/Avatar';
 
-/**
- * NestMembersPanel — Eagle + Eaglets list with Message + Remove per row.
- * Message deep-links the admin chat (?user=). Remove goes through a confirm.
- */
 const MemberRow = ({ membership, isOwner, onMessage, onRemove }) => {
   const u = membership.user || membership;
   const name = u.full_name || `${u.first_name || ''} ${u.last_name || ''}`.trim();
   return (
     <div className="flex items-center gap-3 py-2.5">
-      {/* Phase 32-03 follow-up */}
       <Avatar user={u} name={name} size="sm" className="!w-9 !h-9" />
       <div className="flex-1 min-w-0">
         <p className="text-sm font-semibold text-slate-900 truncate">{name}</p>
@@ -54,9 +49,6 @@ const NestMembersPanel = ({ nestId, ownerId, members = [] }) => {
   const eagle = members.find((m) => (m.user?.id || m.id) === ownerId);
   const eaglets = members.filter((m) => (m.user?.id || m.id) !== ownerId);
 
-  // 27-03 will replace with a real /admin/messages?user= deep-link. Ship the
-  // navigate now so the button works the moment messaging lands; the route is
-  // added in 27-03.
   const handleMessage = (userId) => navigate(`/admin/messages?user=${userId}`);
 
   const handleRemove = (membership) => {

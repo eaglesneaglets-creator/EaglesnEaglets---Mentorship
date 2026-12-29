@@ -15,15 +15,10 @@ const KYC_EXEMPT_ROUTES = [
   '/kyc/pending',
 ];
 
-/**
- * AuthGuard Component
- * Protects routes that require authentication and handles KYC-based redirects
- */
 const AuthGuard = () => {
   const { isAuthenticated, isLoading, user } = useAuthStore();
   const location = useLocation();
 
-  // Show loading while checking auth status
   if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
@@ -32,12 +27,10 @@ const AuthGuard = () => {
     );
   }
 
-  // Redirect to login if not authenticated
   if (!isAuthenticated) {
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
-  // Check if current route is exempt from KYC checks
   const isKycExemptRoute = KYC_EXEMPT_ROUTES.some(route =>
     location.pathname.startsWith(route)
   );
@@ -47,11 +40,9 @@ const AuthGuard = () => {
     return <Outlet />;
   }
 
-  // For non-exempt routes, check KYC status and redirect accordingly
   if (!isKycExemptRoute && user) {
     const kycStatus = user.kyc_status;
 
-    // Only allow through if KYC is approved
     if (kycStatus !== 'approved') {
       const redirectTo = getKYCRedirectPath(user);
       // Avoid redirect loop: only redirect if target is different from current path
@@ -61,9 +52,7 @@ const AuthGuard = () => {
     }
   }
 
-  // KYC approved or exempt route - allow access
   return <Outlet />;
 };
 
 export default AuthGuard;
-

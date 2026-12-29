@@ -2,21 +2,9 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { renderHook, act, waitFor } from '@testing-library/react';
 
 /**
- * useWebSocket — reconnect behaviour (user-reported 2026-07-31).
- *
- * Reported: "ws disconnects while the user is still active and reconnecting
- * fails unless the page is refreshed."
- *
- * Root cause was two bugs compounding:
- *   1. `refreshAccessToken()` updated the in-memory token but never the auth
- *      store, whose copy was written once on mount. WS URLs embed `?token=`, so
- *      after the 15-minute access-token lifetime every reconnect used a dead
- *      token.
- *   2. `onclose` treated 4001 as terminal, so that first rejection stopped all
- *      further retries for the life of the page. Only a reload recovered.
- *
- * These tests pin the second half (the hook). The first half is pinned in
- * api/tokenManager.test.js.
+ * Reconnect behaviour: an auth rejection (4001) must refresh the token and
+ * retry, not stop retrying for the life of the page. The token half is pinned
+ * in api/tokenManager.test.js.
  */
 
 const mockRefresh = vi.fn();
@@ -35,7 +23,6 @@ class FakeWS {
     FakeWS.instances.push(this);
   }
   close() { this.readyState = 3; }
-  // Test helpers
   open() { this.readyState = 1; this.onopen?.(); }
   fail(code) { this.readyState = 3; this.onclose?.({ code }); }
 }
@@ -60,7 +47,6 @@ describe('useWebSocket auth recovery', () => {
   });
 
   it('attempts a silent token refresh when the server rejects with 4001', async () => {
-    // THE REGRESSION: this used to give up permanently.
     renderHook(() => useWebSocket(opts));
     await act(async () => { FakeWS.instances[0].fail(4001); });
 
@@ -73,7 +59,6 @@ describe('useWebSocket auth recovery', () => {
     await act(async () => { FakeWS.instances[0].fail(4001); });
     await waitFor(() => expect(mockRefresh).toHaveBeenCalledTimes(1));
 
-    // A second 4001 on the same generation must NOT trigger another refresh.
     await act(async () => { FakeWS.instances[0].fail(4001); });
     expect(mockRefresh).toHaveBeenCalledTimes(1);
     expect(result.current.status).toBe('closed');

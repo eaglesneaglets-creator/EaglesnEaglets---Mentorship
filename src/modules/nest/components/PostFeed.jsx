@@ -1,4 +1,3 @@
-// src/modules/nest/components/PostFeed.jsx
 import { useState, useRef, lazy, Suspense } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 const Picker = lazy(() => import('@emoji-mart/react'));
@@ -13,10 +12,6 @@ import { sanitizeUrl, sanitizeImageUrl } from '@shared/utils/sanitize';
 import Avatar from '../../../shared/components/ui/Avatar';
 
 import Icon from '@shared/components/ui/Icon';
-
-// ---------------------------------------------------------------------------
-// PostComposer — create new post with emoji + file upload
-// ---------------------------------------------------------------------------
 
 const PostComposer = ({ nestId, user }) => {
   const [content, setContent] = useState('');
@@ -69,8 +64,6 @@ const PostComposer = ({ nestId, user }) => {
       )}
       <div className="p-4">
         <div className="flex gap-3">
-          {/* Avatar */}
-          {/* Phase 32-03 */}
           <Avatar user={user} size="md" />
           <div className="flex-1">
             <textarea
@@ -85,7 +78,6 @@ const PostComposer = ({ nestId, user }) => {
           </div>
         </div>
 
-        {/* Attachment preview */}
         {attachment && (
           <div className="mt-2 ml-13 flex items-center gap-2 p-2 bg-slate-50 rounded-xl border border-slate-200">
             <Icon
@@ -101,7 +93,6 @@ const PostComposer = ({ nestId, user }) => {
           </div>
         )}
 
-        {/* Upload progress */}
         {isUploading && (
           <div className="mt-2 h-1.5 bg-slate-100 rounded-full overflow-hidden">
             <div
@@ -112,7 +103,6 @@ const PostComposer = ({ nestId, user }) => {
         )}
       </div>
 
-      {/* Toolbar — shown when focused */}
       <AnimatePresence>
         {isFocused && (
           <motion.div
@@ -130,7 +120,6 @@ const PostComposer = ({ nestId, user }) => {
                   <Icon name='mood' className='text-xl' />
                 </button>
 
-                {/* Hidden file input */}
                 <input
                   ref={fileInputRef}
                   type="file"
@@ -164,10 +153,6 @@ const PostComposer = ({ nestId, user }) => {
   );
 };
 
-// ---------------------------------------------------------------------------
-// PostCard — individual post with like + inline comment section
-// ---------------------------------------------------------------------------
-
 const PostCard = ({ post, nestId }) => {
   const [commentsOpen, setCommentsOpen] = useState(false);
   const { mutate: toggleLike } = useToggleLike(post.id, nestId);
@@ -179,11 +164,9 @@ const PostCard = ({ post, nestId }) => {
       animate={{ opacity: 1, y: 0 }}
       className="bg-white rounded-2xl border border-slate-100 shadow-sm hover:shadow-lg hover:shadow-slate-200/60 hover:-translate-y-0.5 transition-all duration-300"
     >
-      {/* Post header */}
       <div className="p-5">
         <div className="flex justify-between items-start mb-4">
           <div className="flex gap-3">
-            {/* Phase 32-03 */}
             <Avatar user={post.author_details} size="md" className="mt-0.5" />
             <div>
               <h4 className="text-sm font-bold text-slate-900">
@@ -201,13 +184,12 @@ const PostCard = ({ post, nestId }) => {
           </div>
         </div>
 
-        {/* Content */}
         <p className="text-slate-800 text-sm mb-4 leading-relaxed whitespace-pre-wrap break-words">
           {post.content}
         </p>
 
         {/* Attachment — user-controlled URLs pass through sanitiseUrl /
-            sanitiseImageUrl to strip javascript:/data: schemes (audit P1 #11). */}
+            sanitiseImageUrl to strip javascript:/data: schemes. */}
         {post.attachment_url && post.attachment_type === 'image' && sanitizeImageUrl(post.attachment_url) && (
           <img
             src={sanitizeImageUrl(post.attachment_url)}
@@ -232,9 +214,7 @@ const PostCard = ({ post, nestId }) => {
         )}
       </div>
 
-      {/* Action bar */}
       <div className="px-5 pb-3 flex items-center gap-5 border-t border-slate-50 pt-2.5">
-        {/* Like button */}
         <motion.button
           whileTap={{ scale: 1.3 }}
           onClick={() => toggleLike()}
@@ -246,7 +226,6 @@ const PostCard = ({ post, nestId }) => {
           <span>{post.likes_count || 0}</span>
         </motion.button>
 
-        {/* Comment toggle */}
         <button
           onClick={() => setCommentsOpen(!commentsOpen)}
           className={`flex items-center gap-1.5 text-sm font-medium transition-colors ${
@@ -258,7 +237,6 @@ const PostCard = ({ post, nestId }) => {
         </button>
       </div>
 
-      {/* Inline comment section — collapses via max-height CSS */}
       <div
         className={`overflow-hidden transition-[max-height] duration-300 ease-in-out ${
           commentsOpen ? 'max-h-[600px]' : 'max-h-0'
@@ -269,10 +247,6 @@ const PostCard = ({ post, nestId }) => {
     </motion.article>
   );
 };
-
-// ---------------------------------------------------------------------------
-// PostFeed — main export
-// ---------------------------------------------------------------------------
 
 const PostFeed = ({ nestId, search = '' }) => {
   const { user } = useAuthStore();

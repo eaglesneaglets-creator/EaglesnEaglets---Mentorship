@@ -1,13 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 
 /**
- * useEmojiInsertion — emoji-picker behaviour for a controlled <textarea>.
- *
- * Owns the three things PostFeed and PostCommentSection each used to hand-copy:
- *   1. the picker's open/closed state,
- *   2. closing it on an outside click,
- *   3. inserting the chosen emoji AT THE CARET (not appended) and restoring the
- *      caret afterwards, so typing continues where the user left off.
+ * Emoji-picker behaviour for a controlled <textarea>: open/closed state,
+ * closing on an outside click, and inserting the emoji AT THE CARET.
  *
  * Attach `textareaRef` to the textarea and `pickerRef` to the picker's wrapper.
  *

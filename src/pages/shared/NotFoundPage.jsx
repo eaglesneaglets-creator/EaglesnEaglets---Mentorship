@@ -15,13 +15,8 @@ const PAGE_META = [
 /**
  * 404 page for unmatched routes.
  *
- * Replaces the prior `<Navigate to="/login">` catch-all that returned HTTP 200
- * for every typo — a soft-404 anti-pattern that diluted SEO authority.
- *
- * Status-code note: under pure CSR the response is still HTTP 200 from
- * Vercel's SPA rewrite. The `prerender-status-code` meta below is read by
- * prerender services (and by Vike once Plan 22-05 lands) to emit a real
- * status-404 HTML file for unmatched routes.
+ * The response itself is still HTTP 200 (Vercel's SPA rewrite); prerender
+ * services read the `prerender-status-code` meta below to emit a real 404.
  */
 export default function NotFoundPage() {
   useEffect(() => {

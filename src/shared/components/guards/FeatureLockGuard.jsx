@@ -1,12 +1,7 @@
 /**
- * FeatureLockGuard — wraps an eaglet route. When the feature is locked
- * (mentee without active program), renders the underlying children with a
- * blurred backdrop and overlays a non-dismissable LockedFeatureModal on top.
- *
- * Plan 14.5-02: blur + non-dismissable modal pattern. Mentees see the page
- * shape but cannot interact until they enroll in a program.
- *
- * Eagles + admins always pass through unchanged.
+ * Wraps an eaglet route. When the feature is locked, the page renders blurred
+ * under a non-dismissable LockedFeatureModal, so mentees see its shape but
+ * cannot interact. Eagles + admins always pass through.
  */
 
 import { useEffect } from 'react';

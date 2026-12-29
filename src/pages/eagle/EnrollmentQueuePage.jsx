@@ -1,10 +1,3 @@
-/**
- * EnrollmentQueuePage — mentor's enrollment management surface (plan 14-06 T4).
- *
- * Routes: /eagle/nests/:nestId/enrollments
- *
- * Tabs: Pending / Active / Completed / Exit Requests
- */
 import { useState, useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import DashboardLayout from '../../shared/components/layout/DashboardLayout';
@@ -78,7 +71,6 @@ export default function EnrollmentQueuePage() {
     const isPending = approve.isPending || reject.isPending || release.isPending
         || complete.isPending || decideExit.isPending;
 
-    // ---------- Action handlers --------------------------------------------------
     const handleApprove = (id) => {
         if (!hasProgram) {
             setReasonConfig(null);
@@ -133,7 +125,6 @@ export default function EnrollmentQueuePage() {
         });
     };
 
-    // ---------- Render -----------------------------------------------------------
     if (!hasProgram) {
         return (
             <DashboardLayout variant="eagle">

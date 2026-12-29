@@ -1,11 +1,3 @@
-/**
- * DonationsPage — Public Donation Page
- *
- * Uses the platform's shared Navbar and Footer.
- * Emerald/slate theme with Framer Motion animations.
- * Real campaign data from the backend — no dummy data.
- */
-
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import PublicNavbar from '@shared/components/layout/PublicNavbar';
@@ -16,8 +8,6 @@ import FundTransparency from '@modules/donations/components/FundTransparency';
 
 import Icon from '@shared/components/ui/Icon';
 
-// ── Animation helpers ────────────────────────────────────────────────────────
-
 const fadeUp = {
   hidden: { opacity: 0, y: 24 },
   visible: (delay = 0) => ({
@@ -26,8 +16,6 @@ const fadeUp = {
     transition: { duration: 0.5, ease: 'easeOut', delay },
   }),
 };
-
-// ── Campaign selector tab ─────────────────────────────────────────────────────
 
 function CampaignTab({ campaign, isActive, onClick }) {
   const pct = Math.min(campaign.progress_percent ?? 0, 100);
@@ -66,16 +54,12 @@ function CampaignTab({ campaign, isActive, onClick }) {
   );
 }
 
-// ── Impact stats row ─────────────────────────────────────────────────────────
-
 const IMPACT_STATS = [
   { icon: 'volunteer_activism', label: 'Giving', value: 'Make a Difference' },
   { icon: 'groups', label: 'Community', value: 'Join Thousands' },
   { icon: 'cottage', label: 'Safe Space', value: 'Build Together' },
   { icon: 'handshake', label: 'Partnership', value: 'Grow Together' },
 ];
-
-// ═══════════════════════════════════════════════════════════════════════════════
 
 export default function DonationsPage() {
   const { data, isLoading, isError } = useCampaigns();
@@ -87,17 +71,12 @@ export default function DonationsPage() {
     <div className="min-h-screen bg-slate-50 font-sans overflow-x-hidden">
       <PublicNavbar />
 
-      {/* ── Hero ──────────────────────────────────────────────────────────── */}
       <section className="relative pt-24 sm:pt-28 lg:pt-32 pb-12 sm:pb-16 lg:pb-20 px-4 sm:px-6 overflow-hidden">
-        {/* Base gradient — matches AboutPage's MentorshipWorks + platform primary */}
         <div className="absolute inset-0 bg-gradient-to-br from-primary via-emerald-600 to-emerald-700" />
 
-        {/* Glossy sheen — soft white highlight from top-left, fades into transparency.
-            Two stacked overlays give a wet-glass feel without overpowering the green. */}
         <div className="absolute inset-0 bg-gradient-to-br from-white/25 via-white/[0.04] to-transparent pointer-events-none" />
         <div className="absolute inset-0 bg-gradient-to-t from-emerald-900/30 via-transparent to-transparent pointer-events-none" />
 
-        {/* Subtle grid pattern — same one used on AboutPage MentorshipWorks for visual continuity */}
         <div
           className="absolute inset-0 opacity-[0.07] pointer-events-none"
           style={{
@@ -106,11 +85,9 @@ export default function DonationsPage() {
           }}
         />
 
-        {/* Floating blobs — kept inside hero by overflow-hidden on the section */}
         <div className="absolute top-0 right-0 w-48 sm:w-72 lg:w-80 h-48 sm:h-72 lg:h-80 bg-emerald-300/25 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3 pointer-events-none" />
         <div className="absolute bottom-0 left-0 w-40 sm:w-56 lg:w-64 h-40 sm:h-56 lg:h-64 bg-white/10 rounded-full blur-3xl pointer-events-none" />
 
-        {/* Bottom edge gloss — thin highlight band that gives the section a "polished" rim */}
         <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent pointer-events-none" />
 
         <div className="relative max-w-4xl mx-auto text-center">
@@ -176,7 +153,6 @@ export default function DonationsPage() {
         </div>
       </section>
 
-      {/* ── Main content ──────────────────────────────────────────────────── */}
       <section id="donate" className="max-w-6xl mx-auto px-3 sm:px-6 -mt-6 sm:-mt-8 pb-12 sm:pb-20 relative z-10">
         {isLoading && (
           <div className="flex justify-center py-20">
@@ -215,9 +191,7 @@ export default function DonationsPage() {
             custom={0.15}
             className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6"
           >
-            {/* Left: campaign selector (if multiple) + donation form */}
             <div className="lg:col-span-2 space-y-4">
-              {/* Campaign tabs — only show if more than one */}
               {campaigns.length > 1 && (
                 <div className="space-y-2">
                   <p className="text-xs font-semibold text-slate-400 uppercase tracking-widest px-1">
@@ -234,7 +208,6 @@ export default function DonationsPage() {
                 </div>
               )}
 
-              {/* Donation form */}
               <AnimatePresence mode="wait">
                 <motion.div
                   key={campaign?.id}
@@ -248,7 +221,6 @@ export default function DonationsPage() {
               </AnimatePresence>
             </div>
 
-            {/* Right: transparency + campaign progress */}
             <div className="space-y-4">
               <FundTransparency />
 

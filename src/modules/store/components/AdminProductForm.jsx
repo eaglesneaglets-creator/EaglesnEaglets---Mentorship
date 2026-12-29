@@ -38,11 +38,8 @@ const AdminProductForm = ({ product, onSubmit, onCancel, isLoading }) => {
     const categories = categoriesData?.data ?? [];
     const fileInputRef = useRef(null);
 
-    // Pending image files (new uploads)
     const [imageFiles, setImageFiles] = useState([]);
-    // Preview URLs for new files
     const [imagePreviews, setImagePreviews] = useState([]);
-    // Existing images from the product being edited
     const [existingImages, setExistingImages] = useState(product?.images ?? []);
     const [removedImageIds, setRemovedImageIds] = useState([]);
     const [imageError, setImageError] = useState('');
@@ -85,7 +82,6 @@ const AdminProductForm = ({ product, onSubmit, onCancel, isLoading }) => {
         }
     }, [product, reset]);
 
-    // Clean up preview URLs on unmount
     useEffect(() => {
         return () => {
             imagePreviews.forEach(url => URL.revokeObjectURL(url));
@@ -171,11 +167,9 @@ const AdminProductForm = ({ product, onSubmit, onCancel, isLoading }) => {
                 </Field>
             </div>
 
-            {/* Image Upload Section */}
             <div>
                 <label className="block text-sm font-medium text-slate-700 mb-1">Product Images</label>
 
-                {/* Existing images (when editing) */}
                 {existingImages.length > 0 && (
                     <div className="flex flex-wrap gap-2 mb-2">
                         {existingImages.map((img, i) => (
@@ -197,7 +191,6 @@ const AdminProductForm = ({ product, onSubmit, onCancel, isLoading }) => {
                     </div>
                 )}
 
-                {/* New image previews */}
                 {imagePreviews.length > 0 && (
                     <div className="flex flex-wrap gap-2 mb-2">
                         {imagePreviews.map((url, i) => (
@@ -216,7 +209,6 @@ const AdminProductForm = ({ product, onSubmit, onCancel, isLoading }) => {
                     </div>
                 )}
 
-                {/* File input */}
                 <input
                     ref={fileInputRef}
                     type="file"

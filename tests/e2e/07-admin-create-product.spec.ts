@@ -19,7 +19,6 @@ test.describe('Admin: create store product', () => {
         await page.getByPlaceholder(/name|product name/i).first().fill(uniq('E2E Product'));
         await page.getByPlaceholder(/description/i).first().fill('E2E auto-created product.');
 
-        // Price + stock
         const inputs = page.locator('input[type="number"]');
         if (await inputs.first().isVisible({ timeout: 1_000 }).catch(() => false)) {
             await inputs.nth(0).fill('19.99');
@@ -28,7 +27,6 @@ test.describe('Admin: create store product', () => {
             await inputs.nth(1).fill('10');
         }
 
-        // Image (optional but covers upload path)
         const fileInput = page.locator('input[type="file"]').first();
         if (await fileInput.isVisible({ timeout: 1_000 }).catch(() => false)) {
             await fileInput.setInputFiles(fixturePath('sample.png'));

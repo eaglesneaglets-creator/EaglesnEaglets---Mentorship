@@ -17,7 +17,6 @@ const GuestGuard = () => {
   const { isAuthenticated, isLoading, user } = useAuthStore();
   const { search } = useLocation();
 
-  // Show loading while checking auth status
   if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
@@ -26,7 +25,6 @@ const GuestGuard = () => {
     );
   }
 
-  // Redirect to appropriate page if already authenticated
   if (isAuthenticated && user) {
     const nextParam = new URLSearchParams(search).get('next');
     if (nextParam) {
@@ -41,4 +39,3 @@ const GuestGuard = () => {
 };
 
 export default GuestGuard;
-

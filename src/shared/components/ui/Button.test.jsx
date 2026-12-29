@@ -26,9 +26,7 @@ describe('Button', () => {
   it('shows a spinner when loading is true (no children text visible)', () => {
     render(<Button loading>Save</Button>);
     const button = screen.getByRole('button');
-    // Loading spinner SVG should be present
     expect(button.querySelector('svg')).not.toBeNull();
-    // Children text should NOT be visible while loading
     expect(screen.queryByText('Save')).not.toBeInTheDocument();
   });
 

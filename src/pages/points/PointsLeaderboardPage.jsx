@@ -15,7 +15,6 @@ const FILTER_PARAMS = {
     'My Nest': { scope: 'nest' },
 };
 
-/* ─── Stats Card ─── */
 const StatCard = ({ icon, label, value, accent, delay = 0 }) => (
     <motion.div
         initial={{ opacity: 0, y: 20 }}
@@ -33,7 +32,6 @@ const StatCard = ({ icon, label, value, accent, delay = 0 }) => (
     </motion.div>
 );
 
-/* ─── Podium Spot ─── */
 const PodiumSpot = ({ entry, rank, isCurrentUser }) => {
     const config = {
         1: {
@@ -83,11 +81,9 @@ const PodiumSpot = ({ entry, rank, isCurrentUser }) => {
             transition={{ duration: 0.5, delay: c.delay, type: 'spring' }}
             className={`flex-1 flex flex-col items-center ${c.order}`}
         >
-            {/* Avatar */}
             <div className="relative mb-2">
-                {/* Phase 32-03: the podium keeps its responsive w-14/sm:w-16 sizing
-                    via className (the shared SIZES scale is fixed-width and can't
-                    express a breakpoint), so `size` is only a fallback here. */}
+                {/* The podium sizes itself via className (the shared SIZES scale can't express a
+                    breakpoint), so `size` is only a fallback here. */}
                 <Avatar
                     user={entry}
                     name={`${entry.first_name || ''} ${entry.last_name || ''}`.trim()}
@@ -97,7 +93,6 @@ const PodiumSpot = ({ entry, rank, isCurrentUser }) => {
                 <div className="absolute -bottom-1 -right-1 text-lg sm:text-xl">{c.medal}</div>
             </div>
 
-            {/* Name */}
             <p className={`${c.nameSize} font-bold text-slate-900 text-center leading-tight mb-0.5 max-w-[72px] sm:max-w-[120px] truncate ${isCurrentUser ? 'text-primary' : ''}`}>
                 {isCurrentUser ? 'You' : entry.first_name}
             </p>
@@ -105,7 +100,6 @@ const PodiumSpot = ({ entry, rank, isCurrentUser }) => {
                 {entry.total_points?.toLocaleString()}
             </p>
 
-            {/* Podium bar */}
             <motion.div
                 initial={{ height: 0 }}
                 animate={{ height: 'auto' }}
@@ -116,7 +110,6 @@ const PodiumSpot = ({ entry, rank, isCurrentUser }) => {
     );
 };
 
-/* ─── Rankings Table Row ─── */
 const RankRow = ({ entry, rank, isCurrentUser, index }) => (
     <motion.tr
         initial={{ opacity: 0, x: -10 }}
@@ -137,9 +130,6 @@ const RankRow = ({ entry, rank, isCurrentUser, index }) => (
         </td>
         <td className="py-3 px-3 sm:px-4">
             <div className="flex items-center gap-2 sm:gap-3">
-                {/* Phase 32-03: was a one-letter initial while the podium above
-                    showed two — the same person looked different in two places
-                    on one screen. Both now go through <Avatar>. */}
                 <Avatar
                     user={entry}
                     name={`${entry.first_name || ''} ${entry.last_name || ''}`.trim()}
@@ -162,7 +152,6 @@ const RankRow = ({ entry, rank, isCurrentUser, index }) => (
     </motion.tr>
 );
 
-/* ─── Main Page ─── */
 const PointsLeaderboardPage = () => {
     const { user } = useAuthStore();
     const [activeFilter, setActiveFilter] = useState('All Time');
@@ -188,7 +177,6 @@ const PointsLeaderboardPage = () => {
     return (
         <DashboardLayout variant={variant}>
             <div className="max-w-4xl mx-auto px-3 sm:px-4 lg:px-0">
-                {/* Header */}
                 <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6 sm:mb-8">
                     <div>
                         <div className="flex items-center gap-3 mb-2">
@@ -203,7 +191,6 @@ const PointsLeaderboardPage = () => {
                     </div>
                 </div>
 
-                {/* Stats Row */}
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6 sm:mb-8">
                     <StatCard
                         icon="stars"
@@ -235,7 +222,6 @@ const PointsLeaderboardPage = () => {
                     />
                 </div>
 
-                {/* Podium Section */}
                 <motion.div
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
@@ -263,9 +249,7 @@ const PointsLeaderboardPage = () => {
                     )}
                 </motion.div>
 
-                {/* Filter Tabs + Table */}
                 <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden mb-6 sm:mb-8">
-                    {/* Filter Header */}
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 sm:p-4 border-b border-slate-100">
                         <h3 className="text-base font-bold text-slate-900">Rankings</h3>
                         <div className="flex gap-1 p-1 bg-slate-100 rounded-lg overflow-x-auto self-start sm:self-auto max-w-full">
@@ -287,7 +271,6 @@ const PointsLeaderboardPage = () => {
                         </div>
                     </div>
 
-                    {/* Table */}
                     {leaderboardLoading ? (
                         <div className="p-8 space-y-3">
                             {[...Array(5)].map((_, i) => (
@@ -330,12 +313,10 @@ const PointsLeaderboardPage = () => {
                     )}
                 </div>
 
-                {/* Badges Section */}
                 <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 sm:p-6 mb-6 sm:mb-8">
                     <BadgeGrid badges={badges} isLoading={myBadgesLoading} />
                 </div>
 
-                {/* Points History */}
                 <PointsHistoryPanel />
             </div>
         </DashboardLayout>

@@ -23,12 +23,10 @@ export const logger = {
         if (isDev) console.info('[INFO]', ...args);
     },
 
-    /** Warnings — always shown (potential issues) */
     warn: (...args) => {
         console.warn('[WARN]', ...args);
     },
 
-    /** Errors — always shown (failures) */
     error: (...args) => {
         console.error('[ERROR]', ...args);
     },

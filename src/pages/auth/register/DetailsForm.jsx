@@ -55,7 +55,6 @@ const DetailsForm = ({ selectedRole, onSubmit, isSubmitting, onGoogle, isGoogleL
 
   return (
     <div className="bg-white/90 backdrop-blur-sm rounded-xl sm:rounded-2xl shadow-lg border border-border/50 p-4 sm:p-6 lg:p-8">
-      {/* Google SSO — carries selected role into OAuth state */}
       <button
         type="button"
         onClick={() => onGoogle(selectedRole)}
@@ -75,7 +74,6 @@ const DetailsForm = ({ selectedRole, onSubmit, isSubmitting, onGoogle, isGoogleL
         <span>{isGoogleLoading ? 'Connecting…' : 'Continue with Google'}</span>
       </button>
 
-      {/* Divider */}
       <div className="relative mb-5">
         <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-slate-200" /></div>
         <div className="relative flex justify-center"><span className="px-3 bg-white text-xs font-medium text-slate-400">or sign up with email</span></div>

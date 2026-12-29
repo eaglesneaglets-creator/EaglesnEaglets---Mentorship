@@ -3,9 +3,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 /**
- * Phase 31-02 — the Award modal must reflect the LIVE policy.
- *
- * No limit may be hardcoded in the component: a superadmin can change the
+ * The Award modal must reflect the LIVE policy: a superadmin can change the
  * ceiling at runtime, so the banner and the validation both derive from
  * GET /points/award-budget/.
  */
@@ -60,7 +58,6 @@ describe('AwardPointsModal — policy budget (31-02)', () => {
     expect(banner).toHaveTextContent('150');
     expect(banner).toHaveTextContent('max');
     expect(banner).toHaveTextContent('25');
-    // The per-award ceiling also drives the input placeholder.
     expect(screen.getByPlaceholderText('Up to 25')).toBeInTheDocument();
   });
 
@@ -78,7 +75,6 @@ describe('AwardPointsModal — policy budget (31-02)', () => {
     await user.type(screen.getByPlaceholderText(/Excellent submission/i), 'Good work this week');
     await user.click(screen.getByRole('button', { name: /Award Points/i }));
 
-    // Message names 25 (from the API), never the old hardcoded 1000.
     expect(await screen.findByText(/Maximum 25 points per award/i)).toBeInTheDocument();
     expect(mockMutate).not.toHaveBeenCalled();
   });
@@ -114,7 +110,6 @@ describe('AwardPointsModal — policy budget (31-02)', () => {
     expect(screen.queryByText(/points left today/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/Daily limit reached/i)).not.toBeInTheDocument();
 
-    // And no upper bound is applied.
     await user.selectOptions(screen.getByRole('combobox'), 'e1');
     await user.type(screen.getByLabelText(/Points to Award/i), '900');
     await user.type(screen.getByPlaceholderText(/Excellent submission/i), 'Admin correction applied');

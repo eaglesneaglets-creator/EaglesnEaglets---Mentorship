@@ -32,9 +32,6 @@ const Row = ({ item }) => {
   const actorName = actor?.full_name || `${actor?.first_name || ''} ${actor?.last_name || ''}`.trim() || 'System';
   return (
     <div className="flex gap-3 p-4 bg-white rounded-xl border border-slate-100">
-      {/* Phase 32-03 follow-up. `actorName` already resolves to 'System' for
-          system-generated rows, so <Avatar> renders 'SY' where this previously
-          hard-coded 'S'. */}
       <Avatar user={actor} name={actorName} size="sm" className="!w-9 !h-9" />
       <div className="flex-1 min-w-0">
         <div className="flex items-start justify-between gap-3">

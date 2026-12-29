@@ -1,7 +1,5 @@
 /**
- * EagletNestPage — tabbed home for mentee program lifecycle (plan 14-05 T5).
- *
- * Tabs (visibility driven by access_status):
+ * Tabs, driven by access_status:
  *   - My Program  : always shown
  *   - Discover    : hidden when has_active_program OR pending_program_request
  *   - Requests    : always shown

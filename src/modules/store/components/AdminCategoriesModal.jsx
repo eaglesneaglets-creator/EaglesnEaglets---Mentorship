@@ -29,7 +29,6 @@ const CategoryRow = ({ category, onSave, isSaving }) => {
     );
 };
 
-/** Add, rename and hide store categories. */
 const AdminCategoriesModal = ({ onClose }) => {
     const { data, isLoading } = useAllCategories();
     const save = useSaveCategory();

@@ -1,17 +1,7 @@
 import PropTypes from 'prop-types';
 import { motion } from 'framer-motion';
 
-/**
- * AnimatedBg — decorative drifting blobs behind page content.
- *
- * Extracted 2026-07-28: this markup was copy-pasted into 6 page files
- * byte-for-byte. The `variant` prop covers the one intentional colour
- * difference (GradingCenterPage's amber treatment) so pages share the motion
- * logic instead of each owning a copy.
- *
- * Note: NestCommunityHubPage keeps its own CSS-only `animate-blob` background —
- * a different implementation, deliberately not folded in here.
- */
+/** Decorative drifting blobs behind page content. */
 const VARIANTS = {
   emerald: [
     {

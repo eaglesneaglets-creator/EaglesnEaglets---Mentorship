@@ -1,6 +1,3 @@
-/**
- * useObjectives — React Query hooks for program objectives + rules (plan 14-06 T1).
- */
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from '@shared/components/ui/toast-utils';
 import { ProgramService } from '../services/program-service';

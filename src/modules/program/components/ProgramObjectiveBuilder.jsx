@@ -1,6 +1,3 @@
-/**
- * ProgramObjectiveBuilder — list of objectives + add-objective button (plan 14-06 T3).
- */
 import PropTypes from 'prop-types';
 import {
     useObjectives,

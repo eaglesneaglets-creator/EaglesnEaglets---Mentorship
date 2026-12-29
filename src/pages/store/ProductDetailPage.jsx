@@ -71,7 +71,6 @@ const ProductDetailPage = () => {
         <div className="min-h-screen bg-slate-50 pt-24">
             <StoreHeader forceScrolled />
 
-            {/* Loading skeleton */}
             {isLoading && (
                 <div className="max-w-6xl mx-auto px-4 py-10">
                     <div className="grid grid-cols-1 md:grid-cols-5 gap-8 animate-pulse">
@@ -86,7 +85,6 @@ const ProductDetailPage = () => {
                 </div>
             )}
 
-            {/* 404 state */}
             {!isLoading && !product && (
                 <div className="text-center py-20">
                     <Icon name='search_off' className='text-6xl text-slate-300' />
@@ -101,10 +99,8 @@ const ProductDetailPage = () => {
                 </div>
             )}
 
-            {/* Main content */}
             {!isLoading && product && (
                 <main className="max-w-6xl mx-auto px-4 py-8">
-                    {/* Breadcrumb */}
                     <nav className="text-sm text-slate-400 flex items-center gap-1 flex-wrap mb-6">
                         <Link to="/store" className="hover:text-primary transition-colors">
                             Store
@@ -123,9 +119,7 @@ const ProductDetailPage = () => {
                         </span>
                     </nav>
 
-                    {/* 2-column layout */}
                         <div className="grid grid-cols-1 md:grid-cols-5 gap-8 lg:gap-12">
-                        {/* Image gallery — 3/5 */}
                         <div className="md:col-span-3">
                             <div className="rounded-2xl overflow-hidden bg-slate-100 aspect-square">
                                 {images.length > 0 ? (
@@ -163,33 +157,27 @@ const ProductDetailPage = () => {
                             )}
                         </div>
 
-                        {/* Product info — 2/5 */}
                         <div className="md:col-span-2 flex flex-col gap-4">
-                            {/* Category badge */}
                             {categoryName && (
                                 <span className="bg-primary/10 text-primary text-xs font-semibold rounded-full px-3 py-1 inline-block self-start">
                                     {categoryName}
                                 </span>
                             )}
 
-                            {/* Name */}
                             <h1 className="text-2xl md:text-3xl font-bold text-slate-900 mt-3 leading-tight">
                                 {product.name}
                             </h1>
 
-                            {/* Price */}
                             <p className="text-3xl font-bold text-primary mt-2">
                                 ₵{Number(product.price).toLocaleString()}
                             </p>
 
-                            {/* Description */}
                             {product.description && (
                                 <div className="prose prose-sm text-slate-600 mt-4 max-w-none">
                                     <p>{product.description}</p>
                                 </div>
                             )}
 
-                            {/* Stock indicator */}
                             <div className="mt-2">
                                 {isOutOfStock ? (
                                     <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-red-50 text-red-600 text-sm font-medium rounded-full">
@@ -217,7 +205,6 @@ const ProductDetailPage = () => {
                                 )}
                             </div>
 
-                            {/* Quantity stepper */}
                             {!isOutOfStock && (
                                 <div className="flex items-center gap-3 mt-2">
                                     <span className="text-sm font-medium text-slate-700">Quantity</span>
@@ -243,7 +230,6 @@ const ProductDetailPage = () => {
                                 </div>
                             )}
 
-                            {/* Add to Cart button */}
                             <button
                                 onClick={handleAddToCart}
                                 disabled={isOutOfStock || isAdding}
@@ -268,7 +254,6 @@ const ProductDetailPage = () => {
                                 )}
                             </button>
 
-                            {/* Trust badges */}
                             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 border-t border-slate-100 pt-4 mt-2">
                                 {[
                                     { icon: 'lock', label: 'Secure Checkout' },
@@ -289,7 +274,6 @@ const ProductDetailPage = () => {
                         </div>
                     </div>
 
-                    {/* Related products */}
                     {related.length > 0 && (
                         <div className="mt-12">
                             <h2 className="text-xl font-bold text-slate-900 mb-5">

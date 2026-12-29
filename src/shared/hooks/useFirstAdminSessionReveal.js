@@ -1,11 +1,7 @@
 /**
- * useFirstAdminSessionReveal (plan 18-03).
- *
- * When the BE flips `user.admin_request.first_admin_session = true` on a
- * /auth/me/ response, the auth-store hydration already forces currentMode
- * to 'admin'. This hook fires a one-shot welcome toast on the same render
- * and clears the local guard so subsequent /auth/me/ fetches don't repeat
- * the toast within the same session.
+ * Shows a one-time welcome toast when /auth/me/ reports
+ * `admin_request.first_admin_session`, then clears the local guard so later
+ * fetches don't repeat it.
  */
 
 import { useEffect, useRef } from 'react';

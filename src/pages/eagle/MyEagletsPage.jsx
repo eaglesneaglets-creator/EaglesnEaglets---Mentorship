@@ -8,8 +8,6 @@ import Avatar from '../../shared/components/ui/Avatar';
 
 import Icon from '@shared/components/ui/Icon';
 
-// ─── Helpers ────────────────────────────────────────────────────────────────
-
 const fmtDate = (iso) => {
   if (!iso) return '—';
   return new Date(iso).toLocaleDateString('en-GB', {
@@ -19,17 +17,8 @@ const fmtDate = (iso) => {
   });
 };
 
-// The name-hashed gradient palette moved to shared/utils/initials.js in Phase
-// 32-03 (colorForName), so every surface gives a person the same fallback colour.
-
-// ─── Sub-components ──────────────────────────────────────────────────────────
-
-/**
- * Animated background — matches eagle variant in DashboardLayout
- */
 const PageBackground = () => (
   <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-    {/* Soft radial glow — primary */}
     <div
       className="absolute -top-32 -left-32 w-[600px] h-[600px] rounded-full opacity-[0.06]"
       style={{
@@ -37,7 +26,6 @@ const PageBackground = () => (
         animation: 'float-slow 22s ease-in-out infinite',
       }}
     />
-    {/* Warm gold glow — accent */}
     <div
       className="absolute bottom-0 right-0 w-[500px] h-[500px] rounded-full opacity-[0.05]"
       style={{
@@ -45,7 +33,6 @@ const PageBackground = () => (
         animation: 'float-medium 18s ease-in-out infinite',
       }}
     />
-    {/* Subtle dot-grid texture */}
     <div
       className="absolute inset-0 opacity-[0.018]"
       style={{
@@ -57,15 +44,11 @@ const PageBackground = () => (
   </div>
 );
 
-/**
- * Top stat card
- */
 const StatCard = ({ icon, iconBg, iconColor, label, value, delay = 0 }) => (
   <div
     className="group relative bg-white/80 backdrop-blur-sm rounded-2xl p-5 border border-slate-200/60 shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-500 overflow-hidden"
     style={{ animationDelay: `${delay}ms` }}
   >
-    {/* shimmer */}
     <div className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-[1200ms] ease-in-out bg-gradient-to-r from-transparent via-white/50 to-transparent pointer-events-none" />
     <div className="flex items-center gap-4">
       <div
@@ -90,9 +73,6 @@ StatCard.propTypes = {
   delay: PropTypes.number,
 };
 
-/**
- * Progress bar
- */
 const ProgressBar = ({ value = 0 }) => {
   const color =
     value >= 75
@@ -118,9 +98,6 @@ const ProgressBar = ({ value = 0 }) => {
 
 ProgressBar.propTypes = { value: PropTypes.number };
 
-/**
- * Status badge
- */
 const STATUS = {
   active: { bg: 'bg-emerald-50 text-emerald-700 border-emerald-200/60', dot: 'bg-emerald-400', label: 'Active' },
   inactive: { bg: 'bg-slate-100 text-slate-500 border-slate-200/60', dot: 'bg-slate-400', label: 'Inactive' },
@@ -141,9 +118,6 @@ const StatusBadge = ({ status }) => {
 
 StatusBadge.propTypes = { status: PropTypes.string };
 
-/**
- * Action icon button
- */
 const ActionBtn = ({ icon, title, onClick, className = '' }) => (
   <button
     title={title}
@@ -161,9 +135,6 @@ ActionBtn.propTypes = {
   className: PropTypes.string,
 };
 
-/**
- * Single eaglet row
- */
 const EagletRow = ({ member, nestName, onViewProfile, onMessage, onManage, onAward, delay = 0 }) => {
   // Backend returns `user_details` from UserMinimalSerializer
   const user = member.user_details || member.user || member;
@@ -181,11 +152,8 @@ const EagletRow = ({ member, nestName, onViewProfile, onMessage, onManage, onAwa
       className="group/row border-b border-slate-100/80 hover:bg-gradient-to-r hover:from-primary/[0.03] hover:to-transparent transition-all duration-500 cursor-pointer"
       style={{ animationDelay: `${delay}ms` }}
     >
-      {/* Eaglet name + avatar */}
       <td className="py-4 px-4">
         <div className="flex items-center gap-3 transition-transform duration-500 ease-out group-hover/row:translate-x-1">
-          {/* Phase 32-03: <Avatar> resolves the same URL chain internally and
-              owns the initials fallback + its own gradient palette. */}
           <Avatar
             user={user}
             name={fullName}
@@ -201,7 +169,6 @@ const EagletRow = ({ member, nestName, onViewProfile, onMessage, onManage, onAwa
         </div>
       </td>
 
-      {/* Nest */}
       <td className="py-4 px-3 hidden lg:table-cell">
         <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-primary/5 text-primary text-xs font-medium">
           <Icon name='diversity_3' className='text-[13px]' />
@@ -209,12 +176,10 @@ const EagletRow = ({ member, nestName, onViewProfile, onMessage, onManage, onAwa
         </span>
       </td>
 
-      {/* Date joined */}
       <td className="py-4 px-3 hidden md:table-cell">
         <p className="text-sm text-slate-600 tabular-nums">{fmtDate(joinDate)}</p>
       </td>
 
-      {/* Total points */}
       <td className="py-4 px-3 hidden sm:table-cell">
         <div className="flex items-center gap-1.5">
           <Icon name='stars' className='text-amber-500 text-[16px]' />
@@ -224,7 +189,6 @@ const EagletRow = ({ member, nestName, onViewProfile, onMessage, onManage, onAwa
         </div>
       </td>
 
-      {/* Current module + progress */}
       <td className="py-4 px-3">
         <div className="flex flex-col gap-1.5">
           <p className="text-sm text-slate-700 font-medium leading-tight max-w-[180px] sm:max-w-[220px] truncate">
@@ -234,12 +198,10 @@ const EagletRow = ({ member, nestName, onViewProfile, onMessage, onManage, onAwa
         </div>
       </td>
 
-      {/* Status */}
       <td className="py-4 px-3">
         <StatusBadge status={status} />
       </td>
 
-      {/* Actions */}
       <td className="py-4 px-4 text-right">
         <div className="flex items-center justify-end gap-1 opacity-0 group-hover/row:opacity-100 transition-opacity duration-300">
           <ActionBtn
@@ -282,9 +244,6 @@ EagletRow.propTypes = {
   delay: PropTypes.number,
 };
 
-/**
- * Empty state
- */
 const EmptyState = ({ query }) => (
   <div className="flex flex-col items-center justify-center py-20 text-center">
     <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-primary/10 to-blue-50 flex items-center justify-center mb-5 shadow-inner">
@@ -305,9 +264,6 @@ EmptyState.propTypes = { query: PropTypes.string };
 
 const SKELETON_WIDTHS = [72, 88, 65, 91, 78, 83, 69];
 
-/**
- * Skeleton row for loading state
- */
 const SkeletonRow = () => (
   <tr className="border-b border-slate-100">
     {[...Array(7)].map((_, i) => (
@@ -317,8 +273,6 @@ const SkeletonRow = () => (
     ))}
   </tr>
 );
-
-// ─── Hook: aggregate all eaglets across nests ─────────────────────────────────
 
 /**
  * Fetches members for a single nest — renders nothing if nestId is falsy.
@@ -346,8 +300,6 @@ NestMembersLoader.propTypes = {
   nestName: PropTypes.string,
   onLoaded: PropTypes.func.isRequired,
 };
-
-// ─── Main Page ────────────────────────────────────────────────────────────────
 
 const ITEMS_PER_PAGE = 8;
 
@@ -378,7 +330,6 @@ export const MyEagletsSection = ({ embedded = false, nestId: providedNestId = nu
     return raw;
   }, [providedNestId, providedNestName, nestsData]);
 
-  // Accumulate members across all nests as they load
   const [membersMap, setMembersMap] = useState({});
   const handleLoaded = useCallback((nestId, nestName, members) => {
     setMembersMap((prev) => {
@@ -387,7 +338,6 @@ export const MyEagletsSection = ({ embedded = false, nestId: providedNestId = nu
     });
   }, []);
 
-  // Flatten all members with their nest context, de-dupe by user id
   const allEaglets = useMemo(() => {
     const seen = new Set();
     const flat = [];
@@ -404,7 +354,6 @@ export const MyEagletsSection = ({ embedded = false, nestId: providedNestId = nu
     return flat;
   }, [membersMap]);
 
-  // Filters
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [nestFilter, setNestFilter] = useState('all');
@@ -427,7 +376,6 @@ export const MyEagletsSection = ({ embedded = false, nestId: providedNestId = nu
   const totalPages = Math.max(1, Math.ceil(filtered.length / ITEMS_PER_PAGE));
   const paginated = filtered.slice((page - 1) * ITEMS_PER_PAGE, page * ITEMS_PER_PAGE);
 
-  // Stats
   const totalEaglets = allEaglets.length;
   const activeCount = allEaglets.filter(
     (m) => (m.status === 'active' || m.status === 'approved')
@@ -440,7 +388,6 @@ export const MyEagletsSection = ({ embedded = false, nestId: providedNestId = nu
     (providedNestId ? false : nestsLoading) ||
     (nests.length > 0 && Object.keys(membersMap).length < nests.length);
 
-  // Actions
   const handleViewProfile = useCallback((member) => {
     const uid = member.user_details?.id || member.user?.id || member.id;
     if (uid) navigate(`/eagle/eaglets/${uid}`);
@@ -455,8 +402,6 @@ export const MyEagletsSection = ({ embedded = false, nestId: providedNestId = nu
     if (nestId) navigate(`/eagle/nests/${nestId}`);
   }, [navigate]);
 
-  // Award-points modal state. Pre-fills eaglet + nest so mentor skips
-  // the dropdowns when launching from a row.
   // The group chat of the nest picked in the filter, or of the first one.
   const messageNest = nests.find((n) => n.name === nestFilter) ?? nests[0];
 
@@ -478,7 +423,6 @@ export const MyEagletsSection = ({ embedded = false, nestId: providedNestId = nu
 
   return (
     <>
-      {/* Load members for each nest (side-effect loaders) */}
       {nests.map((nest) => (
         <NestMembersLoader
           key={nest.id}
@@ -492,7 +436,6 @@ export const MyEagletsSection = ({ embedded = false, nestId: providedNestId = nu
 
       <div className="space-y-7 animate-fade-in-up pb-8">
 
-        {/* ── Page Header (hidden when embedded — host page owns the header) ── */}
         {!embedded && (
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
@@ -530,7 +473,6 @@ export const MyEagletsSection = ({ embedded = false, nestId: providedNestId = nu
           </div>
         )}
 
-        {/* ── Stat Cards ───────────────────────────────────────────── */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <StatCard
             icon="group"
@@ -558,12 +500,9 @@ export const MyEagletsSection = ({ embedded = false, nestId: providedNestId = nu
           />
         </div>
 
-        {/* ── Table Card ───────────────────────────────────────────── */}
         <div className="bg-white/85 backdrop-blur-md rounded-2xl border border-slate-200/70 shadow-sm overflow-hidden">
 
-          {/* Toolbar */}
           <div className="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row gap-2 sm:gap-3">
-            {/* Search */}
             <div className="relative flex-1">
               <Icon
                 name='search'
@@ -577,7 +516,6 @@ export const MyEagletsSection = ({ embedded = false, nestId: providedNestId = nu
               />
             </div>
 
-            {/* Status + Nest filters — side by side on mobile */}
             <div className="flex gap-2 sm:contents">
             <select
               value={statusFilter}
@@ -602,7 +540,6 @@ export const MyEagletsSection = ({ embedded = false, nestId: providedNestId = nu
             </select>
             </div>
 
-            {/* Result count pill */}
             {!isLoading && (
               <div className="hidden sm:flex items-center px-3 rounded-xl bg-primary/5 border border-primary/10 text-xs font-semibold text-primary whitespace-nowrap self-center">
                 {filtered.length} {filtered.length === 1 ? 'eaglet' : 'eaglets'}
@@ -610,7 +547,6 @@ export const MyEagletsSection = ({ embedded = false, nestId: providedNestId = nu
             )}
           </div>
 
-          {/* Table */}
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
@@ -665,7 +601,6 @@ export const MyEagletsSection = ({ embedded = false, nestId: providedNestId = nu
             </table>
           </div>
 
-          {/* Pagination footer */}
           {!isLoading && filtered.length > 0 && (
             <div className="px-5 py-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3 bg-slate-50/40">
               <p className="text-xs text-slate-400">
@@ -730,7 +665,6 @@ export const MyEagletsSection = ({ embedded = false, nestId: providedNestId = nu
           )}
         </div>
 
-        {/* ── Quick-access: Nest Cards (legacy /eagle/eaglets only) ── */}
         {!embedded && nests.length > 0 && (
           <div>
             <div className="flex items-center justify-between mb-4">
@@ -758,7 +692,6 @@ export const MyEagletsSection = ({ embedded = false, nestId: providedNestId = nu
                     className="group flex items-center gap-4 p-4 rounded-2xl bg-white/80 backdrop-blur-sm border border-slate-200/60 hover:border-primary/30 hover:shadow-lg hover:-translate-y-1 transition-all duration-400 shadow-sm"
                     style={{ animationDelay: `${i * 60}ms` }}
                   >
-                    {/* Icon */}
                     <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-primary/10 to-blue-50 flex items-center justify-center flex-shrink-0 group-hover:from-primary/20 transition-all duration-400">
                       <Icon name='nest_eco_leaf' className='text-primary text-xl' />
                     </div>
@@ -780,7 +713,6 @@ export const MyEagletsSection = ({ embedded = false, nestId: providedNestId = nu
           </div>
         )}
 
-        {/* ── No nests fallback (legacy mode only) ─────────────────── */}
         {!embedded && !nestsLoading && nests.length === 0 && (
           <div className="flex flex-col items-center justify-center py-16 text-center bg-white/80 backdrop-blur-sm rounded-2xl border border-slate-200/60">
             <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-primary/10 to-blue-50 flex items-center justify-center mb-5">
@@ -801,7 +733,6 @@ export const MyEagletsSection = ({ embedded = false, nestId: providedNestId = nu
         )}
       </div>
 
-      {/* Page-scoped animation keyframes */}
       <style>{`
         @keyframes float-slow {
           0%, 100% { transform: translate(0, 0) scale(1); }

@@ -1,7 +1,6 @@
 import { apiClient } from '@api';
 
 const ContentService = {
-    // --- Modules ---
     getModules: (params) => {
         // Clean params to avoid ?nest=undefined
         const cleanParams = Object.fromEntries(
@@ -26,7 +25,6 @@ const ContentService = {
     updateModule: (id, data) => apiClient.patch(`/content/modules/${id}/`, data),
     deleteModule: (id) => apiClient.delete(`/content/modules/${id}/`),
 
-    // --- Content Items ---
     /** Direct link to a lesson's file; with download, the browser saves it. */
     getItemFile: (moduleId, itemId, download = false) =>
         apiClient.get(`/content/modules/${moduleId}/items/${itemId}/file/${download ? '?download=1' : ''}`),
@@ -35,7 +33,6 @@ const ContentService = {
     updateItem: (moduleId, itemId, formData) => apiClient.upload(`/content/modules/${moduleId}/items/${itemId}/`, formData, { method: 'PATCH' }),
     deleteItem: (moduleId, itemId) => apiClient.delete(`/content/modules/${moduleId}/items/${itemId}/`),
 
-    // --- Assignments ---
     getAssignments: (params) => {
         const query = params ? `?${new URLSearchParams(params)}` : '';
         return apiClient.get(`/content/assignments/${query}`);
@@ -51,7 +48,6 @@ const ContentService = {
     gradeSubmission: (assignmentId, submissionId, data) =>
         apiClient.patch(`/content/assignments/${assignmentId}/grade/${submissionId}/`, data),
 
-    // --- Progress ---
     updateProgress: (itemId, data) => apiClient.patch(`/content/progress/${itemId}/`, data),
 };
 

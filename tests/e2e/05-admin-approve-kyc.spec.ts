@@ -10,7 +10,6 @@ test.describe('Admin: approve / reject KYC application', () => {
         await page.goto('/admin/kyc');
         await expect(page.getByText(/kyc management|review portal/i).first()).toBeVisible({ timeout: 5_000 });
 
-        // Default tab is "All". Click "Pending" / "Submitted" to focus actionable items.
         const pendingTab = page.getByRole('button', { name: /^pending$|^submitted$/i }).first();
         if (await pendingTab.isVisible({ timeout: 2_000 }).catch(() => false)) {
             await pendingTab.click();

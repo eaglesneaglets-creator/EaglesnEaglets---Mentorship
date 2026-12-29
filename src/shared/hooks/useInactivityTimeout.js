@@ -39,25 +39,21 @@ export const useInactivityTimeout = ({
   const [remainingTime, setRemainingTime] = useState(warningMs);
   const countdownRef = useRef(null);
 
-  // Reset timers on activity
   const resetTimers = useCallback(() => {
     lastActivityRef.current = Date.now();
     setShowWarning(false);
 
-    // Clear existing timers
     if (timeoutRef.current) clearTimeout(timeoutRef.current);
     if (warningRef.current) clearTimeout(warningRef.current);
     if (countdownRef.current) clearInterval(countdownRef.current);
 
     if (!enabled || !isAuthenticated) return;
 
-    // Set warning timer
     warningRef.current = setTimeout(() => {
       setShowWarning(true);
       setRemainingTime(warningMs);
       onWarning?.();
 
-      // Start countdown
       countdownRef.current = setInterval(() => {
         setRemainingTime((prev) => {
           const newTime = prev - 1000;
@@ -69,12 +65,10 @@ export const useInactivityTimeout = ({
       }, 1000);
     }, timeoutMs - warningMs);
 
-    // Set logout timer
     timeoutRef.current = setTimeout(async () => {
       setShowWarning(false);
       if (countdownRef.current) clearInterval(countdownRef.current);
 
-      // Dispatch session expired event
       window.dispatchEvent(
         new CustomEvent('auth:logout', { detail: { reason: 'session_expired' } })
       );
@@ -100,15 +94,12 @@ export const useInactivityTimeout = ({
     }
   }, [resetTimers]);
 
-  // Extend session (called when user clicks "Stay logged in")
   const extendSession = useCallback(() => {
     resetTimers();
   }, [resetTimers]);
 
-  // Setup activity listeners
   useEffect(() => {
     if (!enabled || !isAuthenticated) {
-      // Cleanup if disabled or not authenticated
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
       if (warningRef.current) clearTimeout(warningRef.current);
       if (countdownRef.current) clearInterval(countdownRef.current);
@@ -116,10 +107,8 @@ export const useInactivityTimeout = ({
       return;
     }
 
-    // Initial timer setup
     resetTimers();
 
-    // Add activity listeners
     ACTIVITY_EVENTS.forEach((event) => {
       window.addEventListener(event, handleActivity, { passive: true });
     });
@@ -144,7 +133,6 @@ export const useInactivityTimeout = ({
     };
   }, [enabled, isAuthenticated, handleActivity, resetTimers]);
 
-  // Cleanup on unmount
   useEffect(() => {
     return () => {
       if (timeoutRef.current) clearTimeout(timeoutRef.current);

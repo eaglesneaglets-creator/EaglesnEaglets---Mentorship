@@ -1,17 +1,8 @@
-/**
- * Donation Service
- *
- * All API calls for campaigns and Hubtel mobile money donations.
- * Uses the native fetch apiClient — no axios.
- */
-
 import { apiClient } from '@api';
 
 const donationService = {
-  /** List all active campaigns */
   getCampaigns: () => apiClient.get('/donations/campaigns/'),
 
-  /** Get a single campaign by ID */
   getCampaign: (id) => apiClient.get(`/donations/campaigns/${id}/`),
 
   /**
@@ -52,7 +43,6 @@ const donationService = {
   checkDonationStatus: (donationId) =>
     apiClient.post(`/donations/status/check/${donationId}/`, {}, { skipAuth: true }),
 
-  /** Authenticated user's donation history */
   getMyDonations: () => apiClient.get('/donations/my-donations/'),
 
   /** Every donation, newest first. Admin only. Filters: days, min_amount, status, page, page_size */
@@ -63,7 +53,6 @@ const donationService = {
     return apiClient.get(`/donations/admin/donations/${query ? `?${query}` : ''}`);
   },
 
-  /** Admin aggregate stats */
   getAdminStats: () => apiClient.get('/donations/admin/stats/'),
 };
 

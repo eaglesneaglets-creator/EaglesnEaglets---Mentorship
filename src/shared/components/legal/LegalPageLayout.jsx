@@ -3,12 +3,8 @@ import PublicNavbar from '@shared/components/layout/PublicNavbar';
 import PublicFooter from '@shared/components/layout/PublicFooter';
 
 /**
- * LegalPageLayout — shared chrome for public legal documents (Terms, Privacy,
- * Code of Conduct). Wraps content in the public navbar/footer + a readable prose
- * column, and renders a standing "first draft" banner so no one mistakes these
- * drafts for counsel-reviewed terms.
- *
- * Reused by 21-02 (Privacy) and 21-03 (Code of Conduct).
+ * Shared chrome for public legal documents. Renders a standing "first draft"
+ * banner so no one mistakes the drafts for counsel-reviewed terms.
  */
 const LegalPageLayout = ({ title, version, lastUpdated, draft = true, children }) => (
   <div className="min-h-screen bg-background flex flex-col">

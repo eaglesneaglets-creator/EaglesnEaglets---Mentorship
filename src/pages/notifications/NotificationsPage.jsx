@@ -8,7 +8,6 @@ import { formatRelativeTime } from '../../shared/utils';
 
 import Icon from '@shared/components/ui/Icon';
 
-/* ─── Notification type metadata ─── */
 const NOTIF_META = {
     mentorship_request: { icon: 'person_add', color: 'bg-blue-500', lightBg: 'bg-blue-50 text-blue-600', label: 'Mentorship' },
     mentorship_approved: { icon: 'check_circle', color: 'bg-emerald-500', lightBg: 'bg-emerald-50 text-emerald-600', label: 'Approved' },
@@ -29,7 +28,6 @@ const FILTER_TABS = [
     { key: 'points', label: 'Points & Badges', icon: 'stars' },
 ];
 
-/* ─── Date grouping helper ─── */
 const groupByDate = (items) => {
     const groups = {};
     const now = new Date();
@@ -53,7 +51,6 @@ const groupByDate = (items) => {
     return groups;
 };
 
-/* ─── Single notification row ─── */
 const NotificationRow = ({ notif, onRead, onNavigate, index }) => {
     const meta = NOTIF_META[notif.notification_type] || NOTIF_META.general;
 
@@ -74,17 +71,14 @@ const NotificationRow = ({ notif, onRead, onNavigate, index }) => {
                 }
             `}
         >
-            {/* Unread dot */}
             {!notif.is_read && (
                 <div className="absolute top-4 left-1.5 w-2 h-2 rounded-full bg-primary animate-pulse" />
             )}
 
-            {/* Icon */}
             <div className={`w-10 h-10 rounded-xl ${meta.lightBg} flex items-center justify-center flex-shrink-0 transition-transform duration-200 group-hover:scale-110`}>
                 <Icon name={meta.icon} className='text-xl' />
             </div>
 
-            {/* Content */}
             <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 mb-0.5">
                     <p className={`text-sm ${!notif.is_read ? 'font-bold text-slate-900' : 'font-medium text-slate-700'}`}>
@@ -97,7 +91,6 @@ const NotificationRow = ({ notif, onRead, onNavigate, index }) => {
                 <p className="text-sm text-slate-500 leading-relaxed line-clamp-2">{notif.message}</p>
             </div>
 
-            {/* Time + Action */}
             <div className="flex flex-col items-end gap-2 flex-shrink-0 pt-0.5">
                 <span className="text-xs text-slate-400">{formatRelativeTime(notif.created_at)}</span>
                 {notif.action_url && (
@@ -110,7 +103,6 @@ const NotificationRow = ({ notif, onRead, onNavigate, index }) => {
     );
 };
 
-/* ─── Main Page ─── */
 const NotificationsPage = () => {
     const navigate = useNavigate();
     const { user } = useAuthStore();
@@ -127,7 +119,6 @@ const NotificationsPage = () => {
     );
     const unreadCount = unreadData?.data?.count ?? unreadData?.data?.unread_count ?? 0;
 
-    // Filter notifications
     const filtered = useMemo(() => {
         switch (activeTab) {
             case 'unread':
@@ -157,7 +148,6 @@ const NotificationsPage = () => {
     return (
         <DashboardLayout variant={variant}>
             <div className="max-w-3xl mx-auto">
-                {/* Header */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
                     <div>
                         <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-3">
@@ -188,7 +178,6 @@ const NotificationsPage = () => {
                     )}
                 </div>
 
-                {/* Filter Tabs */}
                 <div className="flex gap-1 p-1 bg-slate-100/80 rounded-xl mb-6 overflow-x-auto">
                     {FILTER_TABS.map((tab) => (
                         <button
@@ -213,7 +202,6 @@ const NotificationsPage = () => {
                     ))}
                 </div>
 
-                {/* Loading */}
                 {isLoading && (
                     <div className="space-y-3">
                         {[...Array(5)].map((_, i) => (
@@ -228,7 +216,6 @@ const NotificationsPage = () => {
                     </div>
                 )}
 
-                {/* Grouped Notifications */}
                 {!isLoading && (
                     <AnimatePresence mode="wait">
                         <motion.div
@@ -265,7 +252,6 @@ const NotificationsPage = () => {
                                 );
                             })}
 
-                            {/* Empty State */}
                             {filtered.length === 0 && (
                                 <motion.div
                                     initial={{ opacity: 0, scale: 0.95 }}

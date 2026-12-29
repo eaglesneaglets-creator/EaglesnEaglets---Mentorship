@@ -10,7 +10,6 @@ import AnimatedBg from '../../shared/components/ui/AnimatedBg';
 
 import Icon from '@shared/components/ui/Icon';
 
-/* ─── Status Configs ─── */
 const STATUS_MAP = {
     not_started: { label: 'Not Started', bg: 'bg-slate-100', text: 'text-slate-600' },
     in_progress: { label: 'In Progress', bg: 'bg-amber-50', text: 'text-amber-700' },
@@ -20,9 +19,6 @@ const STATUS_MAP = {
     returned:    { label: 'Returned', bg: 'bg-red-50', text: 'text-red-700' },
 };
 
-/* ─── Soft animated background ─── */
-
-/* ─── Resource Item ─── */
 const ResourceItem = ({ resource }) => {
     const isLink = resource.type === 'link' || resource.content_type === 'reading';
     const icon = isLink ? 'link' : 'description';
@@ -53,7 +49,6 @@ const ResourceItem = ({ resource }) => {
     );
 };
 
-/* ─── Main Page ─── */
 const AssignmentDetailPage = () => {
     const { moduleId, itemId } = useParams();
     const navigate = useNavigate();
@@ -72,16 +67,13 @@ const AssignmentDetailPage = () => {
     const [showError, setShowError] = useState(false);
     const [errorMessage, setErrorMessage] = useState('');
 
-    // Submission state
     const latestSubmission = assignment.latest_submission;
     const submissionStatus = latestSubmission?.status || 'not_started';
     const statusCfg = STATUS_MAP[submissionStatus] || STATUS_MAP.not_started;
     const canSubmit = (assignment.submissions_left ?? 1) > 0;
 
-    // Assignment ID badge
     const assignmentId = assignment.id ? `#ASG-${String(assignment.id).slice(-4).padStart(4, '0')}` : null;
 
-    /* ─── File Handlers ─── */
     const handleDragOver = (e) => { e.preventDefault(); setIsDragging(true); };
     const handleDragLeave = () => setIsDragging(false);
     const handleDrop = (e) => {
@@ -122,7 +114,6 @@ const AssignmentDetailPage = () => {
             <AnimatedBg />
             <div className="flex-1 w-full max-w-6xl mx-auto py-6 md:py-8 px-4 sm:px-6">
 
-                {/* Back button */}
                 <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="mb-6">
                     <button onClick={() => navigate(backPath)}
                         className="group flex items-center gap-2 text-sm font-semibold text-slate-400 hover:text-primary transition-colors">
@@ -142,7 +133,6 @@ const AssignmentDetailPage = () => {
                     </div>
                 ) : (
                     <>
-                        {/* ─── Header Card ─── */}
                         <motion.div
                             initial={{ opacity: 0, y: 16 }}
                             animate={{ opacity: 1, y: 0 }}
@@ -150,7 +140,6 @@ const AssignmentDetailPage = () => {
                         >
                             <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                                 <div>
-                                    {/* ID + Status */}
                                     <div className="flex items-center gap-2.5 mb-3">
                                         {assignmentId && (
                                             <span className="text-[11px] font-mono font-bold bg-primary/10 text-primary px-2.5 py-1 rounded-md">
@@ -162,13 +151,11 @@ const AssignmentDetailPage = () => {
                                         </span>
                                     </div>
 
-                                    {/* Title */}
                                     <h1 className="text-xl sm:text-2xl font-bold text-slate-900 leading-tight">
                                         {assignment.title || 'Assignment'}
                                     </h1>
                                 </div>
 
-                                {/* Action buttons */}
                                 <div className="flex items-center gap-2 shrink-0">
                                     {assignment.file_url ? (
                                         <a
@@ -186,17 +173,14 @@ const AssignmentDetailPage = () => {
                             </div>
                         </motion.div>
 
-                        {/* ─── Two-Column Layout ─── */}
                         <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
 
-                            {/* LEFT — Instructions + Resources (3 cols) */}
                             <motion.div
                                 initial={{ opacity: 0, y: 16 }}
                                 animate={{ opacity: 1, y: 0 }}
                                 transition={{ delay: 0.1 }}
                                 className="lg:col-span-3 space-y-6"
                             >
-                                {/* Full Instructions */}
                                 <div className="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-6">
                                     <h2 className="text-base font-bold text-slate-900 mb-4 flex items-center gap-2">
                                         <span className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
@@ -210,7 +194,6 @@ const AssignmentDetailPage = () => {
                                         </p>
                                     </div>
 
-                                    {/* Key Requirements (if description has bullet points we show them) */}
                                     {assignment.requirements?.length > 0 && (
                                         <div className="mt-5">
                                             <h3 className="text-sm font-bold text-slate-900 mb-2">Key Requirements:</h3>
@@ -223,7 +206,6 @@ const AssignmentDetailPage = () => {
                                     )}
                                 </div>
 
-                                {/* Attached Resources */}
                                 {(assignment.resources?.length > 0 || assignment.attachments?.length > 0) && (
                                     <div className="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-6">
                                         <h2 className="text-base font-bold text-slate-900 mb-4 flex items-center gap-2">
@@ -240,7 +222,6 @@ const AssignmentDetailPage = () => {
                                     </div>
                                 )}
 
-                                {/* Previous Submission (if exists) */}
                                 {latestSubmission && (
                                     <div className="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-6">
                                         <h2 className="text-base font-bold text-slate-900 mb-4 flex items-center gap-2">
@@ -271,7 +252,6 @@ const AssignmentDetailPage = () => {
                                             )}
                                         </div>
 
-                                        {/* Grade */}
                                         {latestSubmission.grade && (
                                             <div className="p-4 bg-emerald-50 rounded-xl border border-emerald-200 flex items-center gap-3">
                                                 <div className="w-12 h-12 rounded-xl bg-emerald-100 flex items-center justify-center">
@@ -289,7 +269,6 @@ const AssignmentDetailPage = () => {
                                 )}
                             </motion.div>
 
-                            {/* RIGHT — Submit Your Work (2 cols) */}
                             <motion.div
                                 initial={{ opacity: 0, y: 16 }}
                                 animate={{ opacity: 1, y: 0 }}
@@ -312,7 +291,6 @@ const AssignmentDetailPage = () => {
                                         </p>
                                     ) : (
                                     <form onSubmit={handleSubmit} className="space-y-5">
-                                        {/* File Upload */}
                                         <div
                                             onClick={() => fileInputRef.current?.click()}
                                             onDragOver={handleDragOver}
@@ -348,7 +326,6 @@ const AssignmentDetailPage = () => {
                                             )}
                                         </div>
 
-                                        {/* Message to Mentor */}
                                         <div>
                                             <label className="block text-sm font-bold text-slate-700 mb-2">Message to Mentor</label>
                                             <textarea
@@ -360,7 +337,6 @@ const AssignmentDetailPage = () => {
                                             />
                                         </div>
 
-                                        {/* Submit Button */}
                                         <motion.button
                                             whileHover={{ scale: 1.01 }}
                                             whileTap={{ scale: 0.98 }}
@@ -375,7 +351,6 @@ const AssignmentDetailPage = () => {
                                             )}
                                         </motion.button>
 
-                                        {/* Disclaimer */}
                                         <p className="text-[11px] text-slate-400 text-center leading-relaxed italic">
                                             By submitting, you agree that this work is your own and adheres to the platform's academic integrity policies.
                                         </p>
@@ -388,7 +363,6 @@ const AssignmentDetailPage = () => {
                 )}
             </div>
 
-            {/* ─── Success Modal ─── */}
             <AnimatePresence>
                 {showSuccess && (
                     <motion.div
@@ -406,7 +380,6 @@ const AssignmentDetailPage = () => {
                             onClick={(e) => e.stopPropagation()}
                             className="bg-white rounded-3xl shadow-2xl p-8 max-w-sm w-full text-center"
                         >
-                            {/* Animated checkmark */}
                             <motion.div
                                 initial={{ scale: 0 }}
                                 animate={{ scale: 1 }}
@@ -448,7 +421,6 @@ const AssignmentDetailPage = () => {
                     </motion.div>
                 )}
 
-                {/* ─── Fail Modal ─── */}
                 {showError && (
                     <motion.div
                         initial={{ opacity: 0 }}

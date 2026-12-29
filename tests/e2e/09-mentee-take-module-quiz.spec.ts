@@ -14,7 +14,6 @@ test.describe('Mentee: take module quiz', () => {
         await firstModule.click();
         await expect(page.getByRole('button', { name: 'Send answers' })).toBeVisible({ timeout: 10_000 });
 
-        // Pick first radio option per visible question
         const radios = page.locator('input[type="radio"]');
         const count = await radios.count();
         test.skip(count === 0, 'Quiz has no questions');

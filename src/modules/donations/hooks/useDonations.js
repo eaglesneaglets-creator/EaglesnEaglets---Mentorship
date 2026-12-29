@@ -1,15 +1,5 @@
-/**
- * Donation React Query Hooks
- *
- * Query key factory + typed hooks for campaigns, donations, and admin stats.
- */
-
 import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query';
 import donationService from '../services/donation-service';
-
-// ---------------------------------------------------------------------------
-// Query key factory
-// ---------------------------------------------------------------------------
 
 export const donationKeys = {
   all: ['donations'],
@@ -21,10 +11,6 @@ export const donationKeys = {
   adminStats: () => [...donationKeys.all, 'admin-stats'],
 };
 
-// ---------------------------------------------------------------------------
-// Campaign queries
-// ---------------------------------------------------------------------------
-
 export function useCampaigns() {
   return useQuery({
     queryKey: donationKeys.campaigns(),
@@ -33,19 +19,11 @@ export function useCampaigns() {
   });
 }
 
-// ---------------------------------------------------------------------------
-// Donation mutation
-// ---------------------------------------------------------------------------
-
 export function useInitiateDonation() {
   return useMutation({
     mutationFn: (data) => donationService.initiateDonation(data),
   });
 }
-
-// ---------------------------------------------------------------------------
-// Status poller — used after initiation to detect SUCCESS / FAILED
-// ---------------------------------------------------------------------------
 
 export function useDonationStatus(donationId, { enabled = false } = {}) {
   return useQuery({
@@ -54,17 +32,12 @@ export function useDonationStatus(donationId, { enabled = false } = {}) {
     enabled: enabled && !!donationId,
     refetchInterval: (query) => {
       const status = query.state.data?.data?.status;
-      // Stop polling once terminal state reached
       if (status === 'success' || status === 'failed') return false;
       return 3000; // poll every 3 seconds
     },
     staleTime: 0,
   });
 }
-
-// ---------------------------------------------------------------------------
-// My Donations (authenticated)
-// ---------------------------------------------------------------------------
 
 export function useMyDonations({ enabled = true } = {}) {
   return useQuery({
@@ -75,17 +48,13 @@ export function useMyDonations({ enabled = true } = {}) {
   });
 }
 
-// ---------------------------------------------------------------------------
-// Admin stats
-// ---------------------------------------------------------------------------
-
 export function useAdminDonationStats({ enabled = true } = {}) {
   return useQuery({
     queryKey: donationKeys.adminStats(),
     queryFn: () => donationService.getAdminStats(),
     enabled,
     staleTime: 60 * 1000,
-    refetchInterval: 60 * 1000, // auto-refresh every minute
+    refetchInterval: 60 * 1000,
   });
 }
 

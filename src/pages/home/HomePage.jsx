@@ -21,9 +21,6 @@ const heroBgSrcSet = [640, 1024, 1280, 1920]
     .map((w) => `${heroImageUrl(w)} ${w}w`)
     .join(', ');
 
-/* ═══════════════════════════════════════════════
-   HERO SECTION — 4K photo background
-   ═══════════════════════════════════════════════ */
 const HeroSection = () => {
     const navigate = useNavigate();
 
@@ -101,9 +98,6 @@ const HeroSection = () => {
     );
 };
 
-/* ═══════════════════════════════════════════════
-   ABOUT SECTION — 2-column: text left, illustration right
-   ═══════════════════════════════════════════════ */
 const AboutSection = () => {
     const navigate = useNavigate();
     return (
@@ -111,7 +105,6 @@ const AboutSection = () => {
             <div className="max-w-7xl mx-auto">
                 <div className="grid md:grid-cols-2 gap-10 sm:gap-12 md:gap-16 items-center">
 
-                    {/* Left: text */}
                     <div>
                         <FadeIn delay={0} direction="right">
                             <span className="text-[10px] sm:text-xs font-bold uppercase tracking-[0.2em] text-primary mb-2 sm:mb-3 block">
@@ -146,13 +139,11 @@ const AboutSection = () => {
                         </FadeIn>
                     </div>
 
-                    {/* Right: illustration */}
                     <FadeIn delay={0.1} direction="left">
                         <div className="relative">
                             <div className="rounded-2xl sm:rounded-3xl overflow-hidden bg-slate-50 border border-slate-100 shadow-xl shadow-slate-200/40 aspect-[4/3] sm:aspect-auto">
                                 <LearningIllustration />
                             </div>
-                            {/* Small floating badge — sits inside the card on phones so it doesn't clip past the viewport */}
                             <motion.div
                                 initial={{ opacity: 0, scale: 0.8 }}
                                 animate={{ opacity: 1, scale: 1 }}
@@ -175,9 +166,6 @@ const AboutSection = () => {
     );
 };
 
-/* ═══════════════════════════════════════════════
-   STORE — real products from API
-   ═══════════════════════════════════════════════ */
 const StoreSection = () => {
     const { data: productsData, isLoading } = useProducts();
     const allProducts = productsData?.data ?? [];
@@ -258,12 +246,11 @@ const StoreSection = () => {
     );
 };
 
-/* ═══════════════════════════════════════════════
-   TESTIMONIALS — Voices of the Nest
-   Temporarily unmounted from the homepage (placeholder quotes).
-   Exported so it stays lint-clean; re-add <TestimonialsSection /> to
-   HomePage's render once real testimonials are collected.
-   ═══════════════════════════════════════════════ */
+/*
+ * Not mounted on the homepage yet (placeholder quotes). Exported so it stays
+ * lint-clean; add <TestimonialsSection /> to HomePage once real testimonials
+ * are collected.
+ */
 const TestimonialsSection = () => {
     const testimonials = [
         {
@@ -349,9 +336,6 @@ const TestimonialsSection = () => {
     );
 };
 
-/* ═══════════════════════════════════════════════
-   DONATE SECTION — Centered green card
-   ═══════════════════════════════════════════════ */
 const DonateSection = () => {
     const navigate = useNavigate();
 
@@ -359,13 +343,11 @@ const DonateSection = () => {
         <section id="donate" className="py-14 sm:py-20 lg:py-24 px-4 sm:px-6 bg-white">
             <div className="max-w-4xl mx-auto">
                 <FadeIn direction="up">
-                    {/* Rounded green gradient card */}
                     <div className="relative rounded-2xl sm:rounded-3xl overflow-hidden px-5 sm:px-8 py-10 sm:py-14 lg:py-16 text-center"
                         style={{
                             background: 'linear-gradient(135deg, #dcfce7 0%, #bbf7d0 40%, #d1fae5 70%, #ecfdf5 100%)',
                         }}>
 
-                        {/* Heading */}
                         <h2 className="text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 tracking-tight mb-3 sm:mb-4">
                             Support the Mission
                         </h2>
@@ -373,7 +355,6 @@ const DonateSection = () => {
                             Every contribution helps us provide more resources, mentoring sessions, and safe environments for our eaglets to soar. Together, we can make a lasting impact.
                         </p>
 
-                        {/* CTA — centered single button */}
                         <div className="flex justify-center">
                             <motion.button
                                 whileHover={{ scale: 1.05 }}
@@ -391,9 +372,6 @@ const DonateSection = () => {
     );
 };
 
-/* ═══════════════════════════════════════════════
-   FOOTER — 4-column, light background
-   ═══════════════════════════════════════════════ */
 const HomePage = () => {
     useEffect(() => {
         document.documentElement.style.scrollBehavior = 'smooth';
@@ -406,7 +384,6 @@ const HomePage = () => {
             <HeroSection />
             <AboutSection />
             <StoreSection />
-            {/* <TestimonialsSection /> — re-enable when real testimonials exist */}
             <DonateSection />
             <PublicFooter />
         </div>

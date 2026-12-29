@@ -7,9 +7,6 @@
  * sanitize module (and DOMPurify) into any bundle that only wanted formatDate.
  */
 
-/**
- * Format currency (Ghanaian Cedi)
- */
 export const formatCurrency = (amount, currency = 'GHS') => {
   return new Intl.NumberFormat('en-GH', {
     style: 'currency',
@@ -17,9 +14,6 @@ export const formatCurrency = (amount, currency = 'GHS') => {
   }).format(amount);
 };
 
-/**
- * Format date
- */
 export const formatDate = (date, options = {}, fallback = '—') => {
   // Same epoch trap as formatRelativeTime: `new Date(null)` is 1970-01-01, not
   // an invalid date, so an unset value would render as "Jan 1, 1970".
@@ -38,9 +32,6 @@ export const formatDate = (date, options = {}, fallback = '—') => {
   return new Intl.DateTimeFormat('en-GH', defaultOptions).format(parsed);
 };
 
-/**
- * Format relative time (e.g., "2 hours ago")
- */
 export const formatRelativeTime = (date, fallback = 'No activity yet') => {
   // Guard the empty cases FIRST. `new Date(null)` does not produce an invalid
   // date — JS coerces null to 0, i.e. the Unix epoch — so an unset timestamp
@@ -78,31 +69,16 @@ export const formatRelativeTime = (date, fallback = 'No activity yet') => {
   return 'just now';
 };
 
-/**
- * Truncate text with ellipsis
- */
 export const truncate = (text, maxLength = 100) => {
   if (!text || text.length <= maxLength) return text;
   return `${text.substring(0, maxLength)}...`;
 };
 
-/**
- * Capitalize first letter
- */
 export const capitalize = (str) => {
   if (!str) return '';
   return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
 };
 
-// `getInitials` was removed here in Phase 32-03. It had no production callers and
-// its contract disagreed with the canonical one ('John' → 'J' vs 'JO', '' → ''
-// vs '?'), so re-exporting the canonical version under this name would have been
-// a silent behaviour change. Import from `shared/utils/initials` instead — or
-// better, use <Avatar>, which handles the picture-vs-initials decision for you.
-
-/**
- * Class name utility (simple alternative to clsx)
- */
 export const cn = (...classes) => {
   return classes.filter(Boolean).join(' ');
 };

@@ -18,10 +18,6 @@ export const nestKeys = {
     events: (id) => [...nestKeys.detail(id), 'events'],
 };
 
-// ------------------------------------------------------------------
-// Queries
-// ------------------------------------------------------------------
-
 export const useNests = (filters = {}) => {
     return useQuery({
         queryKey: nestKeys.list(filters),
@@ -94,10 +90,6 @@ export const useNestEvents = (id, filters = {}) => {
     });
 };
 
-// ------------------------------------------------------------------
-// Mutations
-// ------------------------------------------------------------------
-
 const useEventMutation = (nestId, mutationFn) => {
     const queryClient = useQueryClient();
     return useMutation({
@@ -131,7 +123,7 @@ export const useUpdateNest = (id) => {
     });
 };
 
-// Plan 14.5-02: program-enrollment-aware join.
+// Joins through a program enrollment.
 export const useEnrollNest = (id) => {
     const queryClient = useQueryClient();
     return useMutation({
@@ -165,8 +157,3 @@ export const useCreatePost = (nestId) => {
         },
     });
 };
-
-// Note: useRemoveMember was removed (2026-07-28) — never exported, and no
-// mentor-side remove-member UI exists. Admin removal is handled separately by
-// useAdminNests/adminNestService (Phase 27). NestService.removeMember and its
-// backend endpoint remain available if a mentor-side flow is ever built.

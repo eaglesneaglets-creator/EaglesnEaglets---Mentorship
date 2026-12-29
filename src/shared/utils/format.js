@@ -1,8 +1,4 @@
-/**
- * Display formatters — the single place money, counts and dates are turned
- * into text. The UI previously wrote Ghana cedis three ways (₵, GHS, GH₵) and
- * produced strings like "1 Days".
- */
+/** Display formatters: the single place money, counts and dates become text. */
 
 const cedi = new Intl.NumberFormat('en-GH', {
   minimumFractionDigits: 2,

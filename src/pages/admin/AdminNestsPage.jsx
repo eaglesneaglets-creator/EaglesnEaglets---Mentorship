@@ -41,7 +41,6 @@ const AdminNestsPage = () => {
   return (
     <DashboardLayout variant="admin">
       <div className="space-y-6 pb-8">
-        {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
             <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Nests Community</h1>
@@ -57,7 +56,6 @@ const AdminNestsPage = () => {
           </button>
         </div>
 
-        {/* Filter bar */}
         <div className="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col sm:flex-row gap-3 sm:items-center">
           <div className="relative flex-1 min-w-0">
             <Icon
@@ -102,7 +100,6 @@ const AdminNestsPage = () => {
           </div>
         </div>
 
-        {/* Content */}
         {isLoading ? (
           <div className={view === 'grid' ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5' : 'space-y-3'}>
             {[...Array(8)].map((_, i) => (
@@ -127,7 +124,6 @@ const AdminNestsPage = () => {
           </div>
         )}
 
-        {/* Pagination */}
         {!isLoading && nests.length > 0 && (hasNext || hasPrev) && (
           <div className="flex items-center justify-center gap-3 pt-2">
             <button

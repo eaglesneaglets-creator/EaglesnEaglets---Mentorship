@@ -1,10 +1,3 @@
-/**
- * StoreHeader
- *
- * Floating pill navbar for the Store pages — same visual language as PublicNavbar
- * but with store-specific icons (cart badge + orders).
- */
-
 import { useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';

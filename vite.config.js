@@ -78,7 +78,6 @@ const pdfAssets = () => {
   };
 };
 
-// https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
 
@@ -96,12 +95,10 @@ export default defineConfig(({ mode }) => {
       drop: mode === 'production' ? ['console', 'debugger'] : [],
     },
 
-    // Path aliases for cleaner imports
     resolve: {
       alias: aliases,
     },
 
-    // Development server config
     server: {
       port: 5173,
       strictPort: true,
@@ -117,7 +114,6 @@ export default defineConfig(({ mode }) => {
       },
     },
 
-    // Build optimizations
     build: {
       target: 'es2020',
       outDir: 'dist',
@@ -163,10 +159,8 @@ export default defineConfig(({ mode }) => {
       chunkSizeWarningLimit: 800,
     },
 
-    // Environment variable prefix
     envPrefix: 'VITE_',
 
-    // Preview server (for testing production builds)
     preview: {
       port: 4173,
       strictPort: true,

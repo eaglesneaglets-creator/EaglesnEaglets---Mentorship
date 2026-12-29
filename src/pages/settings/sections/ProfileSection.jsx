@@ -98,9 +98,7 @@ function KycProfileForm({ role }) {
         </span>
       </div>
 
-      {/* Phase 32-02: always editable, independent of KYC status. Reads the
-          current user from the auth store itself — this is KycProfileForm, which
-          only receives `role`. */}
+      {/* Always editable, whatever the KYC status. */}
       <AvatarUploadCard />
 
       <IdentityCard data={data} />
@@ -116,7 +114,6 @@ function KycProfileForm({ role }) {
   );
 }
 
-/** Locked identity fields — read-only with support escape hatch. */
 function IdentityCard({ data }) {
   return (
     <div className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6">

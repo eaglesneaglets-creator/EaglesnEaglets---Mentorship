@@ -1,10 +1,6 @@
 import { forwardRef, useId } from 'react';
 import PropTypes from 'prop-types';
 
-/**
- * Checkbox Component
- * Styled checkbox with label and description
- */
 const Checkbox = forwardRef(({
   label,
   name,

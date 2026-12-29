@@ -1,11 +1,7 @@
 /**
- * useAvatar — profile-picture upload/remove hooks (Phase 32-02).
- *
- * Both mutations refresh the CURRENT USER, not just the Settings preview: the
- * avatar appears in the sidebar, header, chat and elsewhere, so a successful
- * upload has to invalidate `['auth','me']` and re-sync the auth store. Follows
- * the same pattern as useMentorApplication (plan 16-02) rather than inventing a
- * second refresh path.
+ * Profile-picture upload/remove hooks. Both refresh the CURRENT USER, not just
+ * the Settings preview, because the avatar also appears in the sidebar, header
+ * and chat.
  */
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuthStore } from '@store';
@@ -13,7 +9,6 @@ import { profileService } from '../services/profile-service';
 
 const authMeKey = ['auth', 'me'];
 
-/** Pull the human-readable reason out of the API error envelope. */
 export const avatarErrorMessage = (err, fallback) =>
   err?.response?.data?.error?.message
   || err?.details?.message

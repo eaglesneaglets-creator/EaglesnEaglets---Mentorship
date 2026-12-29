@@ -1,13 +1,6 @@
 /**
- * Admin Role Section (plan 18-02) — mounts inside Account settings for
- * mentors only. Renders one of five states:
- *   A. Eligible           — show explain card + Submit button
- *   B. Pending             — show submitted status + Withdraw button
- *   C. Approved            — congratulatory state, points at role switcher
- *   D. Rejected            — show rejection note + cooldown notice
- *   E. Ineligible          — list unmet criteria
- *
- * Mentees never see this section (the parent component conditional-renders).
+ * Mounts inside Account settings for mentors only. Five states: eligible,
+ * pending, approved, rejected, ineligible.
  */
 
 import { useState } from 'react';
@@ -72,7 +65,7 @@ export default function AdminRoleSection() {
   const pending = myRequest?.status === 'pending' ? myRequest : null;
   const lastDecided = myRequest && myRequest.status !== 'pending' ? myRequest : null;
 
-  // ─── State C: Approved (user is now an admin) ─────────────────────────────
+  // State: approved (user is now an admin)
   if (lastDecided?.status === 'approved') {
     return (
       <SectionShell
@@ -93,7 +86,7 @@ export default function AdminRoleSection() {
     );
   }
 
-  // ─── State B: Pending ─────────────────────────────────────────────────────
+  // State: pending
   if (pending) {
     const badge = STATUS_BADGES.pending;
     return (
@@ -131,7 +124,7 @@ export default function AdminRoleSection() {
     );
   }
 
-  // ─── State D: Rejected (or withdrawn) — show resubmit when eligible ──────
+  // State: rejected or withdrawn; shows resubmit when eligible
   if (lastDecided?.status === 'rejected' || lastDecided?.status === 'withdrawn') {
     const badge = STATUS_BADGES[lastDecided.status];
     return (
@@ -182,7 +175,7 @@ export default function AdminRoleSection() {
     );
   }
 
-  // ─── State E: Ineligible ──────────────────────────────────────────────────
+  // State: ineligible
   if (!eligibility?.eligible) {
     return (
       <SectionShell
@@ -206,7 +199,7 @@ export default function AdminRoleSection() {
     );
   }
 
-  // ─── State A: Eligible (no request) ───────────────────────────────────────
+  // State: eligible (no request)
   return (
     <SectionShell
       icon="shield_person"

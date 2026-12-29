@@ -1,10 +1,6 @@
 import { forwardRef, useId } from 'react';
 import PropTypes from 'prop-types';
 
-/**
- * Select Component
- * Styled dropdown select component
- */
 const Select = forwardRef(({
   label,
   name,
@@ -69,7 +65,6 @@ const Select = forwardRef(({
             </option>
           ))}
         </select>
-        {/* Dropdown Arrow */}
         <div className="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-text-muted">
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />

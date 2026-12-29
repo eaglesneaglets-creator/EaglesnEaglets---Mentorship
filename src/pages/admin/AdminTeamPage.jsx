@@ -1,12 +1,3 @@
-/**
- * AdminTeamPage (plan 18-02) — manage current admin pool + outstanding invites.
- *
- * Layout:
- *   Header                    — title + "Invite admin" CTA
- *   Current admins            — table of stacked + pure admins
- *   Pending invites           — table of sent invites (copy link / revoke)
- */
-
 import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '@store';
@@ -129,10 +120,8 @@ export default function AdminTeamPage() {
   return (
     <DashboardLayout variant="admin">
       <div className="flex flex-col gap-6 min-h-full">
-        {/* Sub-section tabs */}
         <SectionTabs tabs={tabs} />
 
-        {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div>
             <div className="flex items-center gap-2 mb-2">
@@ -164,7 +153,6 @@ export default function AdminTeamPage() {
           )}
         </div>
 
-        {/* Current admins */}
         <section className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-base font-bold text-slate-900">Current admins</h2>
@@ -236,7 +224,6 @@ export default function AdminTeamPage() {
           )}
         </section>
 
-        {/* Pending invites — superadmin only */}
         {isSuperAdmin && (
         <section className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6">
           <div className="flex items-center justify-between mb-4">

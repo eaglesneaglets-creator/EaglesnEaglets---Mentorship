@@ -1,16 +1,7 @@
 import PropTypes from 'prop-types';
 import Avatar from './Avatar';
 
-/**
- * AvatarGroup — overlapping stack of faces with a "+N" overflow chip.
- *
- * Phase 32-02: per-face rendering now delegates to <Avatar>. This file
- * previously carried its OWN `getInitials` + COLORS palette, and read
- * `avatar || profile_picture` only — so it never showed the `avatar_url` that
- * 32-01 added. Delegating fixes both and leaves one initials implementation.
- *
- * Layout (negative margins, ring, hover lift, overflow chip) is unchanged.
- */
+/** Overlapping stack of faces with a "+N" overflow chip. */
 
 // Overlap + ring are group concerns, so they stay here; the circle itself is Avatar's.
 const GROUP_SIZE_CLASSES = {
@@ -61,8 +52,7 @@ AvatarGroup.propTypes = {
             name: PropTypes.string,
             first_name: PropTypes.string,
             last_name: PropTypes.string,
-            // avatar_url is the Phase 32-01 canonical field; the others are legacy
-            // payload shapes Avatar still understands.
+            // avatar_url is the canonical field; the others are legacy payload shapes.
             avatar_url: PropTypes.string,
             avatar: PropTypes.string,
             profile_picture: PropTypes.string,

@@ -19,7 +19,6 @@ const PROGRAM_STATUS_BADGE = {
     archived: 'bg-amber-100 text-amber-700',
 };
 
-/* ─── Soft animated background ─── */
 const AnimatedBg = () => (
     <div className="fixed inset-0 pointer-events-none overflow-hidden -z-10">
         <div className="absolute top-0 left-1/4 w-96 h-96 bg-emerald-400/20 blur-3xl rounded-full animate-blob" />
@@ -27,17 +26,12 @@ const AnimatedBg = () => (
     </div>
 );
 
-// Phase 32-03: `InitialsAvatar` was removed — it could only ever render a letter.
-// Call sites now use the shared <Avatar>, which shows the real profile picture.
-
-/* ─── Welcome Banner (green gradient, matching screenshot) ─── */
 const WelcomeBanner = ({ nest }) => (
     <motion.div
         initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
         className="relative bg-gradient-to-r from-emerald-50 via-emerald-50 to-emerald-50 rounded-2xl p-6 border border-emerald-200/50 overflow-hidden"
     >
-        {/* Decorative bird silhouette */}
         <div className="absolute right-6 bottom-2 opacity-10">
             <Icon name='flutter_dash' style={{ fontSize: 80 }} />
         </div>
@@ -53,7 +47,6 @@ const WelcomeBanner = ({ nest }) => (
 );
 
 
-/* ─── Sidebar: Members Preview ─── */
 const MembersPreview = ({ nestId, memberCount }) => {
     const { data: membersData } = useNestMembers(nestId);
     const members = membersData?.data || [];
@@ -96,7 +89,6 @@ const MembersPreview = ({ nestId, memberCount }) => {
     );
 };
 
-/* ─── Main Page ─── */
 const NestCommunityHubPage = () => {
     const { user } = useAuthStore();
     const { nestId } = useParams();
@@ -148,8 +140,8 @@ const NestCommunityHubPage = () => {
 
     const nest = nestData.data;
 
-    // H17: enforce membership — only the nest's eagle (owner) or confirmed members may view
-    // API returns eagle as nested object under eagle_details (NestDetailSerializer)
+    // Only the nest's eagle (owner) or confirmed members may view.
+    // The API returns the eagle as a nested object under eagle_details.
     if (!membersLoading) {
         const isOwner = nest.eagle_details?.id === user?.id;
         const isMember = membersData?.data?.some(
@@ -165,7 +157,6 @@ const NestCommunityHubPage = () => {
             <AnimatedBg />
 
             <div className="flex-1 w-full max-w-[1440px] mx-auto py-6 md:py-8">
-                {/* ─── Page Header ─── */}
                 <motion.div
                     initial={{ opacity: 0, y: -8 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -177,7 +168,6 @@ const NestCommunityHubPage = () => {
                     </div>
 
                     <div className="flex flex-wrap items-center gap-3">
-                        {/* Search */}
                         <div className="relative w-full sm:w-auto">
                             <Icon
                                 name='search'
@@ -200,7 +190,6 @@ const NestCommunityHubPage = () => {
                             Group chat
                         </Link>
 
-                        {/* Eagle actions */}
                         {isOwner && (
                             <div className="flex flex-wrap items-center gap-2">
                                 <motion.button
@@ -245,7 +234,6 @@ const NestCommunityHubPage = () => {
                     </div>
                 </motion.div>
 
-                {/* ─── Mentor Tabs ─── */}
                 {isOwner && (
                     <div className="flex items-center gap-1 mb-5 border-b border-slate-200">
                         {[
@@ -275,19 +263,15 @@ const NestCommunityHubPage = () => {
                     </div>
                 )}
 
-                {/* ─── Tab Content ─── */}
                 {isOwner && activeTab === 'eaglets' ? (
                     <MyEagletsSection embedded nestId={nest.id} nestName={nest.name} />
                 ) : (
-                    /* Two-Column Layout — community feed + members sidebar */
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                        {/* Left: Feed (8 cols) */}
                         <div className="lg:col-span-8 flex flex-col gap-5">
                             <WelcomeBanner nest={nest} />
                             <PostFeed nestId={nestId} search={search} />
                         </div>
 
-                        {/* Right: Sidebar (4 cols) — AboutCard removed per spec */}
                         <div className="lg:col-span-4 flex flex-col gap-5">
                             <NestEvents nestId={nest.id} isOwner={isOwner} />
                             <MembersPreview nestId={nest.id} memberCount={nest.member_count} />

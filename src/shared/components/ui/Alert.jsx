@@ -1,9 +1,5 @@
 import PropTypes from 'prop-types';
 
-/**
- * Alert Component
- * Notification/message component with variants
- */
 const Alert = ({
   children,
   variant = 'info',
@@ -76,12 +72,10 @@ const Alert = ({
       {...props}
     >
       <div className="flex items-start gap-3">
-        {/* Icon */}
         <div className={`flex-shrink-0 ${iconColor}`}>
           {icon || defaultIcons[variant]}
         </div>
 
-        {/* Content */}
         <div className="flex-1 min-w-0">
           {title && (
             <h4 className="font-semibold mb-1">{title}</h4>
@@ -89,7 +83,6 @@ const Alert = ({
           <div className="text-sm">{children}</div>
         </div>
 
-        {/* Close Button */}
         {onClose && (
           <button
             onClick={onClose}

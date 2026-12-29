@@ -7,8 +7,6 @@ import AnimatedBg from '../../shared/components/ui/AnimatedBg';
 
 import Icon from '@shared/components/ui/Icon';
 
-/* ─── Soft animated background ─── */
-
 const FILTER_TABS = [
     { key: 'pending', label: 'Pending', icon: 'schedule' },
     { key: 'all', label: 'All' },
@@ -54,7 +52,6 @@ const RequestCard = ({ request, onRespond, isResponding }) => {
             className="bg-white rounded-2xl border border-slate-200/70 p-5 hover:shadow-lg hover:shadow-slate-200/40 hover:-translate-y-0.5 transition-all duration-300"
         >
             <div className="flex items-start gap-4">
-                {/* Avatar */}
                 {user.profile_picture ? (
                     <img src={user.profile_picture} alt={name}
                         className="w-12 h-12 rounded-xl object-cover flex-shrink-0" loading="lazy" />
@@ -64,7 +61,6 @@ const RequestCard = ({ request, onRespond, isResponding }) => {
                     </div>
                 )}
 
-                {/* Content */}
                 <div className="flex-1 min-w-0">
                     <div className="flex items-start justify-between gap-2 mb-1">
                         <div>
@@ -79,14 +75,12 @@ const RequestCard = ({ request, onRespond, isResponding }) => {
                         </div>
                     </div>
 
-                    {/* Message */}
                     {request.message && (
                         <div className="mt-2 p-3 bg-slate-50 rounded-xl border border-slate-100">
                             <p className="text-sm text-slate-600 leading-relaxed line-clamp-3">{request.message}</p>
                         </div>
                     )}
 
-                    {/* Actions */}
                     {isPending && (
                         <div className="flex items-center gap-2 mt-3">
                             <motion.button
@@ -172,7 +166,6 @@ const MentorshipRequestsPage = () => {
             <AnimatedBg />
 
             <div className="max-w-4xl mx-auto py-6 md:py-8 px-4 space-y-6">
-                {/* Header */}
                 <motion.div
                     initial={{ opacity: 0, y: -8 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -199,14 +192,12 @@ const MentorshipRequestsPage = () => {
                     )}
                 </motion.div>
 
-                {/* Filter Tabs */}
                 <motion.div
                     initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.05 }}
                     className="bg-white rounded-2xl border border-slate-200/70 shadow-sm overflow-hidden"
                 >
-                    {/* Tab bar */}
                     <div className="flex border-b border-slate-100 px-2">
                         {FILTER_TABS.map((tab) => (
                             <button
@@ -238,7 +229,6 @@ const MentorshipRequestsPage = () => {
                         ))}
                     </div>
 
-                    {/* Request list */}
                     <div className="p-5">
                         {isError ? (
                             <div className="text-center py-12">

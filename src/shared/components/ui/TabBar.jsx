@@ -35,7 +35,6 @@ const TabBar = ({ tabs, activeTab, onChange, variant = 'underline', className = 
                 ref={containerRef}
                 className={`relative inline-flex items-center bg-slate-100 rounded-xl p-1 ${className}`}
             >
-                {/* Animated pill background */}
                 <div
                     className="absolute top-1 rounded-lg bg-white shadow-sm border border-slate-200/50 transition-all duration-300 ease-out"
                     style={{
@@ -115,7 +114,6 @@ const TabBar = ({ tabs, activeTab, onChange, variant = 'underline', className = 
                 </button>
             ))}
 
-            {/* Animated underline */}
             <div
                 className="absolute bottom-0 h-0.5 bg-primary rounded-full transition-all duration-300 ease-out"
                 style={{

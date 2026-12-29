@@ -1,7 +1,3 @@
-/**
- * useMentorApplicationAdmin — admin-side React Query hooks for the mentor
- * application queue (plan 16-03). Reuses MentorApplicationService from 16-02.
- */
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from '@shared/components/ui/toast-utils';
 import { MentorApplicationService } from '../services/mentor-application-service';

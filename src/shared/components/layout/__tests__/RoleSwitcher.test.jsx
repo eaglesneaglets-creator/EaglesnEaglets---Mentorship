@@ -45,9 +45,7 @@ describe('RoleSwitcher', () => {
   it('shows dropdown after click + lists both modes with checkmark on current', async () => {
     wrap();
     await userEvent.click(screen.getByRole('button', { name: /fin gojo/i }));
-    // Both options visible
     expect(screen.getByRole('menuitemradio', { name: /administrator/i })).toBeInTheDocument();
-    // Current mode (mentor) is announced as checked, not just shown as an icon
     expect(screen.getByRole('menuitemradio', { name: /mentor/i })).toHaveAttribute('aria-checked', 'true');
     expect(screen.getByRole('menuitemradio', { name: /administrator/i })).toHaveAttribute('aria-checked', 'false');
   });
@@ -78,21 +76,13 @@ describe('RoleSwitcher', () => {
 
   it('collapsed variant renders icon-only trigger', () => {
     wrap({ variant: 'collapsed' });
-    // No "Fin Gojo" name text in collapsed mode
     expect(screen.queryByText(/fin gojo/i)).not.toBeInTheDocument();
-    // The trigger is still there. Phase 32-03 moved the avatar into <Avatar>, so
-    // the button no longer takes its accessible name from the initials text and
-    // is labelled explicitly instead.
     expect(screen.getByRole('button', { name: /account and role menu/i })).toBeInTheDocument();
-    // The picture-or-initials avatar renders inside it.
     expect(screen.getByText('FG')).toBeInTheDocument();
   });
 
-  // Phase 32-03 follow-up — user-reported: a mentor+admin uploaded a photo and
-  // the sidebar kept showing "JO". Stacked admins render RoleSwitcher, not the
-  // static pill in DashboardLayout, and this component was missed by the sweep:
-  // the expanded row read only `user.avatar` and the collapsed trigger rendered
-  // initials unconditionally.
+  // Stacked admins render RoleSwitcher, not the static pill in DashboardLayout,
+  // so it must show the uploaded photo too, both expanded and collapsed.
   it('shows the profile picture in the expanded row', () => {
     wrap({
       user: { first_name: 'Fin', last_name: 'Gojo', avatar_url: 'https://cdn.example.com/fin.jpg' },
@@ -117,7 +107,6 @@ describe('RoleSwitcher', () => {
   });
 });
 
-// Plan 22-02: stacked-mentee (eaglet + is_platform_staff) renders "Mentee" instead of "Mentor".
 describe('RoleSwitcher — stacked-mentee', () => {
   const mentee = {
     first_name: 'Ada',

@@ -2,9 +2,9 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { apiClient, tokenManager } from './index';
 
 /**
- * Phase 26-01b — a 403 + error_code 'account_suspended' must tear the session
- * down and route to /suspended, instead of being treated as an expired session
- * (401) which would trigger a pointless refresh loop.
+ * A 403 + error_code 'account_suspended' must tear the session down and route
+ * to /suspended, instead of being treated as an expired session (401), which
+ * would trigger a pointless refresh loop.
  */
 
 const suspendedBody = {

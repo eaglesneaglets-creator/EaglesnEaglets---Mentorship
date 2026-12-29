@@ -1,7 +1,3 @@
-/**
- * Admin Nest Management — React Query hooks (Phase 27-02).
- */
-
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from '@shared/components/ui/toast-utils';
 import adminNestService from '../services/admin-nest-service';

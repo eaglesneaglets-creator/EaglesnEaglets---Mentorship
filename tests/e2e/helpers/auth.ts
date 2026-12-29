@@ -52,7 +52,6 @@ export async function uiLogin(page: Page, role: Role) {
         throw new Error(`Login failed (${resp.status()}) for role=${role}`);
     }
 
-    // Now wait briefly for the SPA redirect to settle.
     await page.waitForURL((url) => !url.pathname.endsWith('/login'), { timeout: 10_000 })
         .catch(() => { /* role-dependent landing, OK */ });
 }
@@ -66,7 +65,6 @@ export async function expectLoggedIn(page: Page) {
 }
 
 export async function logout(page: Page) {
-    // Sidebar "Log Out" or header avatar dropdown
     const logoutBtn = page.getByRole('button', { name: /log\s*out|sign\s*out/i }).first();
     if (await logoutBtn.isVisible({ timeout: 2_000 }).catch(() => false)) {
         await logoutBtn.click();

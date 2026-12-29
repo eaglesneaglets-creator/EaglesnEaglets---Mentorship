@@ -10,7 +10,6 @@ import Icon from '@shared/components/ui/Icon';
 // Flip by setting VITE_STORE_ENABLED=true in the environment — no code change.
 const STORE_COMING_SOON = import.meta.env.VITE_STORE_ENABLED !== 'true';
 
-/** Non-dismissable overlay: blurred storefront behind, Coming Soon card on top. */
 const ComingSoonOverlay = () => (
     <div
         className="fixed inset-0 z-50 flex items-center justify-center px-4 bg-slate-900/40 backdrop-blur-md"
@@ -59,9 +58,7 @@ const StorePage = () => {
             {STORE_COMING_SOON && <ComingSoonOverlay />}
             <StoreHeader />
 
-            {/* Hero Banner — glossy emerald gradient matching the rest of the platform */}
             <div className="relative bg-gradient-to-br from-primary via-emerald-600 to-emerald-700 text-white pt-24 sm:pt-28 lg:pt-32 pb-10 sm:pb-14 lg:pb-16 px-4 sm:px-6 overflow-hidden">
-                {/* Glossy sheen overlays */}
                 <div className="absolute inset-0 bg-gradient-to-br from-white/20 via-white/[0.03] to-transparent pointer-events-none" />
                 <div className="absolute inset-0 bg-gradient-to-t from-emerald-900/25 via-transparent to-transparent pointer-events-none" />
                 <div
@@ -76,7 +73,6 @@ const StorePage = () => {
                 <div className="relative max-w-5xl mx-auto text-center">
                     <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-2 sm:mb-3 drop-shadow-[0_2px_8px_rgba(6,78,59,0.25)]">Eagles &amp; Eaglets Store</h1>
                     <p className="text-emerald-100 text-sm sm:text-base md:text-lg mb-5 sm:mb-6">Gear up for your mentorship journey</p>
-                    {/* Search bar */}
                     <div className="max-w-md mx-auto relative">
                         <Icon
                             name='search'
@@ -92,7 +88,6 @@ const StorePage = () => {
                 </div>
             </div>
 
-            {/* Category Pill Tabs */}
             <div className="bg-white border-b border-slate-100 sticky top-0 z-30">
                 <div className="max-w-7xl mx-auto">
                     <div className="flex gap-2 overflow-x-auto py-2 px-4 sm:px-6 scrollbar-hide">
@@ -123,9 +118,7 @@ const StorePage = () => {
                 </div>
             </div>
 
-            {/* Main Content */}
             <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 lg:py-10">
-                {/* Error state */}
                 {isError && (
                     <div className="text-center py-16">
                         <Icon name='error' className='text-6xl text-red-300' />
@@ -134,7 +127,6 @@ const StorePage = () => {
                     </div>
                 )}
 
-                {/* Loading skeleton */}
                 {isLoading && (
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
                         {Array.from({ length: 8 }).map((_, i) => (
@@ -149,7 +141,6 @@ const StorePage = () => {
                     </div>
                 )}
 
-                {/* Empty state */}
                 {!isLoading && !isError && filteredProducts.length === 0 && (
                     <div className="text-center py-16">
                         <Icon name='search_off' className='text-6xl text-slate-300' />
@@ -177,7 +168,6 @@ const StorePage = () => {
                     </div>
                 )}
 
-                {/* Product Grid */}
                 {!isLoading && !isError && filteredProducts.length > 0 && (
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
                         {filteredProducts.map(product => (
@@ -191,7 +181,6 @@ const StorePage = () => {
                 )}
             </main>
 
-            {/* Footer */}
             <footer className="border-t border-slate-200 mt-12 sm:mt-16 py-6 sm:py-8 text-center text-slate-400 text-xs sm:text-sm px-4">
                 <p>© {new Date().getFullYear()} Eagles &amp; Eaglets. All rights reserved.</p>
             </footer>
