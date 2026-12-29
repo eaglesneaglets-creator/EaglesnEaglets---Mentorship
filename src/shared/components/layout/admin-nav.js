@@ -1,3 +1,5 @@
+import { API_DOCS_URL, openApiDocs } from './api-docs';
+
 /**
  * buildAdminNav — the admin sidebar items, tiered by privilege.
  *
@@ -5,12 +7,10 @@
  * for scoped (dual-role) admins. This is UX only — the backend independently
  * 403s these endpoints — so hiding them just avoids dead links.
  *
- * Pure function (no store/router deps) so it is trivially unit-testable.
- *
  * @param {object}  opts
  * @param {boolean} opts.isSuperAdmin   — user.is_superuser
  * @param {number}  [opts.pendingKycCount] — badge count for User Management
- * @returns {Array<{to:string, icon:string, label:string, aliases?:string[], badge?:number}>}
+ * @returns {Array<{to?:string, href?:string, onOpen?:Function, icon:string, label:string, aliases?:string[], badge?:number}>}
  */
 export function buildAdminNav({ isSuperAdmin, pendingKycCount = 0, chatBadge } = {}) {
   const nav = [
@@ -28,6 +28,7 @@ export function buildAdminNav({ isSuperAdmin, pendingKycCount = 0, chatBadge } =
     { to: '/admin/content', icon: 'school', label: 'Courses' },
     { to: '/admin/messages', icon: 'chat', label: 'Messages', badge: chatBadge },
     { to: '/settings', icon: 'settings', label: 'Settings' },
+    { href: API_DOCS_URL, onOpen: openApiDocs, icon: 'open_in_new', label: 'API docs' },
   ];
 
   if (isSuperAdmin) {

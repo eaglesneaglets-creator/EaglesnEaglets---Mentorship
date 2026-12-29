@@ -65,17 +65,22 @@ AnimatedBackground.propTypes = {
   variant: PropTypes.oneOf(['admin', 'eagle', 'eaglet', 'default']),
 };
 
-const NavItem = React.memo(({ to, icon, label, isActive, badge, isCollapsed, onClick, isLocked }) => {
+const NavItem = React.memo(({ to, href, onOpen, icon, label, isActive, badge, isCollapsed, onClick, isLocked }) => {
   const handleClick = (e) => {
     if (isLocked) {
       e.preventDefault();
     }
+    onOpen?.(e);
     onClick?.(e);
   };
+  const Target = href ? 'a' : Link;
+  const destination = href
+    ? { href, target: '_blank', rel: 'noopener noreferrer' }
+    : { to: isLocked ? '#' : to };
 
   return (
-    <Link
-      to={isLocked ? '#' : to}
+    <Target
+      {...destination}
       onClick={handleClick}
       title={isCollapsed ? label : undefined}
       aria-disabled={isLocked || undefined}
@@ -119,14 +124,16 @@ const NavItem = React.memo(({ to, icon, label, isActive, badge, isCollapsed, onC
           {badge}
         </span>
       )}
-    </Link>
+    </Target>
   );
 });
 
 NavItem.displayName = 'NavItem';
 
 NavItem.propTypes = {
-  to: PropTypes.string.isRequired,
+  to: PropTypes.string,
+  href: PropTypes.string,
+  onOpen: PropTypes.func,
   icon: PropTypes.string.isRequired,
   label: PropTypes.string.isRequired,
   isActive: PropTypes.bool,
@@ -491,7 +498,7 @@ const DashboardLayout = ({
               isEagletRole && item.featureKey && lockedFeatures.includes(item.featureKey);
             return (
               <NavItem
-                key={item.to}
+                key={item.to || item.href}
                 {...item}
                 isCollapsed={!isSidebarOpen}
                 isActive={

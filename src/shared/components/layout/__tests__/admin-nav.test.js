@@ -30,6 +30,14 @@ describe('buildAdminNav', () => {
     expect(labels(buildAdminNav({ isSuperAdmin: true }))).toContain('Messages');
   });
 
+  it('links to the API docs for all admins, outside the app router', () => {
+    for (const isSuperAdmin of [true, false]) {
+      const docs = buildAdminNav({ isSuperAdmin }).find((i) => i.label === 'API docs');
+      expect(docs.href).toMatch(/\/api\/docs\/$/);
+      expect(docs.to).toBeUndefined();
+    }
+  });
+
   it('passes the chat unread badge through to Messages', () => {
     const nav = buildAdminNav({ isSuperAdmin: false, chatBadge: 5 });
     const messages = nav.find((i) => i.label === 'Messages');
