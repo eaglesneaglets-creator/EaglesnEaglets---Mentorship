@@ -37,7 +37,8 @@ CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0"]
 # Production stage (the default, so it must be last)
 FROM nginx:alpine as production
 
-RUN apk add --no-cache curl
+# The nginx image can lag behind Alpine security fixes, so take them here.
+RUN apk upgrade --no-cache && apk add --no-cache curl
 
 RUN rm -rf /usr/share/nginx/html/*
 

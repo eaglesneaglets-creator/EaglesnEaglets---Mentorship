@@ -1,6 +1,8 @@
 /**
  * pdf.js, loaded only when a PDF is opened (import this file lazily).
  * The legacy build is used because many mentees are on older phones.
+ * The version is fixed for the same reason: 5.6.83 to 6.2.107 have a known
+ * vulnerability (GHSA-hq66-cqwq-w95j), and the fixed 6.x needs iOS 18.
  */
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
 import PdfWorker from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?worker';
