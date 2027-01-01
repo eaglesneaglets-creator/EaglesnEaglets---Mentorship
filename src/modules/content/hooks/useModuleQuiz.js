@@ -8,13 +8,12 @@ const quizKeys = {
     attempts: (moduleId) => [...contentKeys.moduleDetail(moduleId), 'quiz', 'attempts'],
 };
 
-// --- Eagle hooks ---
-
-export const useGetQuiz = (moduleId) => {
+export const useGetQuiz = (moduleId, options) => {
     return useQuery({
         queryKey: quizKeys.quiz(moduleId),
         queryFn: () => apiClient.get(`/content/modules/${moduleId}/quiz/`),
         enabled: !!moduleId,
+        ...options,
     });
 };
 
@@ -25,15 +24,26 @@ export const useCreateQuiz = (moduleId) => {
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: quizKeys.quiz(moduleId) });
             queryClient.invalidateQueries({ queryKey: contentKeys.modules() });
-            toast.success('Quiz saved successfully');
+            toast.success('Quiz saved');
         },
         onError: (error) => {
-            toast.error(error.response?.data?.detail || 'Failed to save quiz');
+            toast.error(error.message || 'Could not save the quiz.');
         },
     });
 };
 
-// --- Eaglet hooks ---
+export const useDeleteQuiz = (moduleId) => {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: () => apiClient.delete(`/content/modules/${moduleId}/quiz/`),
+        onSuccess: () => {
+            queryClient.removeQueries({ queryKey: quizKeys.quiz(moduleId) });
+            queryClient.invalidateQueries({ queryKey: contentKeys.modules() });
+            toast.success('Quiz removed');
+        },
+        onError: (error) => toast.error(error.message || 'Could not remove the quiz.'),
+    });
+};
 
 export const useSubmitAttempt = (moduleId) => {
     const queryClient = useQueryClient();
@@ -41,20 +51,11 @@ export const useSubmitAttempt = (moduleId) => {
         mutationFn: (answers) =>
             apiClient.post(`/content/modules/${moduleId}/quiz/attempt/`, { answers }),
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: quizKeys.attempts(moduleId) });
             queryClient.invalidateQueries({ queryKey: contentKeys.modules() });
             queryClient.invalidateQueries({ queryKey: ['points'] });
         },
         onError: (error) => {
-            toast.error(error.response?.data?.detail || 'Failed to submit quiz');
+            toast.error(error.message || 'Could not send your answers.');
         },
-    });
-};
-
-export const useAttemptHistory = (moduleId) => {
-    return useQuery({
-        queryKey: quizKeys.attempts(moduleId),
-        queryFn: () => apiClient.get(`/content/modules/${moduleId}/quiz/attempts/`),
-        enabled: !!moduleId,
     });
 };

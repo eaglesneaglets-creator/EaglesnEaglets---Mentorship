@@ -1,11 +1,3 @@
-/**
- * AdminRoleRequestsPage (plan 18-04 revision).
- *
- * The EOI queue lived inside the KYC Portal as an outer tab until the
- * Admin Team consolidation. It now lives at /admin/team/requests under
- * the shared Team/Admin Requests tab strip.
- */
-
 import DashboardLayout from '@shared/components/layout/DashboardLayout';
 import SectionTabs from '@shared/components/layout/SectionTabs';
 import AdminRequestsList from '@modules/admin-role/components/AdminRequestsList';
@@ -27,10 +19,8 @@ export default function AdminRoleRequestsPage() {
   return (
     <DashboardLayout variant="admin">
       <div className="flex flex-col gap-6 min-h-full">
-        {/* Sub-section tabs */}
         <SectionTabs tabs={tabs} />
 
-        {/* Header */}
         <div>
           <div className="flex items-center gap-2 mb-2">
             <div className="p-1.5 bg-emerald-600 rounded-xl shadow-lg shadow-emerald-600/20">

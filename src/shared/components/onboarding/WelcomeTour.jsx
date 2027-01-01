@@ -33,7 +33,6 @@ const WelcomeTour = ({ steps, userId, onClose }) => {
     [userId, onClose, navigate],
   );
 
-  // Esc closes (and marks seen) — standard modal affordance.
   useEffect(() => {
     const onKey = (e) => {
       if (e.key === 'Escape') finish();
@@ -53,7 +52,6 @@ const WelcomeTour = ({ steps, userId, onClose }) => {
       aria-modal="true"
       aria-labelledby="welcome-tour-title"
     >
-      {/* Scrim */}
       <motion.div
         className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm"
         initial={{ opacity: 0 }}
@@ -69,7 +67,6 @@ const WelcomeTour = ({ steps, userId, onClose }) => {
         exit={{ opacity: 0, y: 24, scale: 0.96 }}
         transition={{ type: 'spring', stiffness: 300, damping: 26 }}
       >
-        {/* Skip */}
         <button
           type="button"
           onClick={() => finish()}
@@ -78,7 +75,6 @@ const WelcomeTour = ({ steps, userId, onClose }) => {
           Skip
         </button>
 
-        {/* Illustrated header band */}
         <div className="relative h-28 bg-gradient-to-br from-emerald-500 to-emerald-700 flex items-center justify-center overflow-hidden">
           <div className="absolute top-0 right-0 -mt-6 -mr-6 w-28 h-28 bg-white/10 rounded-full blur-xl" />
           <div className="absolute bottom-0 left-0 -mb-8 -ml-8 w-32 h-32 bg-emerald-400/30 rounded-full blur-2xl" />
@@ -96,7 +92,6 @@ const WelcomeTour = ({ steps, userId, onClose }) => {
           </AnimatePresence>
         </div>
 
-        {/* Body */}
         <div className="px-7 pt-6 pb-7">
           <AnimatePresence mode="wait">
             <motion.div
@@ -113,7 +108,6 @@ const WelcomeTour = ({ steps, userId, onClose }) => {
             </motion.div>
           </AnimatePresence>
 
-          {/* Progress dots */}
           <div className="flex items-center justify-center gap-2 mt-6 mb-6">
             {steps.map((s, i) => (
               <button
@@ -128,7 +122,6 @@ const WelcomeTour = ({ steps, userId, onClose }) => {
             ))}
           </div>
 
-          {/* Controls */}
           <div className="flex items-center justify-between gap-3">
             <button
               type="button"

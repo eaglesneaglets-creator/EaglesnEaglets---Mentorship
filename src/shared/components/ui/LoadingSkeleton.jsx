@@ -1,8 +1,5 @@
 import PropTypes from 'prop-types';
 
-/**
- * SkeletonText — multiple lines of skeleton text
- */
 function SkeletonText({ lines = 3, className = '' }) {
   return (
     <div className={`space-y-2 ${className}`} aria-hidden="true">
@@ -23,9 +20,6 @@ SkeletonText.propTypes = {
   className: PropTypes.string,
 };
 
-/**
- * SkeletonCard — card-shaped loading placeholder
- */
 export function SkeletonCard({ className = '' }) {
   return (
     <div
@@ -48,19 +42,14 @@ SkeletonCard.propTypes = {
   className: PropTypes.string,
 };
 
-/**
- * SkeletonTable — table rows loading placeholder
- */
 function SkeletonTable({ rows = 5, cols = 4, className = '' }) {
   return (
     <div className={`overflow-hidden ${className}`} aria-hidden="true">
-      {/* Header */}
       <div className="flex gap-4 px-4 py-3 border-b border-slate-100">
         {Array.from({ length: cols }).map((_, i) => (
           <div key={i} className="animate-pulse bg-slate-200 rounded h-4 flex-1" />
         ))}
       </div>
-      {/* Rows */}
       {Array.from({ length: rows }).map((_, rowIdx) => (
         <div
           key={rowIdx}

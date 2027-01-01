@@ -14,17 +14,8 @@ import { validateRedirectUrl } from '../../shared/utils/sanitize';
 
 import Icon from '@shared/components/ui/Icon';
 
-/* ═══════════════════════════════════════════════
-   LEFT-SIDE ILLUSTRATION — fills the whole half
-   The vector artwork spans the full left panel (no
-   card frame): a soft pulsing halo behind it, orbiting
-   accent badges, and drifting sparkles so the whole
-   panel breathes. The panel's own emerald gradient is
-   the ground; the art sits on top at large scale.
-   ═══════════════════════════════════════════════ */
 const BrandingIllustration = () => (
   <div className="relative w-full h-full flex items-center justify-center">
-    {/* Soft glow halo — large, behind the artwork */}
     <motion.div
       aria-hidden
       className="absolute inset-[8%] rounded-[3rem] bg-gradient-to-br from-white/30 via-emerald-200/25 to-amber-200/15 blur-3xl"
@@ -32,7 +23,6 @@ const BrandingIllustration = () => (
       transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
     />
 
-    {/* The artwork — fills the panel, gently floating */}
     <motion.img
       src={loginIllustration}
       alt="Mentee climbing toward new heights"
@@ -43,7 +33,6 @@ const BrandingIllustration = () => (
       transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
     />
 
-    {/* Accent badge: book (top-left) */}
     <motion.div
       aria-hidden
       className="absolute top-[12%] left-[10%] w-16 h-16 rounded-full bg-white shadow-xl shadow-emerald-900/20 border border-emerald-100 flex items-center justify-center"
@@ -53,7 +42,6 @@ const BrandingIllustration = () => (
       <Icon name='menu_book' className='text-emerald-600 text-3xl' />
     </motion.div>
 
-    {/* Accent badge: lightbulb (top-right) */}
     <motion.div
       aria-hidden
       className="absolute top-[16%] right-[12%] w-[4.5rem] h-[4.5rem] rounded-full bg-white shadow-xl shadow-amber-900/25 border border-amber-100 flex items-center justify-center"
@@ -63,7 +51,6 @@ const BrandingIllustration = () => (
       <Icon name='lightbulb' className='text-amber-500 text-4xl' />
     </motion.div>
 
-    {/* Accent badge: graduation cap (mid-right) */}
     <motion.div
       aria-hidden
       className="absolute top-1/2 right-[8%] w-16 h-16 rounded-full bg-white shadow-xl shadow-slate-900/20 border border-slate-100 flex items-center justify-center"
@@ -73,7 +60,6 @@ const BrandingIllustration = () => (
       <Icon name='school' className='text-slate-700 text-3xl' />
     </motion.div>
 
-    {/* Drifting sparkles */}
     <motion.span
       aria-hidden
       className="absolute top-[20%] right-1/3 text-amber-400"
@@ -93,10 +79,6 @@ const BrandingIllustration = () => (
   </div>
 );
 
-/* ═══════════════════════════════════════════════
-   PILL INPUT — local to the login page so the
-   shape change doesn't leak into other forms.
-   ═══════════════════════════════════════════════ */
 const PillInput = ({
   name,
   type = 'text',
@@ -148,11 +130,6 @@ const PillInput = ({
   </div>
 );
 
-/**
- * LoginPage Component
- * User login page with Google OAuth support.
- * Layout: split — illustration left (lg+), form right.
- */
 const LoginPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -295,19 +272,15 @@ const LoginPage = () => {
 
   return (
     <div className="min-h-screen flex flex-col lg:flex-row bg-gradient-to-br from-emerald-50 via-white to-emerald-50/50">
-      {/* ─── Left: Illustration panel (lg+) — vector fills the whole half ─── */}
       <div className="hidden lg:block lg:w-1/2 relative overflow-hidden bg-gradient-to-br from-emerald-500 via-emerald-600 to-emerald-700">
-        {/* Decorative orbs */}
         <div className="absolute top-0 right-0 w-80 h-80 bg-white/10 rounded-full blur-3xl -translate-y-1/3 translate-x-1/3" />
         <div className="absolute bottom-0 left-0 w-96 h-96 bg-emerald-300/20 rounded-full blur-3xl translate-y-1/3 -translate-x-1/3" />
         <div className="absolute top-1/2 left-1/2 w-64 h-64 bg-amber-200/10 rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2" />
 
-        {/* Illustration fills the panel (leaving room for the tagline below) */}
         <div className="absolute inset-x-0 top-0 bottom-28 z-10 px-10 xl:px-16 pt-10">
           <BrandingIllustration />
         </div>
 
-        {/* Tagline overlay, anchored above the fold / consent banner */}
         <div className="absolute bottom-10 xl:bottom-14 inset-x-0 z-20 px-10 text-center text-white">
           <h1 className="text-3xl xl:text-4xl font-extrabold tracking-tight drop-shadow-md">
             Soar to <span className="text-emerald-200">New Heights</span>
@@ -315,9 +288,7 @@ const LoginPage = () => {
         </div>
       </div>
 
-      {/* ─── Right: Login form ─── */}
       <div className="w-full lg:w-1/2 flex flex-col">
-        {/* Minimal header: logo only */}
         <header className="p-5 sm:p-6 lg:p-8">
           <Link to="/" className="inline-flex items-center gap-2 group">
             <img
@@ -328,12 +299,8 @@ const LoginPage = () => {
           </Link>
         </header>
 
-        {/* Form */}
         <div className="flex-1 flex items-center justify-center px-5 sm:px-6 lg:px-10 pb-10">
           <div className="w-full max-w-md">
-            {/* Page title — verb form + brand-green period accent
-                pairs a confident bold weight with a subtle identity mark,
-                matching the cadence of Linear/Notion/Vercel auth headers. */}
             <div className="text-center mb-7 sm:mb-9">
               <h1 className="text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">
                 Log in<span className="text-emerald-500">.</span>
@@ -341,7 +308,6 @@ const LoginPage = () => {
               <div className="mt-3 mx-auto w-12 h-1 rounded-full bg-gradient-to-r from-emerald-400 to-emerald-600" />
             </div>
 
-            {/* Alerts */}
             {stateMessage && showStateMessage && (
               <Alert
                 variant={isSessionExpiry ? 'warning' : 'success'}
@@ -388,7 +354,6 @@ const LoginPage = () => {
               </Alert>
             )}
 
-            {/* Google Sign In — pill */}
             <button
               type="button"
               onClick={handleGoogleAuth}
@@ -414,7 +379,6 @@ const LoginPage = () => {
               <span>{isGoogleLoading ? 'Connecting…' : 'Continue with Google'}</span>
             </button>
 
-            {/* Divider */}
             <div className="relative mb-5">
               <div className="absolute inset-0 flex items-center">
                 <div className="w-full border-t border-slate-200" />
@@ -424,7 +388,6 @@ const LoginPage = () => {
               </div>
             </div>
 
-            {/* Form */}
             <form onSubmit={handleSubmit} className="space-y-4" autoComplete="on">
               <PillInput
                 name="email"
@@ -479,7 +442,6 @@ const LoginPage = () => {
                 }
               />
 
-              {/* Remember + Forgot */}
               <div className="flex items-center justify-between px-2 pt-1">
                 <label className="flex items-center gap-2 cursor-pointer select-none">
                   <input
@@ -499,7 +461,6 @@ const LoginPage = () => {
                 </Link>
               </div>
 
-              {/* Sign In — pill */}
               <button
                 type="submit"
                 disabled={isLoading}
@@ -524,7 +485,6 @@ const LoginPage = () => {
               </button>
             </form>
 
-            {/* Register link */}
             <p className="text-center text-sm text-slate-500 mt-6">
               Don&apos;t have an account?{' '}
               <Link to="/register" className="text-emerald-600 font-bold hover:text-emerald-700 transition-colors">

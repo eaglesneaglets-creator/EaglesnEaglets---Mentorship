@@ -57,7 +57,6 @@ const validate = (file, { maxBytes, allowedMime }) => {
 export const directUpload = async (file, { context, onProgress, signal } = {}) => {
   if (!context) throw new DirectUploadError('upload context is required', { code: 'NoContext' });
 
-  // 1. Ask BE for signed params + the rules for client-side validation.
   let signed;
   try {
     // name/type/size are only used by the S3 bucket backend, which bakes
@@ -81,7 +80,6 @@ export const directUpload = async (file, { context, onProgress, signal } = {}) =
     allowedMime: signed.allowed_mime,
   });
 
-  // 2. POST the file directly to Cloudinary.
   return new Promise((resolve, reject) => {
     const form = new FormData();
     form.append('file', file);
@@ -184,4 +182,3 @@ export const directUpload = async (file, { context, onProgress, signal } = {}) =
     xhr.send(isBucket ? file : form);
   });
 };
-

@@ -175,7 +175,6 @@ const OrderConfirmationPage = () => {
           </div>
         ) : (
           <>
-            {/* Status card */}
             <div className={`rounded-2xl border p-6 text-center ${config.bg} ${config.border} mb-6`}>
               <div className={`w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-3 ${config.bg} ${
                 order.status === 'paid' || order.status === 'delivered' ? 'animate-settle-in' : ''
@@ -187,7 +186,6 @@ const OrderConfirmationPage = () => {
               <p className="text-xs text-slate-400 mt-2">Order #{String(order.id).substring(0, 8).toUpperCase()}</p>
             </div>
 
-            {/* Timeline */}
             {!['cancelled', 'refunded'].includes(order.status) && (
               <div className="bg-white rounded-2xl border border-slate-200 p-5 mb-6">
                 <h3 className="text-sm font-semibold text-slate-700 mb-4">Order Progress</h3>
@@ -226,7 +224,6 @@ const OrderConfirmationPage = () => {
               </div>
             )}
 
-            {/* Payment CTA (MM-20) */}
             {verifyGaveUp && AWAITING_PAYMENT.includes(order.status) && (
               <p role="status" className="bg-amber-50 border border-amber-200 rounded-2xl p-4 mb-4 text-amber-800 text-sm">
                 We have not received confirmation of your payment yet. If you were charged, please do not
@@ -254,7 +251,6 @@ const OrderConfirmationPage = () => {
               )
             )}
 
-            {/* Order Items */}
             <div className="bg-white rounded-2xl border border-slate-200 p-5 mb-6">
               <h3 className="text-sm font-semibold text-slate-700 mb-4">Order Items</h3>
                   <div className="divide-y divide-slate-100">
@@ -294,7 +290,6 @@ const OrderConfirmationPage = () => {
               </div>
             )}
 
-            {/* CTAs */}
             <div className="flex flex-col sm:flex-row gap-3">
               <Link to="/store" className="flex-1 py-3 border border-slate-300 text-slate-700 font-semibold rounded-2xl text-center hover:bg-slate-50 transition-colors text-sm">
                 Continue Shopping

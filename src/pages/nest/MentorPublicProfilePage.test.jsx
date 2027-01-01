@@ -2,13 +2,11 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 
-// Mock the data hook so we can drive the page from a fixture.
 const mockUseNestDetail = vi.fn();
 vi.mock('../../modules/nest/hooks/useNests', () => ({
     useNestDetail: (...args) => mockUseNestDetail(...args),
 }));
 
-// DashboardLayout pulls auth/router context we don't need — stub to children.
 vi.mock('../../shared/components/layout/DashboardLayout', () => ({
     default: ({ children }) => <div>{children}</div>,
 }));
@@ -50,16 +48,11 @@ describe('MentorPublicProfilePage', () => {
         mockUseNestDetail.mockReturnValue({ data: nestWithProfile(), isLoading: false });
         renderPage();
 
-        // Mentor name is the H1
         expect(screen.getByRole('heading', { level: 1, name: /Joseph Yidana/ })).toBeInTheDocument();
-        // Occupation is the subtitle
         expect(screen.getByText('Software Engineer')).toBeInTheDocument();
-        // Real photo
         expect(screen.getByRole('img', { name: /Joseph Yidana/ }))
             .toHaveAttribute('src', 'https://cdn.example.com/joseph.jpg');
-        // Verified badge chip
         expect(screen.getByText('Verified')).toBeInTheDocument();
-        // Credibility chips
         expect(screen.getByText(/6 yrs experience/)).toBeInTheDocument();
         expect(screen.getByText('Kumasi, Ghana')).toBeInTheDocument();
         // Nest name demoted to context line, NOT the hero subtitle
@@ -72,9 +65,7 @@ describe('MentorPublicProfilePage', () => {
 
         expect(screen.queryByText(/What You'll Get/i)).not.toBeInTheDocument();
         expect(screen.queryByText(/Session Format/i)).not.toBeInTheDocument();
-        // Placeholder fallback expertise from the old design must be gone
         expect(screen.queryByText('Leadership')).not.toBeInTheDocument();
-        // Nest-internal stats dropped
         expect(screen.queryByText(/Points Awarded/i)).not.toBeInTheDocument();
         expect(screen.queryByText(/Resources/i)).not.toBeInTheDocument();
     });
@@ -86,7 +77,6 @@ describe('MentorPublicProfilePage', () => {
         });
         renderPage();
 
-        // Name still renders (from eagle_details), no crash, no verified badge
         expect(screen.getByRole('heading', { level: 1, name: /Mary Ann/ })).toBeInTheDocument();
         expect(screen.queryByText('Verified')).not.toBeInTheDocument();
     });

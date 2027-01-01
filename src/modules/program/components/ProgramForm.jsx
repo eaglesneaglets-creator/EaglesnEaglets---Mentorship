@@ -1,6 +1,3 @@
-/**
- * ProgramForm — name + description + status editor (plan 14-06 T2).
- */
 import PropTypes from 'prop-types';
 import { useState } from 'react';
 
@@ -16,7 +13,6 @@ export default function ProgramForm({ initial, onSubmit, submitting, firstCreate
     const [name, setName] = useState(initial?.name || '');
     const [description, setDescription] = useState(initial?.description || '');
     const [status, setStatus] = useState(initial?.status || 'draft');
-    // Plan 14.5-02: first-program creation lets mentor rename the auto-Nest.
     const [nestName, setNestName] = useState(initialNestName || '');
 
     const valid = name.trim().length >= 3 && (!firstCreate || nestName.trim().length >= 2);

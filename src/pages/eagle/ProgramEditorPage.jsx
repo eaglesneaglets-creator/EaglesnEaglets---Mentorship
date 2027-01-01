@@ -1,15 +1,7 @@
 /**
- * ProgramEditorPage — mentor's program management surface (plans 14-06 T2 + 14.5-02 T3).
- *
- * Routes: /eagle/nests/:nestId/program
- *
- * States:
- *   - no programs    -> ProgramForm (firstCreate mode, includes Nest rename input)
- *   - has programs   -> Edit current (active first, draft fallback) + objective builder
- *
- * Selector logic (plan 14.5-02): pick active program; if none, latest draft.
- * Avoids the old `programs[0]` bug which was order-dependent and unreliable
- * for mentors with multiple Nests/programs.
+ * Mentor's program management page.
+ *   - no programs  -> ProgramForm (first create, includes the nest rename input)
+ *   - has programs -> edit the active program, or the latest draft, + objectives
  */
 import { useParams, Link } from 'react-router-dom';
 import DashboardLayout from '../../shared/components/layout/DashboardLayout';
@@ -57,14 +49,13 @@ export default function ProgramEditorPage() {
         const renameTarget = body.__nestRename;
         delete body.__nestRename;
 
-        // Plan 14.5-02: on first create, fire Nest rename + program create together.
-        // Rename failure does not block program create — program is the priority.
+        // A rename failure does not block the program create.
         if (renameTarget) {
             updateNest.mutate(
                 { name: renameTarget },
                 {
                     onError: () => {
-                        // Surface via toast in real app; non-blocking here.
+                        // Not blocking: the program matters more than the rename.
                     },
                 },
             );

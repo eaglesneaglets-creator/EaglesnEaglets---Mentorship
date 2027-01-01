@@ -23,14 +23,12 @@ const StatCard = ({
     // Admin gradient
     gradient,
     change,
-    // GradingCenter default
     colorClass,
     // Common
     label,
     value,
     delay = 0,
 }) => {
-    // ── Admin gradient style ─────────────────────────────────────────────────
     if (gradient) {
         return (
             <div
@@ -63,7 +61,6 @@ const StatCard = ({
         );
     }
 
-    // ── Eaglet watermark style ───────────────────────────────────────────────
     if (iconColor) {
         return (
             <div
@@ -90,7 +87,6 @@ const StatCard = ({
         );
     }
 
-    // ── Eagle shimmer style ──────────────────────────────────────────────────
     if (iconBg) {
         return (
             <div
@@ -113,7 +109,6 @@ const StatCard = ({
         );
     }
 
-    // ── Default (GradingCenter) style ────────────────────────────────────────
     return (
         <motion.div
             whileHover={{ y: -4 }}

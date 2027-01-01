@@ -35,11 +35,8 @@ describe('formatRelativeTime', () => {
     expect(formatRelativeTime(oneHourAgo)).toContain('1 hour ago');
   });
 
-  // --- Empty / invalid input -------------------------------------------
-  // Regression: `new Date(null)` is NOT an invalid date — JS coerces null to 0,
-  // giving the Unix epoch. A user who had never logged in therefore rendered as
-  // "56 years ago" (2026 − 1970) instead of "Never". A wrong-but-believable
-  // value is worse than an obvious error, so these cases are locked here.
+  // `new Date(null)` is NOT an invalid date: JS coerces null to 0, the Unix
+  // epoch, so a user who never logged in would read "56 years ago", not "Never".
   it('returns the empty-state label for null (NOT the 1970 epoch)', () => {
     expect(formatRelativeTime(null)).toBe('No activity yet');
     expect(formatRelativeTime(null)).not.toMatch(/year/);
@@ -67,7 +64,6 @@ describe('formatRelativeTime', () => {
 describe('formatDate', () => {
   it('formats a date string into a readable format', () => {
     const result = formatDate('2026-01-15');
-    // Should contain the year
     expect(result).toContain('2026');
   });
 

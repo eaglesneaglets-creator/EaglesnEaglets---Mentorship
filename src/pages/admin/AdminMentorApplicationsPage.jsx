@@ -1,8 +1,3 @@
-/**
- * AdminMentorApplicationsPage — admin queue for the mentor-application
- * lifecycle (plan 16-03). Sibling of /admin/users + /admin/kyc, reachable via
- * the shared SectionTabs strip.
- */
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import DashboardLayout from '../../shared/components/layout/DashboardLayout';
@@ -239,7 +234,6 @@ export default function AdminMentorApplicationsPage() {
                     </p>
                 </div>
 
-                {/* Status tab strip */}
                 <div className="mt-6 flex gap-2 overflow-x-auto pb-1">
                     {STATUS_TABS.map((t) => (
                         <button

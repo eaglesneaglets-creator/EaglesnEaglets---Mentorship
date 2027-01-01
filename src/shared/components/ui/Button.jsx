@@ -1,9 +1,5 @@
 import PropTypes from 'prop-types';
 
-/**
- * Button Component
- * Base button component with variants using Eagles & Eaglets theme
- */
 const Button = ({
   children,
   variant = 'primary',

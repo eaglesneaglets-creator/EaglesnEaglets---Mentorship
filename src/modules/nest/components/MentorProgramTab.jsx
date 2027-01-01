@@ -1,10 +1,7 @@
 /**
- * MentorProgramTab — 4th tab on MentorPublicProfilePage / NestJoinDetailPage.
+ * Shows the mentor's current program with each objective's rule_summary, so
+ * mentees can evaluate requirements before applying.
  *
- * Plan 14.5-02. Shows the mentor's current Program with each objective's
- * rule_summary so prospective mentees can evaluate requirements before applying.
- *
- * Backend contract (plan 14.5-01 AC-2):
  *   nest.current_program: null | {
  *     id, name, description,
  *     objectives: [{ id, title, rule_summary }]

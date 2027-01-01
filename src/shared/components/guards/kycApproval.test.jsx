@@ -9,7 +9,7 @@ import PendingApprovalPage from '../../../pages/profile/PendingApprovalPage';
 import AuthGuard from './AuthGuard';
 
 // The browser still remembers the status from before the admin approved. This
-// used to bounce between the dashboard and the profile pages forever.
+// must not bounce between the dashboard and the profile pages.
 it.each([undefined, 'draft', 'submitted', 'requires_changes'])(
   'a newly approved member with remembered status "%s" reaches the dashboard', async (remembered) => {
     useAuthStore.setState({

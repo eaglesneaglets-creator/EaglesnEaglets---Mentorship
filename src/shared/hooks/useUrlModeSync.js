@@ -1,13 +1,7 @@
 /**
- * useUrlModeSync (plan 18-03) — auto-flip role mode based on the URL.
- *
- * When a stacked-admin user navigates to an `/admin/*` route while in mentor
- * mode, silently flip them to admin mode (and vice versa). This lets deep
- * links work seamlessly: paste an admin URL while in mentor mode → land in
- * admin mode + see admin sidebar items, no error or jarring prompt.
- *
- * For single-role users this is a no-op — they don't have a switcher and
- * their existing role-guards handle access.
+ * Flips a stacked admin's role mode to match the URL, so a pasted `/admin/*`
+ * link works while in mentor mode (and vice versa). A no-op for single-role
+ * users.
  */
 
 import { useEffect } from 'react';
@@ -21,7 +15,6 @@ export default function useUrlModeSync() {
   const isStacked = useIsStackedAdmin();
   const currentMode = useCurrentMode();
   const setCurrentMode = useSetCurrentMode();
-  // Plan 22-02: eaglet+staff (stacked-mentee) flips to 'mentee' instead of 'mentor'.
   const role = useAuthStore((s) => s.user?.role);
 
   useEffect(() => {

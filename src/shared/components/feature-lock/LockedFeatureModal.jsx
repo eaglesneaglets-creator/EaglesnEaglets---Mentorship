@@ -1,12 +1,7 @@
 /**
- * LockedFeatureModal — non-dismissable lock modal shown when a mentee
- * accesses a gated section without an active program enrollment.
- *
- * Plan 14.5-02:
- *   - No close (X) button
- *   - Clicking the overlay does NOT close
- *   - Single CTA: "Go to Nest"
- *   - Hard gate — user must navigate away to dismiss
+ * Shown when a mentee opens a gated section without an active program.
+ * Deliberately not dismissable: no close button, and clicking the overlay does
+ * nothing. The only way out is "Go to Nest".
  */
 
 import PropTypes from 'prop-types';
@@ -15,7 +10,7 @@ import { useNavigate } from 'react-router-dom';
 import Icon from '@shared/components/ui/Icon';
 
 const FEATURE_LABELS = {
-    assignments: 'Assignments',
+    assignments: 'Learning',
     messages: 'Messages',
     resources: 'Resources',
     leaderboard: 'Leaderboard',

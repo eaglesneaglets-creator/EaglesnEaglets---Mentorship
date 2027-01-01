@@ -4,11 +4,7 @@ import Avatar from './Avatar';
 import AvatarGroup from './AvatarGroup';
 import { getInitials } from '../../utils/initials';
 
-/**
- * Phase 32-02 — <Avatar> is the single component deciding picture-vs-initials.
- * Before it, 26 files hand-rolled initials with their own colours and sizes,
- * which is why pictures showed on some surfaces and initials on others.
- */
+/** <Avatar> is the single component deciding picture-vs-initials. */
 
 const withPicture = {
   id: 'u1',
@@ -95,9 +91,8 @@ describe('Avatar', () => {
     expect(src).toContain('w_32,h_32');
   });
 
-  // P4 (perf): lists render 15-50 avatars, so off-screen ones must defer. But
-  // lazy-loading an above-the-fold image DELAYS it, so the sidebar/navbar need
-  // an opt-out. Both directions are pinned here.
+  // Lists render 15-50 avatars, so off-screen ones must defer. But lazy-loading
+  // an above-the-fold image DELAYS it, so the sidebar/navbar need an opt-out.
   it('lazy-loads and async-decodes by default', () => {
     render(<Avatar user={withPicture} />);
     const img = screen.getByRole('img');
@@ -121,9 +116,8 @@ describe('Avatar', () => {
   });
 
   it('falls back to the email initial for a user with no name (Phase 32-03)', () => {
-    // Absorbed from publicNavConfig's helper during the 32-03 sweep. Google
-    // sign-ups can arrive with an email and no name; they showed 'D' there and
-    // must not regress to '?' now that every surface shares this component.
+    // Google sign-ups can arrive with an email and no name; they must not regress
+    // to '?'.
     render(<Avatar user={{ id: 'u4', email: 'daniel@example.com' }} />);
     expect(screen.getByText('D')).toBeInTheDocument();
   });

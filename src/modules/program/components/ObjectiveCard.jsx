@@ -1,8 +1,6 @@
 /**
- * ObjectiveCard — single objective with title + ≥1 rules (plan 14-06 T3).
- *
- * All rules required (v1) — copy reads "Mentee must complete ALL of:".
- * target validation: min=1 mirrors BE PositiveIntegerField.
+ * A single objective with at least one rule; all rules are required.
+ * Target min=1 mirrors the backend's PositiveIntegerField.
  */
 import PropTypes from 'prop-types';
 import { useState } from 'react';

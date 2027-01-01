@@ -46,7 +46,6 @@ const PointsHistoryPanel = () => {
 
     return (
         <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
-            {/* Header */}
             <div className="p-4 sm:p-5 border-b border-slate-100 flex items-center gap-3">
                 <div className="w-9 h-9 rounded-xl bg-amber-50 flex items-center justify-center flex-shrink-0">
                     <Icon name='history' className='text-amber-600 text-lg' />

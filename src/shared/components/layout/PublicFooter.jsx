@@ -1,12 +1,3 @@
-/**
- * PublicFooter
- *
- * Shared footer for all public-facing pages (HomePage, DonationsPage, etc.)
- * Extracted from HomePage so it can be reused without duplication.
- *
- * 3-column layout: Brand | Quick Links | Contact
- */
-
 import { Link } from 'react-router-dom';
 import AppIcon from '@shared/components/ui/Icon';
 const logoImg = '/logo.webp';
@@ -65,7 +56,6 @@ const PublicFooter = () => {
             <div className="max-w-7xl mx-auto">
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8 sm:gap-10 mb-8 sm:mb-12">
 
-                    {/* Brand */}
                     <div className="sm:col-span-2 md:col-span-1">
                         <div className="flex items-center gap-2.5 mb-3 sm:mb-4">
                             <div className="w-9 h-9 rounded-lg bg-primary flex items-center justify-center shadow-md shadow-primary/20 flex-shrink-0">
@@ -92,7 +82,6 @@ const PublicFooter = () => {
                         </div>
                     </div>
 
-                    {/* Quick Links */}
                     <div>
                         <h4 className="text-xs font-bold uppercase tracking-[0.15em] text-slate-400 mb-3 sm:mb-5">Quick Links</h4>
                         <ul className="space-y-2.5 sm:space-y-3">
@@ -104,7 +93,6 @@ const PublicFooter = () => {
                         </ul>
                     </div>
 
-                    {/* Contact */}
                     <div>
                         <h4 className="text-xs font-bold uppercase tracking-[0.15em] text-slate-400 mb-3 sm:mb-5">Contact</h4>
                         <ul className="space-y-2.5 sm:space-y-3">
@@ -123,7 +111,6 @@ const PublicFooter = () => {
                     </div>
                 </div>
 
-                {/* Bottom bar — stacks on phone, wraps cleanly on small screens */}
                 <div className="border-t border-slate-200/70 pt-5 sm:pt-6 flex flex-col md:flex-row items-center justify-between gap-3 text-center md:text-left">
                     <p className="text-[11px] sm:text-xs text-slate-400">© {currentYear} Eagles & Eaglets Community Platform. All rights reserved.</p>
                     <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-5">

@@ -1,11 +1,3 @@
-/**
- * FundTransparency
- *
- * Sidebar block on the donations page. Previously a fund-allocation breakdown
- * with progress bars and a closing quote — simplified to just the integrity
- * statement so the donations sidebar stays focused on the call to give.
- */
-
 import { motion } from 'framer-motion';
 
 import Icon from '@shared/components/ui/Icon';

@@ -12,8 +12,6 @@ const pointsKeys = {
     awardBudget: () => [...pointsKeys.all, 'award-budget'],
 };
 
-// --- View Hooks ---
-
 export const useMyPoints = () => {
     return useQuery({
         queryKey: pointsKeys.myPoints(),
@@ -51,11 +49,8 @@ export const useMyBadges = () => {
 };
 
 /**
- * Remaining manual-award allowance (Phase 31-02).
- *
- * Drives the Award modal's budget banner AND its validation ceiling, so the
- * numbers shown and the numbers enforced come from the same source. Never
- * hardcode limits in components — a superadmin can change the policy at runtime.
+ * Remaining manual-award allowance. Drives the Award modal's budget banner AND
+ * its validation ceiling, so the numbers shown and enforced share one source.
  */
 export const useAwardBudget = ({ enabled = true } = {}) => {
     return useQuery({
@@ -66,8 +61,6 @@ export const useAwardBudget = ({ enabled = true } = {}) => {
     });
 };
 
-// --- Action Hooks ---
-
 export const useAwardManualPoints = () => {
     const queryClient = useQueryClient();
     return useMutation({
@@ -77,7 +70,6 @@ export const useAwardManualPoints = () => {
             queryClient.invalidateQueries({ queryKey: pointsKeys.leaderboard() });
             queryClient.invalidateQueries({ queryKey: pointsKeys.transactions() });
             queryClient.invalidateQueries({ queryKey: pointsKeys.myPoints() });
-            // Budget just changed — refetch so the banner reflects it (31-02).
             queryClient.invalidateQueries({ queryKey: pointsKeys.awardBudget() });
         },
         onError: (error) => {
@@ -86,7 +78,6 @@ export const useAwardManualPoints = () => {
     });
 };
 
-// nestEagletsKeys used for the eaglets-by-nest query in award modal
 const nestEagletsKeys = {
     eaglets: (nestId) => ['nests', nestId, 'eaglets'],
 };

@@ -2,7 +2,6 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 
-// Mock the auth service the orchestrator calls.
 const mockRegister = vi.fn();
 const mockGetGoogleAuthUrl = vi.fn(() => Promise.resolve({ success: false, data: {} }));
 const mockResend = vi.fn();

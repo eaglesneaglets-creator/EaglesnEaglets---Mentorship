@@ -1,10 +1,3 @@
-/**
- * MyDonationsPage
- *
- * Authenticated user's donation history.
- * Protected by AuthGuard in App.jsx.
- */
-
 import { Link } from 'react-router-dom';
 import { useMyDonations } from '@modules/donations/hooks/useDonations';
 
@@ -37,7 +30,6 @@ export default function MyDonationsPage() {
   return (
     <div className="min-h-screen bg-gray-50 py-10 px-4">
       <div className="max-w-4xl mx-auto space-y-6">
-        {/* Header */}
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-2xl font-bold text-gray-900">My Donations</h1>
@@ -51,21 +43,18 @@ export default function MyDonationsPage() {
           </Link>
         </div>
 
-        {/* Loading */}
         {isLoading && (
           <div className="flex justify-center py-16">
             <div className="w-8 h-8 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin" />
           </div>
         )}
 
-        {/* Error */}
         {isError && (
           <div className="bg-red-50 border border-red-200 rounded-2xl p-6 text-center text-red-600 text-sm">
             Unable to load your donations. Please try again.
           </div>
         )}
 
-        {/* Empty state */}
         {!isLoading && !isError && donations.length === 0 && (
           <div className="bg-white rounded-2xl shadow-sm p-16 text-center space-y-4">
             <span className="text-6xl">🤲</span>
@@ -82,7 +71,6 @@ export default function MyDonationsPage() {
           </div>
         )}
 
-        {/* Donation table */}
         {donations.length > 0 && (
           <div className="bg-white rounded-2xl shadow-sm overflow-hidden">
             <div className="overflow-x-auto">

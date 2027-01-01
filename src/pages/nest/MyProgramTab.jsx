@@ -1,9 +1,7 @@
 /**
- * MyProgramTab — current program detail or empty/pending CTA (plan 14-05 T5).
- *
  * Three states:
- *   - active program       -> show program card + objectives stub
- *   - pending request      -> show pending notice with link to Requests tab
+ *   - active program       -> program card + objectives
+ *   - pending request      -> pending notice with link to the Requests tab
  *   - neither              -> empty state nudging to Discover
  */
 import { useState } from 'react';

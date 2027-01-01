@@ -9,13 +9,12 @@ test.describe('Mentee: submit assignment', () => {
 
     test('mentee opens first available assignment + submits text + file', async ({ page }) => {
         await page.goto('/eaglet/assignments');
-        // Toggle to Assignments tab if separate from Modules
-        const assignmentsTab = page.getByRole('button', { name: /^assignments$/i }).first();
+        const assignmentsTab = page.getByRole('tab', { name: /^assignments/i }).first();
         if (await assignmentsTab.isVisible({ timeout: 2_000 }).catch(() => false)) {
             await assignmentsTab.click();
         }
 
-        const firstAssignment = page.locator('a[href*="/assignments/"], [class*="assignment" i]').first();
+        const firstAssignment = page.locator('a[href*="/assignments/standalone/"]').first();
         const has = await firstAssignment.isVisible({ timeout: 5_000 }).catch(() => false);
         test.skip(!has, 'No assignments published yet. Mentor must publish first (spec 03).');
         await firstAssignment.click();

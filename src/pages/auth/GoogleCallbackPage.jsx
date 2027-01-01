@@ -6,10 +6,6 @@ import { getKYCRedirectPath } from '../../shared/utils/getKYCRedirectPath';
 import { logger } from '../../shared/utils/logger';
 import Logo from '../../assets/brand-wordmark.webp';
 
-/**
- * GoogleCallbackPage Component
- * Handles the OAuth callback from Google
- */
 const GoogleCallbackPage = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -42,7 +38,6 @@ const GoogleCallbackPage = () => {
         return;
       }
 
-      // Mark as processed before making the API call
       hasProcessed.current = true;
 
       try {
@@ -52,13 +47,11 @@ const GoogleCallbackPage = () => {
         if (response.success) {
           const { access, user } = response.data;
 
-          // Store the short-lived access token in memory. Refresh is cookie-only.
           setAuth({
             accessToken: access,
             user,
           });
 
-          // Redirect using shared KYC redirect logic
           const redirectPath = getKYCRedirectPath(user);
           navigate(redirectPath, { replace: true });
         } else {
@@ -79,14 +72,12 @@ const GoogleCallbackPage = () => {
     <div className="min-h-screen bg-background flex items-center justify-center px-4">
       <div className="max-w-md w-full text-center">
         <div className="bg-white rounded-2xl shadow-lg p-8 border border-border">
-          {/* Logo */}
           <div className="flex justify-center mb-6">
             <img src={Logo} alt="Eagles & Eaglets" className="h-12 w-auto" />
           </div>
 
           {isProcessing ? (
             <>
-              {/* Loading State */}
               <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4" />
               <h2 className="text-xl font-semibold text-text-primary mb-2">
                 Signing you in...
@@ -97,7 +88,6 @@ const GoogleCallbackPage = () => {
             </>
           ) : (
             <>
-              {/* Error State */}
               <div className="w-16 h-16 bg-error/10 rounded-full flex items-center justify-center mx-auto mb-4">
                 <svg className="w-8 h-8 text-error" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />

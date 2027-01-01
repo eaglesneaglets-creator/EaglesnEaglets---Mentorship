@@ -6,7 +6,7 @@ import DeleteAccountSection from './account/DeleteAccountSection';
 
 export default function AccountSection() {
   const { user } = useAuthStore();
-  // Plan 22-02: opened to eaglets as well. Pure admins + visitors still skipped.
+  // Pure admins and visitors are skipped.
   const canSeeAdminRoleSection =
     user?.role === 'eagle' || user?.role === 'eaglet';
 
@@ -18,7 +18,6 @@ export default function AccountSection() {
       </div>
       <PasswordChangeForm />
       <EmailChangeForm />
-      {/* Admin role EOI surface — mentors and mentees per plan 22. */}
       {canSeeAdminRoleSection && <AdminRoleSection />}
       <DeleteAccountSection />
     </div>

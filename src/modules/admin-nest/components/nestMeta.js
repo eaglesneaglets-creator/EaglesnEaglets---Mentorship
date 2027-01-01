@@ -1,8 +1,3 @@
-/**
- * Shared category + status presentation metadata for admin nest UI.
- * Emerald primary theme; accent hues per category for the card header band.
- */
-
 const CATEGORY_META = {
   faith: { label: 'Faith & Profession', gradient: 'from-emerald-500 to-teal-600', icon: 'menu_book' },
   leadership: { label: 'Leadership', gradient: 'from-blue-500 to-indigo-600', icon: 'rocket_launch' },

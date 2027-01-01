@@ -34,7 +34,6 @@ const DocumentViewer = ({ url, title, type }) => {
         >
             {isPDF ? (
                 <>
-                    {/* Phone fallback — iframes are unreliable for PDFs on mobile Safari/Chrome */}
                     <div className="md:hidden w-full h-full flex flex-col items-center justify-center p-12 text-center">
                         <div className="w-20 h-20 rounded-2xl bg-red-50 flex items-center justify-center mx-auto mb-4">
                             <Icon name='picture_as_pdf' className='text-4xl text-red-400' />

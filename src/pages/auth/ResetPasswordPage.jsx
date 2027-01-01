@@ -13,10 +13,6 @@ const LockIcon = () => (
   </svg>
 );
 
-/**
- * ResetPasswordPage Component
- * Handles password reset with token from email link
- */
 const ResetPasswordPage = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -33,7 +29,6 @@ const ResetPasswordPage = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-  // Password strength indicators
   const [passwordStrength, setPasswordStrength] = useState({
     hasMinLength: false,
     hasUppercase: false,
@@ -42,7 +37,6 @@ const ResetPasswordPage = () => {
     hasSpecial: false,
   });
 
-  // Check password strength as user types
   useEffect(() => {
     const password = formData.new_password;
     setPasswordStrength({
@@ -57,7 +51,6 @@ const ResetPasswordPage = () => {
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
-    // Clear field error on change
     if (errors[name]) {
       setErrors((prev) => ({ ...prev, [name]: '' }));
     }
@@ -68,7 +61,6 @@ const ResetPasswordPage = () => {
     setError('');
     setErrors({});
 
-    // Validate
     const result = resetPasswordSchema.safeParse({
       token,
       new_password: formData.new_password,
@@ -110,7 +102,6 @@ const ResetPasswordPage = () => {
     }
   };
 
-  // No token provided
   if (!token) {
     return (
       <AuthFormShell cardClassName="text-center">
@@ -146,7 +137,6 @@ const ResetPasswordPage = () => {
           />
 
           <form onSubmit={handleSubmit} className="space-y-5">
-                {/* New Password */}
                 <div>
                   <Input
                     label="New Password"
@@ -182,7 +172,6 @@ const ResetPasswordPage = () => {
                     }
                   />
 
-                  {/* Password Strength Indicators */}
                   {formData.new_password && (
                     <div className="mt-3 space-y-2 animate-fade-in">
                       <p className="text-xs font-medium text-text-secondary">Password must contain:</p>
@@ -197,7 +186,6 @@ const ResetPasswordPage = () => {
                   )}
                 </div>
 
-                {/* Confirm Password */}
                 <Input
                   label="Confirm New Password"
                   name="new_password_confirm"
@@ -241,7 +229,6 @@ const ResetPasswordPage = () => {
         </>
       ) : (
             <>
-              {/* Success State */}
               <div className="w-16 h-16 bg-success/10 rounded-full flex items-center justify-center mx-auto mb-6">
                 <svg className="w-8 h-8 text-success" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
@@ -266,9 +253,6 @@ const ResetPasswordPage = () => {
   );
 };
 
-/**
- * Password Strength Indicator Item
- */
 const StrengthItem = ({ met, text }) => (
   <div className={`flex items-center gap-1.5 text-xs ${met ? 'text-success' : 'text-text-muted'}`}>
     {met ? (

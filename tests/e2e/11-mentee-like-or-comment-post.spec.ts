@@ -13,7 +13,6 @@ test.describe('Mentee: like + comment on a Nest post', () => {
             await goToNestBtn.click();
         }
 
-        // Skip cleanly if "No posts yet" empty state shown
         const empty = page.getByText(/no posts yet/i).first();
         if (await empty.isVisible({ timeout: 3_000 }).catch(() => false)) {
             test.skip(true, 'Feed has no posts. Run spec 10 first to create one.');
@@ -39,7 +38,6 @@ test.describe('Mentee: like + comment on a Nest post', () => {
             test.skip(true, 'Feed has no posts. Run spec 10 first.');
         }
 
-        // Expand first post comments by clicking "Comment" affordance (chat icon)
         const commentToggle = page.locator('button:has(span:text-matches("chat|comment|mode_comment", "i"))').first();
         if (await commentToggle.isVisible({ timeout: 2_000 }).catch(() => false)) {
             await commentToggle.click();

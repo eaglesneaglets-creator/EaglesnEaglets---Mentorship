@@ -3,7 +3,6 @@ import { render, screen } from '@testing-library/react';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import SuperAdminRoute from '../SuperAdminRoute';
 
-// Mock the auth store — the guard only reads `user`.
 let mockUser = null;
 vi.mock('@store', () => ({
   useAuthStore: () => ({ user: mockUser }),

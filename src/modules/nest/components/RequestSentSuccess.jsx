@@ -1,8 +1,3 @@
-/**
- * RequestSentSuccess — Confirmation screen after sending a mentorship request
- *
- * Inspired by Image 12 — checkmark animation, request details summary, fade-in stagger.
- */
 import PropTypes from 'prop-types';
 
 import Icon from '@shared/components/ui/Icon';
@@ -22,20 +17,15 @@ const RequestSentSuccess = ({ nestName, mentorName, onClose }) => {
 
     return (
         <div className="fixed inset-0 z-[60] flex items-center justify-center">
-            {/* Backdrop */}
             <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} />
 
-            {/* Content */}
             <div
                 className="relative w-full max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden z-10 mx-4"
                 style={{ animation: 'scaleIn 0.5s cubic-bezier(0.16, 1, 0.3, 1)' }}
             >
                 <div className="p-8 flex flex-col items-center text-center">
-                    {/* Animated checkmark */}
                     <div className="relative mb-6">
-                        {/* Outer ring pulse */}
                         <div className="absolute inset-0 w-20 h-20 rounded-full bg-primary/20 animate-ping" style={{ animationDuration: '2s' }} />
-                        {/* Inner circle */}
                         <div
                             className="relative w-20 h-20 rounded-full bg-gradient-to-br from-primary to-emerald-500 flex items-center justify-center shadow-lg shadow-primary/30"
                             style={{ animation: 'checkBounce 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.2s both' }}
@@ -60,7 +50,6 @@ const RequestSentSuccess = ({ nestName, mentorName, onClose }) => {
                         Your mentorship request has been sent successfully. {mentorName || 'The mentor'} will review and respond soon.
                     </p>
 
-                    {/* Details card */}
                     <div
                         className="w-full bg-slate-50 rounded-xl border border-slate-200/60 p-5 mb-8 text-left space-y-3"
                         style={{ animation: 'fadeInUp 0.5s ease-out 0.5s both' }}
@@ -94,7 +83,6 @@ const RequestSentSuccess = ({ nestName, mentorName, onClose }) => {
                         </div>
                     </div>
 
-                    {/* Actions */}
                     <div
                         className="w-full space-y-3"
                         style={{ animation: 'fadeInUp 0.5s ease-out 0.6s both' }}

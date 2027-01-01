@@ -12,12 +12,8 @@ import {
 import Icon from '@shared/components/ui/Icon';
 
 /**
- * AvatarUploadCard — change or remove your profile picture (Phase 32-02).
- *
- * Deliberately has NO KYC status gate. The old `/auth/upload/picture/` endpoint
- * blocks once KYC is approved (correct for a verification artifact), which left
- * every onboarded user unable to change their photo. 32-01 added a separate
- * profile-avatar endpoint precisely so this card can always work.
+ * Deliberately has NO KYC status gate: `/auth/upload/picture/` blocks once KYC
+ * is approved, so this uses the separate profile-avatar endpoint.
  */
 
 // Mirrors the server-side rules so the user gets told before a round trip.
@@ -69,7 +65,6 @@ export default function AvatarUploadCard({ user: userProp = null }) {
 
     const problem = validate(file);
     if (problem) {
-      // Rejected client-side — no request is sent.
       setFeedback({ type: 'error', message: problem });
       return;
     }

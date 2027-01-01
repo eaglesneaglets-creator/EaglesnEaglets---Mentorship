@@ -1,4 +1,3 @@
-// src/modules/nest/hooks/usePostComments.js
 import { useQuery } from '@tanstack/react-query';
 import { apiClient } from '@api';
 

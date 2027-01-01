@@ -33,7 +33,6 @@ test('mentor approval flips mentee enrollment to Active', async () => {
     const mentorPage = await mentorCtx.newPage();
     await uiLogin(mentorPage, 'mentor');
     await mentorPage.goto('/eagle/nests');
-    // Navigate via UI to first nest's enrollments
     const firstNest = mentorPage.locator('a[href*="/eagle/nests/"]').first();
     const has = await firstNest.isVisible({ timeout: 5_000 }).catch(() => false);
     test.skip(!has, 'Mentor has no nest');
@@ -45,7 +44,6 @@ test('mentor approval flips mentee enrollment to Active', async () => {
     test.skip(!approveVisible, 'No pending enrollment to approve');
     await approveBtn.click();
 
-    // Switch back to mentee, force refresh (DashboardLayout focus handler fires)
     await menteePage.bringToFront();
     await menteePage.goto('/eaglet/nest');
     await expect(menteePage.getByText(/active program/i).first()).toBeVisible({ timeout: 10_000 });

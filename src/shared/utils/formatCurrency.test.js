@@ -61,9 +61,6 @@ describe('capitalize', () => {
   });
 });
 
-// getInitials tests moved to Avatar.test.jsx in Phase 32-03, alongside the single
-// canonical implementation in shared/utils/initials.js.
-
 describe('cn', () => {
   it('joins truthy class names', () => {
     expect(cn('foo', 'bar')).toBe('foo bar');

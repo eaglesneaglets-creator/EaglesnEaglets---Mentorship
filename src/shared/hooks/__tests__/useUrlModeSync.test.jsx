@@ -11,7 +11,6 @@ vi.mock('@store', () => ({
   useIsStackedAdmin: () => mockStacked,
   useCurrentMode: () => mockMode,
   useSetCurrentMode: () => mockSetMode,
-  // Plan 22-02: hook now reads user.role to pick the right non-admin fallback mode.
   useAuthStore: (selector) => selector({ user: { role: mockRole } }),
 }));
 
@@ -52,7 +51,6 @@ describe('useUrlModeSync', () => {
     expect(mockSetMode).not.toHaveBeenCalled();
   });
 
-  // Plan 22-02: eaglet+staff fallback is 'mentee', not 'mentor'.
   it('stacked-mentee leaving admin section flips to mentee, not mentor', () => {
     mockMode = 'admin';
     mockRole = 'eaglet';

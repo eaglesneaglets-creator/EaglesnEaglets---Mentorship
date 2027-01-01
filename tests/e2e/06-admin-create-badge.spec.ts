@@ -8,12 +8,10 @@ test.describe('Admin: create badge', () => {
     });
 
     test('admin reaches badge admin + creates a new badge (if surface exists)', async ({ page }) => {
-        // Verified during 2026-05-19 audit: no admin badge management UI exists.
-        // Badges are seeded server-side via `python manage.py seed_badges`.
-        // Spec kept as documentation-of-intent in case admin UI ever ships.
+        // No admin badge management UI exists: badges are seeded server-side via
+        // `python manage.py seed_badges`. Kept in case one ever ships.
         test.skip(true, 'Badges seeded via management command, no admin UI surface (intentional, per audit)');
 
-        // --- Below kept for future when admin badge UI lands ---
         await page.goto('/admin/points/badges');
         const newBtn = page.getByRole('button', { name: /new badge|add badge|create badge/i }).first();
         await newBtn.click();

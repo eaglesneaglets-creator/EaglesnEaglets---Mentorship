@@ -1,9 +1,3 @@
-/**
- * Points Config Hooks
- *
- * React Query wrappers for admin-only point configuration endpoints.
- */
-
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import pointsConfigService from '../services/points-config-service';
 
@@ -24,8 +18,6 @@ export const useUpdatePointsConfig = () => {
     onSuccess: () => qc.invalidateQueries({ queryKey: KEY }),
   });
 };
-
-// --- Manual-award governance policy (Phase 31) ---
 
 export const usePointsPolicy = () =>
   useQuery({

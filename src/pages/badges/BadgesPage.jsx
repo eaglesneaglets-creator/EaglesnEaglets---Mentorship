@@ -33,7 +33,6 @@ const FILTER_TABS = [
     { key: 'competitive',             label: 'Elite' },
 ];
 
-/* --- Badge Detail Modal --- */
 const BadgeModal = ({ badge, onClose }) => {
     if (!badge) return null;
     const meta = CATEGORY_META[badge.criteria_type] || CATEGORY_META.one_time_event;
@@ -103,7 +102,6 @@ const BadgeModal = ({ badge, onClose }) => {
     );
 };
 
-/* --- Badge Card --- */
 const BadgeCard = ({ badge, onClick }) => {
     const meta = CATEGORY_META[badge.criteria_type] || CATEGORY_META.one_time_event;
 
@@ -135,7 +133,6 @@ const BadgeCard = ({ badge, onClick }) => {
     );
 };
 
-/* --- Main Page --- */
 export default function BadgesPage() {
     const [activeTab, setActiveTab] = useState('all');
     const [selectedBadge, setSelectedBadge] = useState(null);
@@ -157,7 +154,6 @@ export default function BadgesPage() {
     return (
         <DashboardLayout>
             <div className="max-w-5xl mx-auto px-4 py-8">
-                {/* Header */}
                 <div className="mb-8">
                     <h1 className="text-2xl font-bold text-slate-900">Badges</h1>
                     <p className="text-slate-500 mt-1">
@@ -165,7 +161,6 @@ export default function BadgesPage() {
                     </p>
                 </div>
 
-                {/* Filter tabs */}
                 <div className="flex gap-2 flex-wrap mb-6">
                     {FILTER_TABS.map(tab => (
                         <button
@@ -182,7 +177,6 @@ export default function BadgesPage() {
                     ))}
                 </div>
 
-                {/* Grid */}
                 {isError ? (
                     <div className="flex flex-col items-center justify-center py-16 text-center">
                         <Icon name='error_outline' className='text-4xl text-slate-300 mb-3' />
@@ -218,7 +212,6 @@ export default function BadgesPage() {
                 )}
             </div>
 
-            {/* Detail Modal */}
             <AnimatePresence>
                 {selectedBadge && (
                     <BadgeModal badge={selectedBadge} onClose={() => setSelectedBadge(null)} />

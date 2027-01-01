@@ -1,15 +1,9 @@
 /**
- * Size-appropriate avatar URLs (Phase 32-03 follow-up).
+ * Size-appropriate avatar URLs.
  *
- * WHY: the backend stores the raw Cloudinary `secure_url` — no resize, no
- * `f_auto`, no `q_auto`. Every avatar downloaded a full-resolution upload and
- * let the browser squeeze it into a 24-96px box, which renders soft. Google
- * avatars had the opposite problem: they arrive pinned at `=s96-c` and were
- * being upscaled into the 96px slot on 2x displays.
- *
- * Doing this at render time rather than upload time means it also fixes every
- * picture already in the database, and it keeps one URL in storage instead of
- * a column per size.
+ * The backend stores the raw Cloudinary URL (no resize), and Google avatars
+ * arrive pinned at `=s96-c`; both render soft at the wrong size. Done at render
+ * time so it covers every picture already in the database.
  */
 
 /** Beyond 2x the extra bytes buy no visible sharpness on a small avatar. */
@@ -43,8 +37,7 @@ export function sizedAvatarUrl(url, cssPx, dpr) {
     : (typeof window !== 'undefined' && window.devicePixelRatio) || 1;
   const px = Math.round(cssPx * Math.min(ratio, MAX_DPR));
 
-  // ── Google (OAuth profile photos) ──────────────────────────────────────
-  // Size lives in a trailing `=s96-c` token rather than the path.
+  // Google keeps the size in a trailing `=s96-c` token rather than the path.
   if (url.includes('googleusercontent.com')) {
     const [base, params] = url.split('=');
     // Preserve `-c` (centre-crop) when the original asked for it.
@@ -52,7 +45,6 @@ export function sizedAvatarUrl(url, cssPx, dpr) {
     return `${base}=s${px}${cropped}`;
   }
 
-  // ── Cloudinary ─────────────────────────────────────────────────────────
   const uploadAt = url.indexOf(CLOUDINARY_UPLOAD);
   if (uploadAt === -1) return url;
 

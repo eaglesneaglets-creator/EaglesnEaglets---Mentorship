@@ -1,10 +1,3 @@
-/**
- * CreateCampaignModal
- *
- * Admin/Eagle modal to create a new donation campaign.
- * POST /api/v1/donations/campaigns/ (requires Eagle or Admin role).
- */
-
 import { useState } from 'react';
 import PropTypes from 'prop-types';
 import { motion } from 'framer-motion';
@@ -61,7 +54,6 @@ export default function CreateCampaignModal({ onClose, onSuccess }) {
   }
 
   return (
-    /* Backdrop */
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
@@ -77,7 +69,6 @@ export default function CreateCampaignModal({ onClose, onSuccess }) {
         transition={{ duration: 0.25, ease: 'easeOut' }}
         className="bg-white rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden"
       >
-        {/* Modal header */}
         <div className="flex items-center justify-between px-6 py-5 border-b border-slate-100">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-2xl bg-emerald-50 flex items-center justify-center">
@@ -96,9 +87,7 @@ export default function CreateCampaignModal({ onClose, onSuccess }) {
           </button>
         </div>
 
-        {/* Form */}
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
-          {/* Title */}
           <div>
             <label className="text-xs font-bold text-slate-500 uppercase tracking-widest block mb-1.5">
               Campaign Title *
@@ -112,7 +101,6 @@ export default function CreateCampaignModal({ onClose, onSuccess }) {
             />
           </div>
 
-          {/* Description */}
           <div>
             <label className="text-xs font-bold text-slate-500 uppercase tracking-widest block mb-1.5">
               Description
@@ -126,7 +114,6 @@ export default function CreateCampaignModal({ onClose, onSuccess }) {
             />
           </div>
 
-          {/* Goal amount */}
           <div>
             <label className="text-xs font-bold text-slate-500 uppercase tracking-widest block mb-1.5">
               Fundraising Goal (GHS) *
@@ -147,7 +134,6 @@ export default function CreateCampaignModal({ onClose, onSuccess }) {
             </div>
           </div>
 
-          {/* Dates */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="text-xs font-bold text-slate-500 uppercase tracking-widest block mb-1.5">
@@ -173,7 +159,6 @@ export default function CreateCampaignModal({ onClose, onSuccess }) {
             </div>
           </div>
 
-          {/* Error */}
           {error && (
             <div className="flex items-center gap-2 bg-red-50 border border-red-200 text-red-600 text-sm rounded-2xl px-4 py-3">
               <Icon name='error' className='text-base shrink-0' />
@@ -181,7 +166,6 @@ export default function CreateCampaignModal({ onClose, onSuccess }) {
             </div>
           )}
 
-          {/* Actions */}
           <div className="flex gap-3 pt-2">
             <button
               type="button"

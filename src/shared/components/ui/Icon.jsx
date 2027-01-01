@@ -69,7 +69,7 @@ const ICON_MAP = {
   calendar_month: L.CalendarDays, location_on: L.MapPin,
   // nest metaphor
   flutter_dash: L.Bird, arrow_downward: L.ArrowDown, arrow_upward: L.ArrowUp, unfold_more: L.ChevronsUpDown, draft: L.FilePen,
-  account_balance_wallet: L.Wallet, content_copy: L.Copy, menu_open: L.PanelLeftOpen, photo_camera: L.Camera,
+  account_balance_wallet: L.Wallet, content_copy: L.Copy, menu_open: L.PanelLeftOpen, photo_camera: L.Camera, fullscreen: L.Maximize, fullscreen_exit: L.Minimize,
   pin: L.Pin, signal_cellular_alt: L.SignalHigh,
   nest_eco_leaf: L.Leaf, nest_cam_wired_stand: L.Bird, cottage: L.House, add_home: L.HousePlus, spring: L.Sprout,
   // commerce & giving

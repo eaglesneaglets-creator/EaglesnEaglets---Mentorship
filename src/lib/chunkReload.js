@@ -1,16 +1,10 @@
 /**
  * Vite chunk-load auto-recovery.
  *
- * After a deploy (or HMR in dev), an open browser tab may still hold lazy-import
- * URLs pointing to chunk hashes that no longer exist. The first time the user
- * navigates to such a route, the dynamic `import()` rejects with:
- *
- *   TypeError: Failed to fetch dynamically imported module
- *
- * Standard SPA fix: detect the chunk-miss and reload once. We throttle reloads
- * via sessionStorage so a genuine bug (e.g. 404 due to truly missing file) doesn't
- * loop forever — after the first auto-reload, subsequent chunk errors within
- * the throttle window show the error UI instead.
+ * After a deploy, an open tab may still hold lazy-import URLs for chunks that
+ * no longer exist, so the dynamic `import()` rejects. Detect that and reload
+ * once. Reloads are throttled via sessionStorage so a genuinely missing file
+ * shows the error UI instead of looping forever.
  */
 
 const STORAGE_KEY = 'ee_chunk_reload_at';

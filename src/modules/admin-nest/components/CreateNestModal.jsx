@@ -117,7 +117,6 @@ const CreateNestModal = ({ isOpen, onClose }) => {
               onChange={(e) => set('max_members', e.target.value)}
             />
 
-            {/* Mentor picker */}
             <div>
               <label className="block text-sm font-semibold text-text-primary mb-2">
                 Assign Mentor <span className="text-error">*</span>
@@ -145,7 +144,6 @@ const CreateNestModal = ({ isOpen, onClose }) => {
                         onClick={() => set('eagle_id', m.id)}
                         className={`w-full flex items-center gap-3 p-2.5 text-left transition-colors ${selected ? 'bg-primary/10' : 'hover:bg-slate-50'}`}
                       >
-                        {/* Phase 32-03 follow-up */}
                         <Avatar user={m} name={name} size="sm" />
                         <div className="flex-1 min-w-0">
                           <p className="text-sm font-medium text-slate-900 truncate">{name}</p>

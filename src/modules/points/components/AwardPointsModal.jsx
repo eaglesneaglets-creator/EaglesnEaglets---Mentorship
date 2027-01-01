@@ -15,12 +15,9 @@ const descriptionRule = z.string()
     .max(250, 'Description must be under 250 characters');
 
 /**
- * Build the validation schema from the LIVE policy (Phase 31-02).
- *
- * Deliberately not a module-level constant: a superadmin can change the ceiling
- * at runtime, and this component must never hold its own copy of the limit —
- * that drift is exactly what Phase 31 removed on the backend. Admins
- * (`is_enforced === false`) get no upper bound.
+ * Built from the LIVE policy, not a module-level constant: a superadmin can
+ * change the ceiling at runtime. Admins (`is_enforced === false`) get no upper
+ * bound.
  */
 const buildSchema = (budget) => {
     let points = z.number({ invalid_type_error: 'Points must be a number' })
@@ -65,7 +62,6 @@ const AwardPointsModal = ({ isOpen, onClose, prefillEagletId = null, prefillNest
     const { data: eagletsData, isLoading: eagletsLoading } = useEagletsByNest(selectedNestId);
     const eaglets = eagletsData?.data || [];
 
-    // Only fetch while the modal is open.
     const { data: budgetData } = useAwardBudget({ enabled: isOpen });
     const budget = budgetData?.data ?? budgetData ?? null;
 
@@ -104,15 +100,12 @@ const AwardPointsModal = ({ isOpen, onClose, prefillEagletId = null, prefillNest
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center">
-            {/* Backdrop */}
             <div
                 className="absolute inset-0 bg-black/40 backdrop-blur-sm"
                 onClick={handleClose}
             />
 
-            {/* Modal */}
             <div className="relative w-full max-w-md mx-4 bg-white rounded-2xl shadow-2xl p-6 z-10">
-                {/* Header */}
                 <div className="flex items-center justify-between mb-6">
                     <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center">
@@ -161,7 +154,6 @@ const AwardPointsModal = ({ isOpen, onClose, prefillEagletId = null, prefillNest
                 )}
 
                 <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
-                    {/* Nest selector — hidden when pre-filled from dashboard row */}
                     {!prefillNestId && (
                         <div className="flex flex-col gap-1">
                             <label className="text-sm font-medium text-slate-700">
@@ -183,7 +175,6 @@ const AwardPointsModal = ({ isOpen, onClose, prefillEagletId = null, prefillNest
                         </div>
                     )}
 
-                    {/* Eaglet selector — disabled until nest is chosen */}
                     <div className="flex flex-col gap-1">
                         <label className="text-sm font-medium text-slate-700">
                             Select Eaglet
@@ -208,7 +199,6 @@ const AwardPointsModal = ({ isOpen, onClose, prefillEagletId = null, prefillNest
                         )}
                     </div>
 
-                    {/* Points input */}
                     <Input
                         label="Points to Award"
                         type="number"
@@ -220,7 +210,6 @@ const AwardPointsModal = ({ isOpen, onClose, prefillEagletId = null, prefillNest
                         {...register('points', { valueAsNumber: true })}
                     />
 
-                    {/* Description */}
                     <div className="flex flex-col gap-1">
                         <label className="text-sm font-medium text-slate-700">
                             Reason <span className="text-slate-400 font-normal">(required)</span>
@@ -238,7 +227,6 @@ const AwardPointsModal = ({ isOpen, onClose, prefillEagletId = null, prefillNest
                         )}
                     </div>
 
-                    {/* Actions */}
                     <div className="flex gap-3 pt-2">
                         <Button
                             variant="outline"

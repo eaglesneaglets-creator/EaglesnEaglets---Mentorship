@@ -90,7 +90,6 @@ export default function FloatingNavbarMobileDrawer({
     <AnimatePresence>
       {mobileOpen && (
         <>
-          {/* Backdrop — tap outside to dismiss (Airbnb / Stripe pattern). */}
           <motion.button
             type="button"
             initial={{ opacity: 0 }}
@@ -102,7 +101,6 @@ export default function FloatingNavbarMobileDrawer({
             onClick={close}
           />
 
-          {/* Right slide-over panel — standard mobile web app pattern. */}
           <motion.aside
             id={MOBILE_NAV_DRAWER_ID}
             role="dialog"
@@ -114,7 +112,6 @@ export default function FloatingNavbarMobileDrawer({
             transition={{ type: 'spring', damping: 32, stiffness: 360 }}
             className="fixed top-0 right-0 z-[70] flex h-[100dvh] w-[min(100vw,21rem)] flex-col bg-white shadow-2xl md:hidden"
           >
-            {/* Drawer header */}
             <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-4">
               <Link to="/" onClick={close} className="flex min-w-0 items-center gap-2.5">
                 <img
@@ -138,7 +135,6 @@ export default function FloatingNavbarMobileDrawer({
               </button>
             </div>
 
-            {/* Primary navigation */}
             <nav className="flex-1 overflow-y-auto overscroll-contain px-3 py-3" aria-label="Primary">
               <p className="mb-2 px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400">
                 Explore
@@ -219,14 +215,10 @@ export default function FloatingNavbarMobileDrawer({
               </ul>
             </nav>
 
-            {/* Account / auth footer — sticky CTA zone (Duolingo / LinkedIn pattern). */}
             <div className="border-t border-slate-100 bg-slate-50/80 px-4 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
               {isAuthenticated && user ? (
                 <div className="space-y-3">
                   <div className="flex items-center gap-3 rounded-2xl bg-white px-3 py-3 shadow-sm ring-1 ring-slate-100">
-                    {/* Phase 32-03: was a hand-rolled img/initials pair reading
-                        only `user.avatar`. Snaps 44px → the shared 40px 'md'
-                        step; the ring is preserved. */}
                     <Avatar user={user} size="md" className="ring-2 ring-primary/20" />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-semibold text-slate-900">

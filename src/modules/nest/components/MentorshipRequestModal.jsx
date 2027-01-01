@@ -1,8 +1,3 @@
-/**
- * MentorshipRequestModal — Send a join request to a mentor's Nest
- *
- * Inspired by Image 11 — modal with suggested prompts, character counter, slide-up animation.
- */
 import { useState } from 'react';
 import PropTypes from 'prop-types';
 import { useEnrollNest } from '../hooks/useNests';
@@ -55,20 +50,17 @@ const MentorshipRequestModal = ({ nestId, nestName, mentorName, onClose }) => {
 
     return (
         <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center">
-            {/* Backdrop */}
             <div
                 className="absolute inset-0 bg-black/50 backdrop-blur-sm animate-fade-in"
                 onClick={onClose}
             />
 
-            {/* Modal */}
             <div
                 className="relative w-full sm:max-w-lg bg-white rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden z-10"
                 style={{
                     animation: 'slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1)',
                 }}
             >
-                {/* Header */}
                 <div className="flex items-center justify-between p-6 pb-4">
                     <div>
                         <h2 className="text-lg font-extrabold text-slate-900">Request to Join</h2>
@@ -85,13 +77,11 @@ const MentorshipRequestModal = ({ nestId, nestName, mentorName, onClose }) => {
                 </div>
 
                 <form onSubmit={handleSubmit} className="px-6 pb-6">
-                    {/* Nest info chip */}
                     <div className="flex items-center gap-2 mb-4 p-3 bg-primary/5 rounded-xl border border-primary/10">
                         <Icon name='diversity_3' className='text-primary text-lg' />
                         <span className="text-sm font-semibold text-primary">{nestName}</span>
                     </div>
 
-                    {/* Message textarea */}
                     <div className="mb-4">
                         <label className="block text-sm font-semibold text-slate-700 mb-2">
                             Your Message
@@ -110,7 +100,6 @@ const MentorshipRequestModal = ({ nestId, nestName, mentorName, onClose }) => {
                         </div>
                     </div>
 
-                    {/* Suggested prompts */}
                     <div className="mb-6">
                         <p className="text-xs font-semibold text-slate-500 mb-2.5 uppercase tracking-wider">
                             Suggested prompts
@@ -129,7 +118,6 @@ const MentorshipRequestModal = ({ nestId, nestName, mentorName, onClose }) => {
                         </div>
                     </div>
 
-                    {/* Error message */}
                     {joinMutation.isError && (
                         <div className="mb-4 p-3 bg-red-50 border border-red-200/60 rounded-xl flex items-center gap-2">
                             <Icon name='error' className='text-red-500 text-lg' />
@@ -139,7 +127,6 @@ const MentorshipRequestModal = ({ nestId, nestName, mentorName, onClose }) => {
                         </div>
                     )}
 
-                    {/* Actions */}
                     <div className="flex gap-3">
                         <button
                             type="button"

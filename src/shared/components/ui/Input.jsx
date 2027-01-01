@@ -1,10 +1,6 @@
 import { forwardRef, useId } from 'react';
 import PropTypes from 'prop-types';
 
-/**
- * Input Component
- * Base input component with label, icons, and error state
- */
 const Input = forwardRef(({
   label,
   name,

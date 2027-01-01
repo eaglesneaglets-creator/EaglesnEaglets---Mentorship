@@ -1,8 +1,3 @@
-/**
- * DiscoverNestsTab — browse + apply to mentor nests.
- * Extracted from EagletNestPage Discover section (plan 14-05 T5).
- * Hidden by parent when mentee already has active program or pending request.
- */
 import { useState, useMemo } from 'react';
 import PropTypes from 'prop-types';
 import { Link } from 'react-router-dom';

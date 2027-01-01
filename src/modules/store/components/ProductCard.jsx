@@ -13,7 +13,6 @@ const ProductCard = ({ product, onCategoryClick }) => {
             to={`/store/${slug}`}
             className="group block bg-white rounded-2xl border border-slate-200/60 overflow-hidden shadow-sm hover:-translate-y-1 hover:shadow-lg transition-all duration-200"
         >
-            {/* Image */}
             <div className="relative overflow-hidden bg-slate-50 aspect-square">
                 {primary_image ? (
                     <img
@@ -53,7 +52,6 @@ const ProductCard = ({ product, onCategoryClick }) => {
                 )}
             </div>
 
-            {/* Info */}
             <div className="p-4">
                 <h3 className="font-semibold text-slate-900 text-sm leading-tight line-clamp-2 group-hover:text-primary transition-colors">
                     {name}

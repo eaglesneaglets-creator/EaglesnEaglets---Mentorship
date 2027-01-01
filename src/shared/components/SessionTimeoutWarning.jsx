@@ -1,10 +1,3 @@
-/**
- * SessionTimeoutWarning Component
- *
- * Modal warning displayed before automatic logout due to inactivity.
- * Allows user to extend session or logout immediately.
- */
-
 import { useEffect } from 'react';
 import PropTypes from 'prop-types';
 
@@ -14,7 +7,6 @@ const SessionTimeoutWarning = ({
   onExtendSession,
   onLogout,
 }) => {
-  // Format remaining time as MM:SS
   const formatTime = (ms) => {
     const totalSeconds = Math.ceil(ms / 1000);
     const minutes = Math.floor(totalSeconds / 60);
@@ -22,7 +14,6 @@ const SessionTimeoutWarning = ({
     return `${minutes}:${seconds.toString().padStart(2, '0')}`;
   };
 
-  // Handle escape key
   useEffect(() => {
     if (!isOpen) return;
 
@@ -46,12 +37,9 @@ const SessionTimeoutWarning = ({
       aria-labelledby="timeout-title"
       aria-describedby="timeout-description"
     >
-      {/* Backdrop */}
       <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
 
-      {/* Modal */}
       <div className="relative bg-white rounded-2xl shadow-2xl max-w-md w-full mx-4 overflow-hidden animate-fade-in">
-        {/* Warning Header */}
         <div className="bg-gradient-to-r from-amber-500 to-orange-500 px-6 py-4">
           <div className="flex items-center gap-3">
             <div className="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center">
@@ -83,7 +71,6 @@ const SessionTimeoutWarning = ({
           </div>
         </div>
 
-        {/* Content */}
         <div className="px-6 py-6">
           <p
             id="timeout-description"
@@ -92,7 +79,6 @@ const SessionTimeoutWarning = ({
             For your security, you will be automatically logged out in:
           </p>
 
-          {/* Countdown Timer */}
           <div className="flex justify-center mb-6">
             <div className="relative">
               <div
@@ -118,7 +104,6 @@ const SessionTimeoutWarning = ({
             &quot;Logout Now&quot; to end it immediately.
           </p>
 
-          {/* Actions */}
           <div className="flex gap-3">
             <button
               onClick={onLogout}

@@ -13,10 +13,6 @@ const KeyIcon = () => (
   </svg>
 );
 
-/**
- * ForgotPasswordPage Component
- * Password reset request page
- */
 const ForgotPasswordPage = () => {
   const [email, setEmail] = useState('');
   const [error, setError] = useState('');

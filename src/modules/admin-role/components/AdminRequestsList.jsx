@@ -1,9 +1,3 @@
-/**
- * AdminRequestsList — admin queue of EOI submissions (plan 18-02).
- *
- * Rendered inside the KYC Portal as the "Admin Requests" tab.
- */
-
 import { useState } from 'react';
 import { useAuthStore } from '@store';
 import {
@@ -146,7 +140,6 @@ export default function AdminRequestsList() {
 
   return (
     <div className="space-y-4">
-      {/* Filter pills */}
       <div className="flex flex-wrap gap-1.5">
         {STATUS_PILLS.map((pill) => (
           <button
@@ -166,7 +159,6 @@ export default function AdminRequestsList() {
         ))}
       </div>
 
-      {/* List */}
       {isLoading ? (
         <div className="bg-white rounded-2xl border border-slate-200 p-6 text-center text-sm text-slate-400">
           Loading requests…

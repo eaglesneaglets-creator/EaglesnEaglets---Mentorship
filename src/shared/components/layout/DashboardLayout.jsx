@@ -19,10 +19,6 @@ import Icon from '@shared/components/ui/Icon';
 
 const EMPTY_LOCKED_FEATURES = [];
 
-/**
- * Animated Background Component
- * Creates subtle floating particles and gradient animations
- */
 const AnimatedBackground = ({ variant = 'default' }) => {
   const variants = {
     admin: 'from-blue-50 via-indigo-50/30 to-slate-50',
@@ -41,10 +37,8 @@ const AnimatedBackground = ({ variant = 'default' }) => {
 
   return (
     <div className="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
-      {/* Gradient Background */}
       <div className={`absolute inset-0 bg-gradient-to-br ${variants[variant]} animate-gradient`} />
 
-      {/* Animated dot-grid — subtle diagonal drift */}
       <div
         className="absolute inset-0 animate-dot-grid"
         style={{
@@ -53,11 +47,9 @@ const AnimatedBackground = ({ variant = 'default' }) => {
         }}
       />
 
-      {/* Floating Orbs */}
       <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-primary/5 rounded-full blur-3xl animate-float-slow opacity-80" />
       <div className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-emerald-500/5 rounded-full blur-3xl animate-float-medium opacity-60" />
 
-      {/* Grid Pattern — subtle structural lines */}
       <div
         className="absolute inset-0 opacity-[0.04]"
         style={{
@@ -73,20 +65,22 @@ AnimatedBackground.propTypes = {
   variant: PropTypes.oneOf(['admin', 'eagle', 'eaglet', 'default']),
 };
 
-/**
- * Navigation Item Component
- */
-const NavItem = React.memo(({ to, icon, label, isActive, badge, isCollapsed, onClick, isLocked }) => {
+const NavItem = React.memo(({ to, href, onOpen, icon, label, isActive, badge, isCollapsed, onClick, isLocked }) => {
   const handleClick = (e) => {
     if (isLocked) {
       e.preventDefault();
     }
+    onOpen?.(e);
     onClick?.(e);
   };
+  const Target = href ? 'a' : Link;
+  const destination = href
+    ? { href, target: '_blank', rel: 'noopener noreferrer' }
+    : { to: isLocked ? '#' : to };
 
   return (
-    <Link
-      to={isLocked ? '#' : to}
+    <Target
+      {...destination}
       onClick={handleClick}
       title={isCollapsed ? label : undefined}
       aria-disabled={isLocked || undefined}
@@ -130,14 +124,16 @@ const NavItem = React.memo(({ to, icon, label, isActive, badge, isCollapsed, onC
           {badge}
         </span>
       )}
-    </Link>
+    </Target>
   );
 });
 
 NavItem.displayName = 'NavItem';
 
 NavItem.propTypes = {
-  to: PropTypes.string.isRequired,
+  to: PropTypes.string,
+  href: PropTypes.string,
+  onOpen: PropTypes.func,
   icon: PropTypes.string.isRequired,
   label: PropTypes.string.isRequired,
   isActive: PropTypes.bool,
@@ -147,10 +143,6 @@ NavItem.propTypes = {
   isLocked: PropTypes.bool,
 };
 
-/**
- * DashboardLayout Component
- * Shared layout with animated sidebar and background
- */
 const DashboardLayout = ({
   children,
   variant = 'default',
@@ -162,7 +154,6 @@ const DashboardLayout = ({
   const location = useLocation();
   const navigate = useNavigate();
   const { user, logout } = useAuthStore();
-  // Role-switcher mode (plan 18-03). Drives sidebar nav swap + amber stripe.
   const currentMode = useCurrentMode();
   const isStackedAdmin = useIsStackedAdmin();
   // Persist sidebar collapse across route changes. Each page mounts its own
@@ -238,7 +229,6 @@ const DashboardLayout = ({
   const chatBadge = chatUnread > 0 ? chatUnread : undefined;
 
 
-  // Real notification hooks — work for all roles, gated on tokenReady
   const { data: notificationsData } = useNotifications(undefined, { enabled: tokenReady });
   const { data: unreadData } = useUnreadCount({ enabled: tokenReady });
   const markAsReadMutation = useMarkAsRead();
@@ -292,14 +282,12 @@ const DashboardLayout = ({
     setShowNotifications(false);
   };
 
-  // Close mobile menu on route change
   const [prevPathname, setPrevPathname] = useState(location.pathname);
   if (prevPathname !== location.pathname) {
     setPrevPathname(location.pathname);
     setIsMobileMenuOpen(false);
   }
 
-  // Fetch admin KYC badge count only
   useEffect(() => {
     let active = true;
     const fetchStats = async () => {
@@ -317,7 +305,6 @@ const DashboardLayout = ({
     return () => { active = false; };
   }, [user?.role]);
 
-  // Close notification dropdown on outside click
   useEffect(() => {
     const handleClickOutside = (e) => {
       if (notifRef.current && !notifRef.current.contains(e.target)) {
@@ -333,13 +320,9 @@ const DashboardLayout = ({
     navigate('/login');
   };
 
-  // Navigation items based on role + current mode (plan 18-03).
-  // For stacked-admin users, mode drives which nav set renders so the
-  // sidebar swaps entirely between mentor and admin views.
-  // Stacked admin (eagle OR eaglet + is_platform_staff — plan 22-02) —
-  // `currentMode` decides which nav set to render. Pure admins
-  // (role='admin') always see the admin nav. Computed once so the desktop
-  // sidebar and the mobile tab bar can never disagree about the nav set.
+  // For stacked admins (eagle or eaglet + is_platform_staff) `currentMode`
+  // decides which nav set renders; pure admins always see the admin nav. Computed
+  // once so the desktop sidebar and the mobile tab bar can never disagree.
   const navRole = user?.role || 'eaglet';
   const isStackedAdminUser =
     (navRole === 'eagle' || navRole === 'eaglet') && user?.is_platform_staff === true;
@@ -364,24 +347,21 @@ const DashboardLayout = ({
       return [
         { to: '/', icon: 'home', label: 'Home' },
         { to: '/eagle/dashboard', icon: 'dashboard', label: 'Dashboard' },
-        // 'My Eaglets' moved into NestCommunityHubPage as a tab.
-        // Standalone /eagle/eaglets route kept for deep links / back-compat.
         { to: '/eagle/nests', icon: 'diversity_3', label: 'My Nest' },
         { to: '/eagle/grading', icon: 'grading', label: 'Grading Center' },
-        { to: '/eagle/content', icon: 'upload_file', label: 'Content' },
+        { to: '/eagle/content', icon: 'school', label: 'Courses' },
         { to: '/eagle/messages', icon: 'chat', label: 'Messages', badge: chatBadge },
         { to: '/eagle/resources', icon: 'library_books', label: 'Resources' },
         { to: '/settings', icon: 'settings', label: 'Settings' },
       ];
     }
 
-    // Eaglet (mentee). My Requests dropped — moved into Nest page Requests tab (plan 14-05).
     // featureKey marks items gated by access_status.locked_features.
     return [
       { to: '/', icon: 'home', label: 'Home' },
       { to: '/eaglet/dashboard', icon: 'dashboard', label: 'Dashboard' },
       { to: '/eaglet/nest', icon: 'nest_eco_leaf', label: 'Nest' },
-      { to: '/eaglet/assignments', icon: 'assignment', label: 'Assignments', featureKey: 'assignments' },
+      { to: '/eaglet/assignments', icon: 'school', label: 'Learning', featureKey: 'assignments', aliases: ['/eaglet/modules'] },
       { to: '/eaglet/messages', icon: 'chat', label: 'Messages', badge: chatBadge, featureKey: 'messages' },
       { to: '/eaglet/leaderboard', icon: 'leaderboard', label: 'Leaderboard', featureKey: 'leaderboard' },
       { to: '/eaglet/resources', icon: 'library_books', label: 'Resources', featureKey: 'resources' },
@@ -410,8 +390,8 @@ const DashboardLayout = ({
       location.pathname === alias || location.pathname.startsWith(alias + '/'),
     );
 
-  // Plan 14-05: compute per-item lock state from access_status. Eagles + admins
-  // never see locks. Clicking a locked item opens the modal instead of routing.
+  // Eagles + admins never see locks. Clicking a locked item opens the modal
+  // instead of routing.
   const lockedFeatures = useLockedFeatures();
   const isEagletRole = user?.role === 'eaglet';
   const [lockModalKey, setLockModalKey] = useState(null);
@@ -425,10 +405,8 @@ const DashboardLayout = ({
 
   return (
     <div className="ios-app-shell h-screen flex overflow-hidden">
-      {/* Animated Background */}
       <AnimatedBackground variant={variant} />
 
-      {/* Mobile Overlay */}
       {isMobileMenuOpen && (
         <div
           className="fixed inset-0 bg-black/50 z-40 lg:hidden animate-fade-in"
@@ -436,7 +414,6 @@ const DashboardLayout = ({
         />
       )}
 
-      {/* Sidebar */}
       <aside
         className={`
           fixed lg:static inset-y-0 left-0 h-full z-50
@@ -446,17 +423,15 @@ const DashboardLayout = ({
           ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
         `}
       >
-        {/* Admin-mode accent stripe (plan 18-03) — passive cue that
-            elevated privileges are active. Rendered as a natural-flow first
-            child of the flex column so it doesn't need a relative ancestor
-            (which would conflict with the `fixed lg:static` aside positioning). */}
+        {/* Admin-mode accent stripe: a cue that elevated privileges are active. In
+            normal flow because a `relative` ancestor would conflict with the
+            `fixed lg:static` aside. */}
         {currentMode === 'admin' && (
           <div
             aria-hidden
             className="w-full h-[2px] flex-shrink-0 bg-gradient-to-r from-amber-300 via-amber-400 to-amber-300"
           />
         )}
-        {/* Header with Logo and Collapse Toggle */}
         <div className={`h-16 flex items-center border-b border-slate-200/50 ${isSidebarOpen ? 'px-4 justify-between' : 'px-2 justify-center'}`}>
           <Link to="/" className={`flex items-center gap-3 ${isSidebarOpen ? '' : 'justify-center'}`}>
             <div className="relative group flex-shrink-0">
@@ -474,7 +449,6 @@ const DashboardLayout = ({
             )}
           </Link>
 
-          {/* Collapse Toggle Button */}
           <button
             onClick={toggleSidebar}
             className={`hidden lg:flex items-center justify-center w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-700 transition-all duration-300 flex-shrink-0 ${isSidebarOpen ? '' : 'absolute -right-3.5 top-4 bg-white shadow-md border border-slate-200'}`}
@@ -485,10 +459,8 @@ const DashboardLayout = ({
           </button>
         </div>
 
-        {/* User Profile Section */}
         <div className={`border-b border-slate-200/50 ${isSidebarOpen ? 'px-4 py-4' : 'px-2 py-3'}`}>
           {isStackedAdmin ? (
-            // Stacked admins get the role-switcher dropdown (plan 18-03).
             <RoleSwitcher
               user={user}
               onClose={() => setIsMobileMenuOpen(false)}
@@ -496,12 +468,8 @@ const DashboardLayout = ({
               variant={isSidebarOpen ? 'expanded' : 'collapsed'}
             />
           ) : (
-            // Single-role users see the existing static pill.
             <div className={`flex items-center rounded-xl transition-all duration-300 ${isSidebarOpen ? 'gap-3 p-3 bg-slate-50/80' : 'justify-center p-2'}`}>
               <div className="relative flex-shrink-0">
-                {/* Phase 32-03: <Avatar> replaces the manual img/div pair — that
-                    version read only `user.avatar` (missing avatar_url) and did
-                    DOM-mutating onError show/hide. Kept rounded-xl, not a circle. */}
                 <Avatar
                   user={user}
                   size="md"
@@ -524,14 +492,13 @@ const DashboardLayout = ({
           )}
         </div>
 
-        {/* Navigation */}
         <nav className={`flex-1 overflow-y-auto py-4 space-y-1 ${isSidebarOpen ? 'px-3' : 'px-2'}`}>
           {navItems.map((item) => {
             const itemLocked =
               isEagletRole && item.featureKey && lockedFeatures.includes(item.featureKey);
             return (
               <NavItem
-                key={item.to}
+                key={item.to || item.href}
                 {...item}
                 isCollapsed={!isSidebarOpen}
                 isActive={
@@ -558,7 +525,6 @@ const DashboardLayout = ({
           })}
         </nav>
 
-        {/* Bottom Actions */}
         <div className={`border-t border-slate-200/50 ${isSidebarOpen ? 'p-3' : 'p-2'}`}>
           <button
             onClick={handleLogout}
@@ -573,12 +539,9 @@ const DashboardLayout = ({
         </div>
       </aside>
 
-      {/* Main Content */}
       <div className="flex-1 flex flex-col h-full min-w-0 overflow-hidden transition-all duration-300">
-        {/* Top Header */}
         {!hideHeader && (
           <header className="ios-app-header flex-shrink-0 z-30 h-16 flex items-center justify-between px-4 lg:px-8 bg-white/70 backdrop-blur-xl border-b border-slate-200/50">
-            {/* Mobile Menu Button */}
             <button
               onClick={() => setIsMobileMenuOpen(true)}
               className="ios-mobile-brand lg:hidden min-h-[44px] rounded-lg hover:bg-slate-100 transition-colors"
@@ -591,7 +554,6 @@ const DashboardLayout = ({
               </span>
             </button>
 
-            {/* Search Bar */}
             <div className="hidden md:flex items-center flex-1 max-w-md mx-4">
               <div className="w-full relative group">
                 <Icon
@@ -605,9 +567,7 @@ const DashboardLayout = ({
               </div>
             </div>
 
-            {/* Right Actions */}
             <div className="flex items-center gap-2">
-              {/* Notification Bell + Dropdown */}
               <div className="relative" ref={notifRef}>
                 <button
                   onClick={() => setShowNotifications(!showNotifications)}
@@ -623,7 +583,6 @@ const DashboardLayout = ({
                   )}
                 </button>
 
-                {/* Dropdown */}
                 {showNotifications && (
                   <div className="fixed inset-x-3 top-16 sm:absolute sm:inset-x-auto sm:right-0 sm:top-12 sm:w-96 bg-white rounded-2xl shadow-2xl border border-slate-200/80 overflow-hidden z-50 animate-fade-in">
                     <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
@@ -690,13 +649,10 @@ const DashboardLayout = ({
                   name='help'
                   className='text-slate-600 group-hover:text-primary transition-colors' />
               </Link>
-
-              {/* Logout button — visible on mobile where sidebar bottom is hidden */}
             </div>
           </header>
         )}
 
-        {/* WebSocket Reconnecting Banner — only shows after first drop (retryCount > 0) */}
         {wsRetryCount > 0 && (
           <div className="flex items-center justify-center gap-2 px-4 py-2 bg-amber-50 border-b border-amber-200 text-amber-800 text-xs font-semibold">
             <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse flex-shrink-0" />
@@ -795,7 +751,6 @@ const DashboardLayout = ({
         .animate-dot-grid { animation: drift-grid 12s linear infinite; }
       `}</style>
 
-      {/* Plan 14-05: locked sidebar item modal */}
       {lockModalKey && (
         <LockedFeatureModal
           open={!!lockModalKey}

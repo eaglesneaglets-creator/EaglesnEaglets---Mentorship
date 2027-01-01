@@ -1,4 +1,3 @@
-// src/modules/nest/components/PostCommentSection.jsx
 import { useState, lazy, Suspense } from 'react';
 const Picker = lazy(() => import('@emoji-mart/react'));
 import { usePostComments } from '../hooks/usePostComments';
@@ -10,10 +9,6 @@ import Avatar from '@shared/components/ui/Avatar';
 
 import Icon from '@shared/components/ui/Icon';
 
-/**
- * Inline comment section rendered below a PostCard when comments are open.
- * Fetches comments on mount, shows CommentBubble list, handles new comment + emoji picker.
- */
 const PostCommentSection = ({ postId, nestId }) => {
   const [commentText, setCommentText] = useState('');
   const { showEmojiPicker, setShowEmojiPicker, pickerRef, textareaRef, handleEmojiSelect } =
@@ -30,7 +25,6 @@ const PostCommentSection = ({ postId, nestId }) => {
 
   return (
     <div className="border-t border-slate-100 pt-3 px-4 pb-4 flex flex-col gap-3">
-      {/* Comment list */}
       {isLoading ? (
         <div className="flex justify-center py-4">
           <Icon name='progress_activity' className='text-slate-300 text-xl animate-spin' />
@@ -52,10 +46,7 @@ const PostCommentSection = ({ postId, nestId }) => {
         </div>
       )}
 
-      {/* New comment input */}
       <div className="flex gap-2 items-end relative">
-        {/* Current user avatar */}
-        {/* Phase 32-03 follow-up */}
         <Avatar user={user} size="sm" />
 
         <div className="flex-1 relative">
@@ -81,7 +72,6 @@ const PostCommentSection = ({ postId, nestId }) => {
             <Icon name='sentiment_satisfied' className='text-lg' />
           </button>
 
-          {/* Emoji picker */}
           {showEmojiPicker && (
             <div ref={pickerRef} className="absolute bottom-full right-0 mb-2 z-50 shadow-xl rounded-2xl overflow-hidden">
               <Suspense fallback={<div className="w-8 h-8 animate-pulse bg-slate-100 rounded" />}>

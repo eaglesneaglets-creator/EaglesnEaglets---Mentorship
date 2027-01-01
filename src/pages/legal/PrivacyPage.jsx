@@ -2,14 +2,9 @@ import { Link } from 'react-router-dom';
 import LegalPageLayout from '@shared/components/legal/LegalPageLayout';
 
 /**
- * PrivacyPage — finalized Eagles & Eaglets Privacy Policy.
- *
- * Content is the counsel-reviewed final version (v26061.0, last updated
- * 11 June 2026). The shared LegalPageLayout's "first draft" banner is
- * suppressed via draft={false} since this document is no longer a draft.
- *
- * Page-local version constants override the shared legalDocumentMeta so
- * that Terms / Code of Conduct (still drafts) keep their own version line.
+ * The text is the counsel-reviewed final version (v26061.0, 11 June 2026), so
+ * the shared "first draft" banner is off (draft={false}) and the version
+ * constants here override legalDocumentMeta, which the drafts still use.
  */
 const PRIVACY_VERSION = '26061.0';
 const PRIVACY_LAST_UPDATED = '11 June 2026';

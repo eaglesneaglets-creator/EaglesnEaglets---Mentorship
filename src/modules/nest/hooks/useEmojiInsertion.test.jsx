@@ -3,7 +3,6 @@ import { useState } from 'react';
 import { render, screen, fireEvent, act } from '@testing-library/react';
 import { useEmojiInsertion } from './useEmojiInsertion';
 
-/** Minimal host so the hook is exercised through a real textarea + DOM events. */
 function Host() {
   const [text, setText] = useState('hello world');
   const { showEmojiPicker, setShowEmojiPicker, pickerRef, textareaRef, handleEmojiSelect } =

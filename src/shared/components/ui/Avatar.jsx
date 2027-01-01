@@ -5,15 +5,11 @@ import { getInitials, colorForName } from '../../utils/initials';
 import { sizedAvatarUrl } from '../../utils/avatarUrl';
 
 /**
- * Avatar — THE single component deciding picture-vs-initials (Phase 32-02).
+ * THE single component deciding picture-vs-initials: every avatar should render
+ * through here.
  *
- * Before this existed, 26 files each hand-rolled
- * `name.split(' ').map(n => n[0])` with their own sizes and colours, which is why
- * user pictures appeared on some surfaces and initials on others. Every avatar
- * should render through here.
- *
- * Accepts several URL keys because endpoints disagree: 32-01 standardised
- * `avatar_url`, but older payloads still send `avatar` / `profile_picture`, and
+ * Accepts several URL keys because endpoints disagree: `avatar_url` is the
+ * standard, but some payloads still send `avatar` / `profile_picture`, and
  * mentor KYC data uses `display_picture`.
  */
 
@@ -27,13 +23,9 @@ const SIZES = {
 
 /**
  * Rendered box in CSS pixels, matching the Tailwind classes above (w-6 = 24px).
- * Used to request a correctly-sized image from the CDN — the backend stores the
- * raw full-resolution upload, so without this the browser downscales a large
- * JPEG into a 24px box and it renders soft.
- *
- * Call sites that override the size via `className` (e.g. `!w-16`) still get a
- * sensible request from their nearest `size` prop; being slightly off costs a
- * few KB, not correctness.
+ * Used to request a correctly-sized image from the CDN: a full-size upload
+ * squeezed into a 24px box renders soft. Call sites that override the size via
+ * `className` still get a sensible request from their nearest `size`.
  */
 const SIZE_PX = { xs: 24, sm: 32, md: 40, lg: 56, xl: 96 };
 
@@ -46,13 +38,11 @@ const resolveName = (user, name) => {
 };
 
 /**
- * Initials only. Falls back to the email's FIRST LETTER when a user has no name
- * at all — one letter, not two, because `getInitials('ama@x.com')` would give
- * 'AM', which reads as a surname the person doesn't have. The public navbar's
- * helper behaved this way before 32-03 folded it in here.
+ * Initials only. With no name at all, falls back to the email's FIRST LETTER:
+ * two letters would read as a surname the person doesn't have.
  *
- * Kept separate from `resolveName` so the *displayed* name and the alt/title
- * text never become an email address (leaking it next to their face).
+ * Kept separate from `resolveName` so the displayed name and the alt/title text
+ * never become an email address.
  */
 const resolveInitials = (displayName, user) => {
   if (displayName) return getInitials(displayName);
@@ -116,8 +106,8 @@ const Avatar = ({
         // CSS w-/h- classes still win for rendered size.
         width={px}
         height={px}
-        // A dead URL degrades to initials instead of a broken-image icon. The
-        // 32-01 fallback chain can serve older KYC URLs whose files may be gone.
+        // A dead URL degrades to initials instead of a broken-image icon: the fallback
+        // chain can serve older KYC URLs whose files may be gone.
         onError={() => setFailed(true)}
         className={`rounded-full object-cover flex-shrink-0 ${sizeCls} ${className}`.trim()}
         {...rest}

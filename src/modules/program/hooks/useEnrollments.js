@@ -1,6 +1,3 @@
-/**
- * useEnrollments — React Query hooks for ProgramEnrollment + exit requests (plan 14-06 T1).
- */
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from '@shared/components/ui/toast-utils';
 import { useAuthStore } from '@store';

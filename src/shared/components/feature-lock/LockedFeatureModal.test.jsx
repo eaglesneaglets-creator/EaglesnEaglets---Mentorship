@@ -46,7 +46,6 @@ describe('LockedFeatureModal', () => {
         renderModal();
         const dialog = screen.getByRole('dialog');
         fireEvent.click(dialog); // overlay click
-        // Modal still rendered
         expect(screen.getByRole('dialog')).toBeInTheDocument();
         expect(screen.getByText(/join a nest to unlock/i)).toBeInTheDocument();
     });

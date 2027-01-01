@@ -1,10 +1,8 @@
 /**
- * Admin Nest Management — API client (Phase 27-02).
+ * Admin nest management API client.
  *
- * Consumes the /admin/nests/ endpoints from 27-01. Returns unwrapped data
- * (strips the {success, data} envelope) for ergonomic React Query use.
- * Paginated endpoints use the project envelope {success, data: [...], meta:
- * {pagination: {count,...}}} — the list is `data` (an array), NOT `data.results`.
+ * Returns unwrapped data (strips the {success, data} envelope). Paginated
+ * endpoints put the list in `data` (an array), NOT `data.results`;
  * `normalizePage` maps that onto the {results, count} shape the UI consumes.
  */
 
@@ -27,7 +25,6 @@ const normalizePage = (res) => {
 };
 
 const adminNestService = {
-  // ─── Nests ────────────────────────────────────────────────────────────────
   listNests: async (params = {}) => {
     const clean = Object.fromEntries(
       Object.entries(params).filter(([, v]) => v != null && v !== '' && v !== 'all'),
@@ -68,16 +65,13 @@ const adminNestService = {
     return res?.data;
   },
 
-  // ─── Assignable mentors (for the create modal) ─────────────────────────────
-  // Reuse the admin user list; keep only approved-KYC eagles. The admin users
-  // endpoint already supports role + status/search filters.
+  // Reuses the admin user list; keeps only approved-KYC eagles.
   listAssignableMentors: async (search = '') => {
     const params = { role: 'eagle', per_page: 100 };
     if (search) params.search = search;
     const qs = new URLSearchParams(params).toString();
     const res = await apiClient.get(`/auth/admin/users/?${qs}`);
     const users = res?.data?.users ?? [];
-    // Only approved-KYC mentors; the create endpoint enforces this server-side too.
     return users.filter((u) => u.kyc_status === 'approved');
   },
 };

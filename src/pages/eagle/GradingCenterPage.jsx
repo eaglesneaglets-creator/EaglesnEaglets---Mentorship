@@ -10,9 +10,6 @@ import Avatar from '../../shared/components/ui/Avatar';
 
 import Icon from '@shared/components/ui/Icon';
 
-/* ─── Soft animated background blobs ─── */
-
-/* ─── Grading Modal ─── */
 const GradingModal = ({ submission, onClose, onGrade, isSubmitting }) => {
     const isAlreadyGraded = submission.status === 'graded';
 
@@ -52,7 +49,6 @@ const GradingModal = ({ submission, onClose, onGrade, isSubmitting }) => {
                     </div>
 
                     <div className="space-y-6">
-                        {/* Assignment Info */}
                         <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100">
                             <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest mb-2">Assignment Details</h3>
                             <p className="font-bold text-slate-700">{submission.assignment?.title}</p>
@@ -62,7 +58,6 @@ const GradingModal = ({ submission, onClose, onGrade, isSubmitting }) => {
                             <p className="text-xs text-slate-400 mt-1">{submission.assignment?.points_value || 0} points available</p>
                         </div>
 
-                        {/* Submission Notes */}
                         <div className="space-y-2">
                             <label className="text-xs font-black text-slate-400 uppercase tracking-widest">Submission Notes</label>
                             <div className="p-4 bg-white border border-slate-200 rounded-2xl text-sm text-slate-600 max-h-40 overflow-y-auto">
@@ -70,7 +65,6 @@ const GradingModal = ({ submission, onClose, onGrade, isSubmitting }) => {
                             </div>
                         </div>
 
-                        {/* File Attachment */}
                         {submission.file_url && (
                             <a
                                 href={stripCloudinarySignature(submission.file_url)}
@@ -86,7 +80,6 @@ const GradingModal = ({ submission, onClose, onGrade, isSubmitting }) => {
                             </a>
                         )}
 
-                        {/* ── Already graded: show recorded grade + feedback ── */}
                         {isAlreadyGraded ? (
                             <div className="space-y-4 pt-4 border-t border-slate-100">
                                 <div className="grid grid-cols-2 gap-4">
@@ -120,7 +113,6 @@ const GradingModal = ({ submission, onClose, onGrade, isSubmitting }) => {
                                 </button>
                             </div>
                         ) : (
-                            /* ── Not yet graded: show grading form ── */
                             <form onSubmit={(e) => {
                                 e.preventDefault();
                                 const formData = new FormData(e.target);
@@ -222,7 +214,6 @@ const GradingCenterPage = () => {
             <AnimatedBg variant="amber" />
 
             <div className="flex-1 w-full max-w-[1200px] mx-auto py-6 md:py-8 lg:px-4">
-                {/* Header Section */}
                 <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
                     <div className="space-y-2">
                         <motion.div
@@ -257,7 +248,6 @@ const GradingCenterPage = () => {
                     </div>
                 </div>
 
-                {/* Quick Stats */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-10">
                     <StatCard label="Pending" value={submissions.filter(s => s.status === 'submitted').length} icon="pending_actions" colorClass="bg-amber-50 text-amber-600" />
                     <StatCard label="Completed" value={submissions.filter(s => s.status === 'graded').length} icon="done_all" colorClass="bg-emerald-50 text-emerald-600" />
@@ -265,9 +255,7 @@ const GradingCenterPage = () => {
                     <StatCard label="Points Avg" value={gradedSubmissions.length > 0 ? pointsAvg : '—'} icon="stars" colorClass="bg-purple-50 text-purple-600" />
                 </div>
 
-                {/* Main Content Area */}
                 <div className="bg-white/80 backdrop-blur-md rounded-[32px] border border-slate-200/50 shadow-xl shadow-slate-200/40 overflow-hidden min-h-[500px]">
-                    {/* Tabs */}
                     <div className="flex border-b border-slate-100 px-8">
                         {[
                             { key: 'submitted', label: 'Needs Review' },
@@ -287,7 +275,6 @@ const GradingCenterPage = () => {
                         ))}
                     </div>
 
-                    {/* Submissions List */}
                     <div className="p-4">
                         {isLoading ? (
                             <div className="flex flex-col items-center justify-center py-20 gap-4">
@@ -318,7 +305,6 @@ const GradingCenterPage = () => {
                                                 >
                                                     <td className="px-4 py-4 rounded-l-2xl">
                                                         <div className="flex items-center gap-3">
-                                                            {/* Phase 32-03 */}
                                                             <Avatar user={sub.user} size="md" className="border border-white shadow-sm" />
                                                             <div>
                                                                 <p className="text-sm font-bold text-slate-900 leading-none mb-1">{sub.user?.first_name} {sub.user?.last_name}</p>
@@ -380,7 +366,6 @@ const GradingCenterPage = () => {
                 </div>
             </div>
 
-            {/* Modal Layer */}
             <AnimatePresence>
                 {selectedSubmission && (
                     <GradingModal

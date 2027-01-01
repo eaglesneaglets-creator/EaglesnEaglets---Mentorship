@@ -11,8 +11,6 @@ import { useAdminOrders, useAdminOrderDetail, useUpdateOrderStatus } from '../..
 
 import Icon from '@shared/components/ui/Icon';
 
-// ─── Constants ───────────────────────────────────────────────────────────────
-
 const STATUS_BADGE = {
     pending:         'bg-amber-100 text-amber-700',
     payment_pending: 'bg-yellow-100 text-yellow-700',
@@ -71,15 +69,11 @@ const formatShort = (iso) => {
     return new Date(iso).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
 };
 
-// ─── StatusBadge ─────────────────────────────────────────────────────────────
-
 const StatusBadge = ({ status }) => (
     <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold capitalize ${STATUS_BADGE[status] || 'bg-slate-100 text-slate-600'}`}>
         {STATUS_LABEL[status] || status}
     </span>
 );
-
-// ─── Order Detail Modal ───────────────────────────────────────────────────────
 
 const OrderDetailModal = ({ orderId, onClose }) => {
     const { data: orderResponse, isLoading, error } = useAdminOrderDetail(orderId);
@@ -111,7 +105,6 @@ const OrderDetailModal = ({ orderId, onClose }) => {
     return (
         <div className="fixed inset-0 bg-black/40 z-50 flex items-start justify-center p-4 overflow-y-auto">
             <div className="bg-white rounded-2xl shadow-2xl w-full max-w-3xl my-8">
-                {/* Modal Header */}
                 <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100">
                     <div>
                         <h2 className="text-lg font-bold text-slate-900">Order Details</h2>
@@ -138,7 +131,6 @@ const OrderDetailModal = ({ orderId, onClose }) => {
                 {order && (
                     <div className="divide-y divide-slate-100">
 
-                        {/* Section 1: Customer Info */}
                         <div className="px-6 py-5">
                             <h3 className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Customer</h3>
                             <div className="flex items-start gap-4">
@@ -155,7 +147,6 @@ const OrderDetailModal = ({ orderId, onClose }) => {
                             </div>
                         </div>
 
-                        {/* Section 2: Order Items */}
                         <div className="px-6 py-5">
                             <h3 className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Items Ordered</h3>
                             <div className="rounded-xl border border-slate-200 overflow-x-auto">
@@ -188,7 +179,6 @@ const OrderDetailModal = ({ orderId, onClose }) => {
                             </div>
                         </div>
 
-                        {/* Section 3: Shipping Address */}
                         {order.shipping_address && Object.keys(order.shipping_address).length > 0 && (
                             <div className="px-6 py-5">
                                 <h3 className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Shipping Address</h3>
@@ -210,7 +200,6 @@ const OrderDetailModal = ({ orderId, onClose }) => {
                             </div>
                         )}
 
-                        {/* Section 4: Payment Info */}
                         {(order.paystack_reference || order.paystack_transaction_id) && (
                             <div className="px-6 py-5">
                                 <h3 className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Payment Info</h3>
@@ -231,14 +220,12 @@ const OrderDetailModal = ({ orderId, onClose }) => {
                             </div>
                         )}
 
-                        {/* Section 5: Status Timeline */}
                         <div className="px-6 py-5">
                             <h3 className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-4">Status Timeline</h3>
                             {order.status_history.length === 0 ? (
                                 <p className="text-sm text-slate-400">No status changes recorded yet.</p>
                             ) : (
                                 <div className="relative">
-                                    {/* Vertical line */}
                                     <div className="absolute left-4 top-2 bottom-2 w-0.5 bg-slate-200" />
                                     <div className="space-y-4">
                                         {order.status_history.map((entry) => (
@@ -276,7 +263,6 @@ const OrderDetailModal = ({ orderId, onClose }) => {
                             )}
                         </div>
 
-                        {/* Section 6: Update Status Form */}
                         <div className="px-6 py-5 bg-slate-50/50 rounded-b-2xl">
                             <h3 className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Update Status</h3>
 
@@ -338,8 +324,6 @@ const OrderDetailModal = ({ orderId, onClose }) => {
     );
 };
 
-// ─── Main Page ────────────────────────────────────────────────────────────────
-
 const AdminOrdersPage = () => {
     const [search, setSearch] = useState('');
     const [statusFilter, setStatusFilter] = useState('');
@@ -370,10 +354,8 @@ const AdminOrdersPage = () => {
     return (
         <DashboardLayout variant="admin">
             <div className="space-y-6">
-                {/* Sub-section tabs (relocated from sidebar) */}
                 <SectionTabs tabs={STORE_TABS} />
 
-                {/* Header */}
                 <div className="flex items-center justify-between">
                     <div>
                         <h1 className="text-2xl font-bold text-slate-900">Order Management</h1>
@@ -385,7 +367,6 @@ const AdminOrdersPage = () => {
                     </div>
                 </div>
 
-                {/* Filter Bar */}
                 <div className="flex flex-col sm:flex-row gap-3 flex-wrap">
                     <div className="relative flex-1 min-w-48">
                         <Icon
@@ -433,7 +414,6 @@ const AdminOrdersPage = () => {
                     )}
                 </div>
 
-                {/* Order Detail Modal */}
                 {selectedOrderId && (
                     <OrderDetailModal
                         orderId={selectedOrderId}
@@ -441,7 +421,6 @@ const AdminOrdersPage = () => {
                     />
                 )}
 
-                {/* Orders Table */}
                 <div className="bg-white rounded-2xl shadow-sm border border-slate-200/60 overflow-hidden">
                     {isLoading ? (
                         <div className="p-8 text-center text-slate-400">Loading orders…</div>

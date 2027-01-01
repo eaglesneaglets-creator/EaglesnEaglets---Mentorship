@@ -1,5 +1,5 @@
 /**
- * Initials + deterministic avatar colour (Phase 32-02).
+ * Initials + deterministic avatar colour.
  *
  * Lives outside Avatar.jsx because exporting non-component helpers from a
  * component file breaks React Fast Refresh (eslint react-refresh/only-export-components).

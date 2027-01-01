@@ -25,7 +25,6 @@ export const useUnreadCount = ({ enabled = true } = {}) => {
         queryKey: notificationKeys.unread(),
         queryFn: () => NotificationService.getUnreadCount(),
         enabled,
-        // Removed refetchInterval: 30000 — WebSocket push replaces polling
     });
 };
 
@@ -73,7 +72,6 @@ export const useNotificationSocket = ({ enabled: externalEnabled = true } = {}) 
         const notification = data;
         if (!notification?.title) return;
 
-        // Update unread count in cache for instant badge update
         queryClient.setQueryData(notificationKeys.unread(), (old) => {
             if (!old) return old;
             const current = old?.data?.count ?? old?.data ?? 0;
@@ -83,15 +81,12 @@ export const useNotificationSocket = ({ enabled: externalEnabled = true } = {}) 
             return old;
         });
 
-        // Invalidate list so it refetches on next open
         queryClient.invalidateQueries({ queryKey: notificationKeys.list() });
 
-        // Real-time leaderboard update — invalidate when points are awarded
         if (notification.notification_type === 'points_awarded') {
             queryClient.invalidateQueries({ queryKey: ['points', 'leaderboard'] });
         }
 
-        // Show toast notification
         toast.info(notification.title, {
             icon: '🔔',
             duration: 4000,

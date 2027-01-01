@@ -7,10 +7,6 @@ import { logger } from '../../shared/utils/logger';
 import Logo from '../../assets/brand-wordmark.webp';
 import Avatar from '../../shared/components/ui/Avatar';
 
-/**
- * PendingApprovalPage Component
- * Shown when a user's profile is pending admin approval
- */
 const PendingApprovalPage = () => {
   const navigate = useNavigate();
   const { user, logout } = useAuthStore();
@@ -30,12 +26,10 @@ const PendingApprovalPage = () => {
           setProfileData(response.data);
           useAuthStore.getState().syncKycStatus(response.data.status);
 
-          // If approved, redirect to dashboard
           if (response.data.status === 'approved') {
             navigate('/dashboard');
           }
 
-          // If requires changes, redirect to profile page
           if (response.data.status === 'requires_changes') {
             navigate('/complete-profile');
           }
@@ -127,7 +121,6 @@ const PendingApprovalPage = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Header */}
       <header className="bg-white border-b border-border">
         <div className="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2">
@@ -142,25 +135,20 @@ const PendingApprovalPage = () => {
         </div>
       </header>
 
-      {/* Content */}
       <main className="max-w-xl mx-auto px-4 py-16">
         <div className={`${status.bgColor} ${status.borderColor} border rounded-2xl p-8 text-center`}>
-          {/* Status Icon */}
           <div className="flex justify-center mb-6">
             {status.icon}
           </div>
 
-          {/* Title */}
           <h1 className={`text-2xl font-bold ${status.color} mb-3`}>
             {status.title}
           </h1>
 
-          {/* Message */}
           <p className="text-text-secondary mb-6">
             {status.message}
           </p>
 
-          {/* Rejection Reason - shown only for rejected status */}
           {profileData?.status === 'rejected' && profileData?.rejection_reason && (
             <div className="bg-white rounded-xl p-4 mb-6 text-left border border-red-200">
               <h4 className="font-semibold text-red-700 mb-2">Reason:</h4>
@@ -170,12 +158,10 @@ const PendingApprovalPage = () => {
             </div>
           )}
 
-          {/* User Info Card */}
           <div className="bg-white rounded-xl p-4 mb-6 text-left">
             <div className="flex items-center gap-4">
-              {/* Phase 32-03 follow-up. `src` is passed explicitly to keep this
-                  page's precedence: it shows the KYC photo under review, which
-                  is the subject of this screen, ahead of the profile avatar. */}
+              {/* `src` is passed explicitly: this screen is about the KYC photo under review,
+                  so it goes ahead of the profile avatar. */}
               <Avatar
                 src={profileData?.display_picture}
                 user={user}
@@ -202,7 +188,6 @@ const PendingApprovalPage = () => {
             </div>
           </div>
 
-          {/* What to Expect - different content for rejected vs pending */}
           <div className="text-left mb-6">
             <h3 className="font-semibold text-text-primary mb-3">
               {profileData?.status === 'rejected' ? 'What can you do?' : 'What happens next?'}
@@ -252,7 +237,6 @@ const PendingApprovalPage = () => {
             )}
           </div>
 
-          {/* Contact Support */}
           <div className="pt-4 border-t border-border/50">
             <p className="text-sm text-text-muted">
               Have questions? Contact us at{' '}
@@ -263,9 +247,7 @@ const PendingApprovalPage = () => {
           </div>
         </div>
 
-        {/* Bottom Actions */}
         <div className="mt-8 text-center space-y-4">
-          {/* Edit Profile & Reapply - shown only for rejected status */}
           {profileData?.status === 'rejected' && (
             <Button
               variant="primary"
@@ -279,7 +261,6 @@ const PendingApprovalPage = () => {
             </Button>
           )}
 
-          {/* Refresh Status - shown for non-rejected status */}
           {profileData?.status !== 'rejected' && (
             <Button
               variant="ghost"

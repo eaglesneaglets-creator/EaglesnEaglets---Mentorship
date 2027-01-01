@@ -1,15 +1,5 @@
-# =============================================================================
-# Eagles & Eaglets Frontend Dockerfile
-# =============================================================================
-# We use a multi-stage build:
-#   1. builder stage: Install dependencies and build the React app
 #   2. development stage: Local dev with hot reload (vite dev server)
-#   3. production stage: Serve built files with Nginx (last = default stage)
-# =============================================================================
 
-# -----------------------------------------------------------------------------
-# STAGE 1: Builder Stage
-# -----------------------------------------------------------------------------
 FROM node:20-alpine as builder
 
 WORKDIR /app
@@ -31,9 +21,7 @@ ENV VITE_API_URL=$VITE_API_URL \
 
 RUN npm run build
 
-# -----------------------------------------------------------------------------
-# STAGE 2: Development Stage (local dev with hot reload)
-# -----------------------------------------------------------------------------
+# Local dev with hot reload
 FROM node:20-alpine as development
 
 WORKDIR /app
@@ -46,12 +34,11 @@ EXPOSE 5173
 
 CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0"]
 
-# -----------------------------------------------------------------------------
-# STAGE 3: Production Stage (default — must be last)
-# -----------------------------------------------------------------------------
+# Production stage (the default, so it must be last)
 FROM nginx:alpine as production
 
-RUN apk add --no-cache curl
+# The nginx image can lag behind Alpine security fixes, so take them here.
+RUN apk upgrade --no-cache && apk add --no-cache curl
 
 RUN rm -rf /usr/share/nginx/html/*
 

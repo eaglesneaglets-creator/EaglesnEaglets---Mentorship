@@ -4,17 +4,14 @@ import { useAuthStore } from '@store';
 import { profileService } from '../../profile/services/profile-service';
 
 /**
- * Guard for the KYC form routes (item: post-submit back-button confusion).
- *
- * Once a profile is submitted/under review/approved, the wizard should not be
- * reachable — hitting Back after submit used to re-open a stale form. The
- * pages use this hook to redirect instead:
+ * Guard for the KYC form routes: once a profile is submitted, Back must not
+ * re-open a stale form.
  *   submitted | under_review  → /pending-approval
  *   approved                  → /dashboard
  *   draft | rejected | requires_changes → stay (editing allowed)
  *
- * Deliberately NOT a logout: pressing Back is normal user behaviour and
- * should never cost a session.
+ * Deliberately NOT a logout: pressing Back is normal behaviour and should
+ * never cost a session.
  */
 export function useKycRouteGuard(role) {
   const { data, isLoading } = useQuery({

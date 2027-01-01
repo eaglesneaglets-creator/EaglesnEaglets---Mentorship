@@ -15,10 +15,6 @@ import {
 import { Button, Select, Checkbox, Textarea, Alert } from '@components/ui';
 import Logo from '../../assets/brand-wordmark.webp';
 
-/**
- * EagletOnboardingPage Component
- * Optional profile setup for new Eaglet (mentee) users
- */
 const EagletOnboardingPage = () => {
   const navigate = useNavigate();
   const { user } = useAuthStore();
@@ -90,7 +86,6 @@ const EagletOnboardingPage = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Header */}
       <header className="bg-white border-b border-border">
         <div className="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2">
@@ -106,9 +101,7 @@ const EagletOnboardingPage = () => {
         </div>
       </header>
 
-      {/* Content */}
       <main className="max-w-2xl mx-auto px-4 py-8">
-        {/* Welcome Header */}
         <div className="text-center mb-8">
           <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-primary/10 flex items-center justify-center">
             <svg className="w-8 h-8 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -130,7 +123,6 @@ const EagletOnboardingPage = () => {
         )}
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
-          {/* About You */}
           <div className="bg-white rounded-xl border border-border p-6">
             <h2 className="text-lg font-semibold text-text-primary mb-4">About You</h2>
 
@@ -189,7 +181,6 @@ const EagletOnboardingPage = () => {
             </div>
           </div>
 
-          {/* Interests */}
           <div className="bg-white rounded-xl border border-border p-6">
             <h2 className="text-lg font-semibold text-text-primary mb-2">
               What would you like to learn?
@@ -226,7 +217,6 @@ const EagletOnboardingPage = () => {
             </div>
           </div>
 
-          {/* Goals */}
           <div className="bg-white rounded-xl border border-border p-6">
             <h2 className="text-lg font-semibold text-text-primary mb-2">
               What are your goals?
@@ -263,7 +253,6 @@ const EagletOnboardingPage = () => {
             </div>
           </div>
 
-          {/* Preferred Mentor Expertise (Optional) */}
           <div className="bg-white rounded-xl border border-border p-6">
             <h2 className="text-lg font-semibold text-text-primary mb-2">
               Preferred Mentor Expertise (Optional)
@@ -296,7 +285,6 @@ const EagletOnboardingPage = () => {
             </div>
           </div>
 
-          {/* Bio & Expectations (Optional) */}
           <div className="bg-white rounded-xl border border-border p-6">
             <h2 className="text-lg font-semibold text-text-primary mb-4">
               Tell Us More (Optional)
@@ -321,7 +309,6 @@ const EagletOnboardingPage = () => {
             </div>
           </div>
 
-          {/* Submit */}
           <div className="flex flex-col sm:flex-row gap-3">
             <Button
               type="submit"

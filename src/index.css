@@ -1,18 +1,9 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-/* =============================================================================
-   EAGLES & EAGLETS DESIGN SYSTEM
-   Color Theme based on Logo (Green Eagle)
-   ============================================================================= */
-
 @theme {
-  /* Primary Colors — Emerald palette (matches the LoginPage chrome:
-     gradient header, pill button, accent glow). Previously this was
-     Tailwind green-500 (#22C55E), which is the warmer/yellower cousin
-     of emerald. Unifying to emerald gives the whole app the same primary
-     hue as the auth flow + email templates. */
-  --color-primary: #047857;            /* emerald-700: white text on it is 5.5:1 (was #10B981 at 2.5:1, failing WCAG AA) */
+  /* Emerald, the same hue as the sign-in pages. */
+  --color-primary: #047857;            /* emerald-700: white text on it is 5.5:1 */
   --color-primary-foreground: #FFFFFF;
   --color-primary-rgb: 4 120 87;
   --color-primary-dark: #065F46;
@@ -24,28 +15,23 @@
   --color-primary-600: #065F46;
   --color-primary-700: #064E3B;
 
-  /* Secondary Colors - Logo Gray */
   --color-secondary: #4B5563;
   --color-secondary-foreground: #FFFFFF;
   --color-secondary-light: #6B7280;
   --color-secondary-dark: #374151;
 
-  /* Text Colors */
   --color-text-primary: #1F2937;
   --color-text-secondary: #4B5563;
   --color-text-muted: #9CA3AF;
   --color-text-white: #FFFFFF;
 
-  /* Background Colors */
   --color-background: #FAFAF9;        /* warm stone-50 */
   --color-background-alt: #F3F4F6;
   --color-surface: #FFFFFF;
 
-  /* Border Colors */
   --color-border: #E5E7EB;
   --color-border-dark: #D1D5DB;
 
-  /* Status Colors */
   --color-success: #047857;
   --color-success-light: #ECFDF5;
   --color-error: #DC2626;              /* white text on it is 4.8:1 */
@@ -55,10 +41,6 @@
   --color-info: #3B82F6;
   --color-info-light: #EFF6FF;
 
-  /* ---------------------------------------------------------------------
-     shadcn/ui semantic tokens (src/components/ui/*). Light theme only.
-     primary / secondary / background / border above are shared with them.
-     --------------------------------------------------------------------- */
   --color-foreground: #1C1917;
   --color-card: #FFFFFF;
   --color-card-foreground: #1C1917;
@@ -72,11 +54,9 @@
   --color-input: #D6D3D1;
   --color-ring: #047857;
 
-  /* Font Families */
   --font-sans: "Inter", system-ui, -apple-system, sans-serif;
   --font-display: "Inter", system-ui, -apple-system, sans-serif;
 
-  /* Border Radius */
   --radius-sm: 0.25rem;
   --radius-md: 0.375rem;
   --radius-lg: 0.5rem;
@@ -84,15 +64,10 @@
   --radius-2xl: 1rem;
   --radius-full: 9999px;
 
-  /* Shadows */
   --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
   --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
   --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
 }
-
-/* =============================================================================
-   BASE STYLES
-   ============================================================================= */
 
 * {
   box-sizing: border-box;
@@ -122,17 +97,11 @@ body {
   overflow-x: clip;
 }
 
-/* =============================================================================
-   CUSTOM UTILITIES
-   ============================================================================= */
-
-/* Focus Ring - using plain CSS for custom classes */
 .focus-ring:focus {
   outline: none;
   box-shadow: 0 0 0 2px var(--color-primary), 0 0 0 4px white;
 }
 
-/* Card Styles */
 .card {
   background-color: white;
   border-radius: 0.75rem;
@@ -141,7 +110,6 @@ body {
   padding: 1.5rem;
 }
 
-/* Form Input Base */
 .form-input {
   width: 100%;
   border-radius: 0.5rem;
@@ -171,7 +139,6 @@ body {
   box-shadow: 0 0 0 3px rgb(239 68 68 / 0.2);
 }
 
-/* Button Base Styles - using plain CSS */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -242,7 +209,6 @@ body {
   box-shadow: 0 0 0 2px white, 0 0 0 4px #d1d5db;
 }
 
-/* Button Sizes */
 .btn-sm {
   padding: 0.375rem 0.75rem;
   font-size: 0.875rem;
@@ -257,10 +223,6 @@ body {
   padding: 0.75rem 1.5rem;
   font-size: 1.125rem;
 }
-
-/* =============================================================================
-   SCROLLBAR STYLES
-   ============================================================================= */
 
 ::-webkit-scrollbar {
   width: 8px;
@@ -279,10 +241,6 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: var(--color-secondary-light);
 }
-
-/* =============================================================================
-   ANIMATION UTILITIES
-   ============================================================================= */
 
 @keyframes fadeIn {
   from {
@@ -315,16 +273,10 @@ body {
   animation: spin 1s linear infinite;
 }
 
-/* =============================================================================
-   ADMIN PORTAL STYLES
-   ============================================================================= */
-
-/* Admin sidebar dark theme */
 .admin-sidebar {
   background: linear-gradient(180deg, #1f3b61 0%, #0f2744 100%);
 }
 
-/* Glass morphism cards */
 .glass-card {
   background: rgba(255, 255, 255, 0.85);
   backdrop-filter: blur(12px);
@@ -340,7 +292,6 @@ body {
   border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-/* Animated gradient background */
 @keyframes gradientShift {
 
   0%,
@@ -359,7 +310,6 @@ body {
   animation: gradientShift 20s ease infinite;
 }
 
-/* Floating orbs animation */
 @keyframes float {
 
   0%,
@@ -392,7 +342,6 @@ body {
   animation: floatReverse 10s ease-in-out infinite;
 }
 
-/* Staggered fade in */
 @keyframes staggerFadeIn {
   from {
     opacity: 0;
@@ -430,7 +379,6 @@ body {
   animation-delay: 0.5s;
 }
 
-/* Scale up animation */
 @keyframes scaleUp {
   from {
     opacity: 0;
@@ -447,7 +395,6 @@ body {
   animation: scaleUp 0.3s ease-out forwards;
 }
 
-/* Shimmer loading effect */
 @keyframes shimmer {
   0% {
     background-position: -200% 0;
@@ -464,7 +411,6 @@ body {
   animation: shimmer 1.5s infinite;
 }
 
-/* Pulse ring animation */
 @keyframes pulseRing {
   0% {
     box-shadow: 0 0 0 0 rgb(var(--color-primary-rgb) / 0.4);
@@ -483,7 +429,6 @@ body {
   animation: pulseRing 2s infinite;
 }
 
-/* Card hover lift */
 .hover-lift {
   transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
@@ -493,7 +438,6 @@ body {
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
 }
 
-/* Priority badge styles */
 .priority-high {
   background: linear-gradient(135deg, #FEE2E2 0%, #FECACA 100%);
   color: #B91C1C;
@@ -512,7 +456,6 @@ body {
   border: 1px solid #A7F3D0;
 }
 
-/* Status dots */
 .status-dot {
   width: 8px;
   height: 8px;
@@ -534,7 +477,6 @@ body {
   box-shadow: 0 0 8px rgba(239, 68, 68, 0.5);
 }
 
-/* Admin nav item */
 .admin-nav-item {
   transition: all 0.2s ease;
   position: relative;
@@ -564,7 +506,6 @@ body {
   background: rgba(255, 255, 255, 0.1);
 }
 
-/* Counter badge animation */
 @keyframes counterPop {
   0% {
     transform: scale(1);
@@ -604,7 +545,6 @@ body {
 .animation-delay-2000 { animation-delay: 2s; }
 .animation-delay-4000 { animation-delay: 4s; }
 
-/* Store UI animations */
 /* One-time confirmation: settles in from slightly small, no overshoot. */
 @keyframes settle-in {
   from { transform: scale(0.85); opacity: 0; }
@@ -614,11 +554,6 @@ body {
 .animate-settle-in {
   animation: settle-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-
-/* =============================================================================
-   MOBILE APPLICATION ARCHITECTURE
-   Shared iOS-inspired behavior for every authenticated page family.
-   ============================================================================= */
 
 .ios-mobile-brand {
   display: flex;
@@ -898,4 +833,41 @@ body {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
   }
+}
+
+/* Text of a PDF page, laid invisibly over its picture (see PdfReader). The
+   custom properties are the ones pdf.js sets on each piece of text. */
+.pdf-text {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  line-height: 1;
+  text-align: initial;
+  text-size-adjust: none;
+  transform-origin: 0 0;
+  --min-font-size: 1;
+  --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size));
+  --min-font-size-inv: calc(1 / var(--min-font-size));
+}
+
+.pdf-text :is(span, br) {
+  position: absolute;
+  color: transparent;
+  white-space: pre;
+  cursor: text;
+  transform-origin: 0% 0%;
+}
+
+.pdf-text > :not(.markedContent),
+.pdf-text .markedContent span:not(.markedContent) {
+  font-size: calc(var(--text-scale-factor) * var(--font-height));
+  transform: rotate(var(--rotate, 0deg)) scaleX(var(--scale-x, 1)) scale(var(--min-font-size-inv));
+}
+
+.pdf-text .markedContent {
+  display: contents;
+}
+
+.pdf-text ::selection {
+  background: rgb(4 120 87 / 0.25);
 }

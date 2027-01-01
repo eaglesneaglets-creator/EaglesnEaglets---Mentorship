@@ -1,10 +1,3 @@
-/**
- * InactivityManager Component
- *
- * Wraps the application to provide session timeout management.
- * Displays warning modal before automatic logout.
- */
-
 import { useCallback } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useInactivityTimeout } from '../hooks/useInactivityTimeout';
@@ -25,7 +18,6 @@ const InactivityManager = ({ children }) => {
   const isPublicRoute = PUBLIC_ROUTES.some(route => location.pathname.startsWith(route));
 
   const handleWarning = useCallback(() => {
-    // Could add analytics tracking here
     console.debug('[Session] Inactivity warning triggered');
   }, []);
 

@@ -19,10 +19,8 @@ export const validateEnv = () => {
         const msg = `Missing required environment variables: ${missing.join(', ')}`;
 
         if (import.meta.env.PROD) {
-            // In production — log error prominently but don't crash the app
             console.error(`🚨 ${msg}. API calls will likely fail.`);
         } else {
-            // In dev — warn loudly so developers notice
             console.warn(`⚠️ ${msg}. Using fallback values — this will NOT work in production.`);
         }
     }

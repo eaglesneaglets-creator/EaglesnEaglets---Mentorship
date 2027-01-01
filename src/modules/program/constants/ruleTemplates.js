@@ -1,7 +1,4 @@
-/**
- * Rule templates — the 5 measurable rule types from BE ProgramObjectiveRule.RuleType
- * (plan 14-06 T3). Single source of truth for the template-driven objective builder.
- */
+/** The 5 measurable rule types from the backend's ProgramObjectiveRule.RuleType. */
 export const RULE_TEMPLATES = [
     {
         type: 'modules_completed',

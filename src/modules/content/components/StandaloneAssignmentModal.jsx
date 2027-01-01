@@ -59,7 +59,6 @@ const StandaloneAssignmentModal = ({ isOpen, onClose, nestId }) => {
                     animate={{ scale: 1, y: 0 }}
                     className="relative w-full max-w-lg bg-white rounded-[28px] shadow-2xl overflow-hidden"
                 >
-                    {/* Header */}
                     <div className="px-6 pt-6 pb-4 border-b border-slate-100 flex items-center justify-between">
                         <h2 className="text-xl font-black text-slate-900">Send Assignment to Nest</h2>
                         <button onClick={onClose} className="w-9 h-9 rounded-xl hover:bg-slate-100 flex items-center justify-center transition-colors">
@@ -68,14 +67,12 @@ const StandaloneAssignmentModal = ({ isOpen, onClose, nestId }) => {
                     </div>
 
                     <form onSubmit={handleSubmit} className="px-6 py-5 space-y-4">
-                        {/* Title */}
                         <div>
                             <label className="block text-xs font-bold text-slate-600 mb-1.5">Title <span className="text-red-400">*</span></label>
                             <input type="text" required value={title} onChange={(e) => setTitle(e.target.value)}
                                 placeholder="Assignment title..." className={inputClass} />
                         </div>
 
-                        {/* Instructions */}
                         <div>
                             <label className="block text-xs font-bold text-slate-600 mb-1.5">Instructions <span className="text-red-400">*</span></label>
                             <textarea required value={description} onChange={(e) => setDescription(e.target.value)}
@@ -83,7 +80,6 @@ const StandaloneAssignmentModal = ({ isOpen, onClose, nestId }) => {
                                 className={`${inputClass} resize-none`} />
                         </div>
 
-                        {/* File upload */}
                         <div>
                             <label className="block text-xs font-bold text-slate-600 mb-1.5">Attachment (optional)</label>
                             <div
@@ -115,7 +111,6 @@ const StandaloneAssignmentModal = ({ isOpen, onClose, nestId }) => {
                             </div>
                         </div>
 
-                        {/* Due date + Points */}
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
                                 <label className="block text-xs font-bold text-slate-600 mb-1.5">Due Date</label>
@@ -130,7 +125,6 @@ const StandaloneAssignmentModal = ({ isOpen, onClose, nestId }) => {
                             </div>
                         </div>
 
-                        {/* Max submissions */}
                         <div>
                             <label className="block text-xs font-bold text-slate-600 mb-1.5">Max Submissions</label>
                             <input type="number" min="1" value={maxSubmissions}
@@ -138,7 +132,6 @@ const StandaloneAssignmentModal = ({ isOpen, onClose, nestId }) => {
                                 className={inputClass} />
                         </div>
 
-                        {/* Footer */}
                         <div className="pt-2 flex justify-end gap-3 border-t border-slate-100">
                             <button type="button" onClick={onClose}
                                 className="px-5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition-colors">

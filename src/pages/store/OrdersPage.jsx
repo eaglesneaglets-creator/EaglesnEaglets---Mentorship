@@ -26,7 +26,6 @@ const StatusBadge = ({ status }) => {
     );
 };
 
-/* Skeleton card for loading state */
 const SkeletonCard = ({ delay = 0 }) => (
     <div
         className="animate-pulse bg-white rounded-2xl border border-slate-200 p-5"
@@ -43,7 +42,6 @@ const SkeletonCard = ({ delay = 0 }) => (
     </div>
 );
 
-/* Fade-in + slide-up animation applied per card via inline delay */
 const OrderCard = ({ order, index }) => {
     const isPendingPayment = order.status === 'pending' || order.status === 'payment_pending';
     const itemCount = order.item_count ?? order.items?.length ?? '—';
@@ -57,7 +55,6 @@ const OrderCard = ({ order, index }) => {
             style={{ animationDelay: `${index * 60}ms`, animationFillMode: 'both' }}
         >
             <div className="flex items-center justify-between gap-4">
-                {/* Left: icon + info */}
                 <div className="flex items-center gap-3 min-w-0">
                     <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 transition-colors duration-200
                         ${isPendingPayment ? 'bg-blue-50 group-hover:bg-blue-100' : 'bg-primary/10 group-hover:bg-primary/20'}`}>
@@ -82,7 +79,6 @@ const OrderCard = ({ order, index }) => {
                     </div>
                 </div>
 
-                {/* Right: badge + action hint */}
                 <div className="flex flex-col items-end gap-1.5 flex-shrink-0">
                     <StatusBadge status={order.status} />
                     <span className={`text-xs font-medium flex items-center gap-0.5 transition-colors duration-150
@@ -111,7 +107,6 @@ const OrdersPage = () => {
 
             <div className="max-w-3xl mx-auto px-4 pt-28 pb-10">
 
-                {/* Page header */}
                 <div className="flex items-center justify-between mb-8 animate-fade-in-up"
                      style={{ animationDelay: '0ms', animationFillMode: 'both' }}>
                     <div>
@@ -127,7 +122,6 @@ const OrdersPage = () => {
                     </Link>
                 </div>
 
-                {/* ── Guest state ── */}
                 {!isAuthenticated && (
                     <div className="animate-fade-in-up text-center py-20"
                          style={{ animationDelay: '80ms', animationFillMode: 'both' }}>
@@ -161,7 +155,6 @@ const OrdersPage = () => {
                     </div>
                 )}
 
-                {/* ── Loading skeletons ── */}
                 {isAuthenticated && isLoading && (
                     <div className="space-y-3">
                         {[0, 80, 160].map((delay) => (
@@ -170,7 +163,6 @@ const OrdersPage = () => {
                     </div>
                 )}
 
-                {/* ── Error state ── */}
                 {isAuthenticated && isError && (
                     <div className="animate-fade-in-up text-center py-16"
                          style={{ animationFillMode: 'both' }}>
@@ -179,7 +171,6 @@ const OrdersPage = () => {
                     </div>
                 )}
 
-                {/* ── Empty state ── */}
                 {isAuthenticated && !isLoading && !isError && orders.length === 0 && (
                     <div className="animate-fade-in-up text-center py-20"
                          style={{ animationDelay: '80ms', animationFillMode: 'both' }}>
@@ -198,7 +189,6 @@ const OrdersPage = () => {
                     </div>
                 )}
 
-                {/* ── Orders list ── */}
                 {isAuthenticated && !isLoading && !isError && orders.length > 0 && (
                     <div className="space-y-3">
                         {orders.map((order, i) => (

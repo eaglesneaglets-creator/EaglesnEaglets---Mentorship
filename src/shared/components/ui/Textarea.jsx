@@ -1,10 +1,6 @@
 import { forwardRef, useId } from 'react';
 import PropTypes from 'prop-types';
 
-/**
- * Textarea Component
- * Multi-line text input with character count
- */
 const Textarea = forwardRef(({
   label,
   name,

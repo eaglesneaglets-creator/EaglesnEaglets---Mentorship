@@ -18,7 +18,7 @@ describe('buildAdminNav', () => {
         'User Management',
         'Admin Team',
         'Store',
-        'Content',
+        'Courses',
         'Messages',
         'Settings',
       ]),
@@ -28,6 +28,14 @@ describe('buildAdminNav', () => {
   it('shows Messages to all admins (super + scoped)', () => {
     expect(labels(buildAdminNav({ isSuperAdmin: false }))).toContain('Messages');
     expect(labels(buildAdminNav({ isSuperAdmin: true }))).toContain('Messages');
+  });
+
+  it('links to the API docs for all admins, outside the app router', () => {
+    for (const isSuperAdmin of [true, false]) {
+      const docs = buildAdminNav({ isSuperAdmin }).find((i) => i.label === 'API docs');
+      expect(docs.href).toMatch(/\/api\/docs\/$/);
+      expect(docs.to).toBeUndefined();
+    }
   });
 
   it('passes the chat unread badge through to Messages', () => {

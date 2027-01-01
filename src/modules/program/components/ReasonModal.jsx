@@ -1,7 +1,3 @@
-/**
- * ReasonModal — captures an optional textarea reason for reject/release/decide
- * (plan 14-06 T4). Built on top of the generic Modal component.
- */
 import PropTypes from 'prop-types';
 import { useState } from 'react';
 import Modal from '../../../shared/components/ui/Modal';

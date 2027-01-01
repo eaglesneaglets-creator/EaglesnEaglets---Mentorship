@@ -1,13 +1,10 @@
 /**
- * useEnums — single source of truth for BE-owned status enums.
+ * Single source of truth for backend-owned status enums. /api/v1/enums/ serves
+ * value->label maps plus groupings (e.g. enrollment_status_groups.approved =
+ * ['active', 'completed']); never hardcode status sets.
  *
- * Plan 17-01. BE serves /api/v1/enums/ with raw value->label maps plus
- * UI-facing semantic groupings (e.g. enrollment_status_groups.approved =
- * ['active', 'completed']). FE never hardcodes status string sets.
- *
- * Fallback strategy: bundled ENUM_FALLBACKS keep the app functional during
- * BE outages and on first render before /enums/ resolves. BE response always
- * wins when available.
+ * Bundled ENUM_FALLBACKS cover backend outages and the first render; the
+ * backend response always wins when available.
  */
 
 import { useMemo } from 'react';

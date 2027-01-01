@@ -2,14 +2,9 @@ import { Navigate, Outlet } from 'react-router-dom';
 import PropTypes from 'prop-types';
 import { useAuthStore } from '@store';
 
-/**
- * RoleGuard Component
- * Protects routes that require specific user roles
- */
 const RoleGuard = ({ allowedRoles }) => {
   const { user, isLoading } = useAuthStore();
 
-  // Show loading while checking auth status
   if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
@@ -18,9 +13,7 @@ const RoleGuard = ({ allowedRoles }) => {
     );
   }
 
-  // Check if user's role is in the allowed roles
   if (!user || !allowedRoles.includes(user.role)) {
-    // Redirect to appropriate page based on role
     if (user?.role === 'eagle') {
       return <Navigate to="/eagle/dashboard" replace />;
     }

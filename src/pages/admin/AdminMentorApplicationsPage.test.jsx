@@ -1,24 +1,19 @@
-/**
- * Tests for AdminMentorApplicationsPage (plan 16-03).
- */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
-// Mock the admin hooks before importing the page.
 vi.mock('../../modules/mentor-application/hooks/useMentorApplicationAdmin', () => ({
     useAdminMentorApplications: vi.fn(),
     useAdminDecideMentorApplication: vi.fn(),
 }));
 
-// Mock the auth-store: useIsStackedAdmin is the contract 16-03 relies on.
+// Mock the auth-store: useIsStackedAdmin is the contract this page relies on.
 vi.mock('@store', () => ({
     useIsStackedAdmin: vi.fn(),
     useAuthStore: vi.fn(() => ({ user: { role: 'admin', is_platform_staff: true } })),
 }));
 
-// Mock DashboardLayout to avoid sidebar/route guard noise in unit tests.
 vi.mock('../../shared/components/layout/DashboardLayout', () => ({
     default: ({ children }) => <div data-testid="dashboard-layout">{children}</div>,
 }));
@@ -58,9 +53,7 @@ describe('AdminMentorApplicationsPage', () => {
         vi.clearAllMocks();
         mutateFn = vi.fn();
         useAdminDecideMentorApplication.mockReturnValue({ mutate: mutateFn, isPending: false });
-        // Pre-set stacked-admin to false by default; case 7 overrides.
         useIsStackedAdmin.mockReturnValue(false);
-        // Default window.confirm to auto-accept so approve flow proceeds.
         window.confirm = vi.fn(() => true);
     });
 
@@ -121,7 +114,6 @@ describe('AdminMentorApplicationsPage', () => {
         const rejectBtns = screen.getAllByRole('button', { name: /^Reject$/i });
         fireEvent.click(rejectBtns[0]);
 
-        // Modal open — textarea + Reject application button.
         const textarea = screen.getByRole('textbox');
         const submit = screen.getByRole('button', { name: /Reject application/i });
         expect(submit).toBeDisabled();
@@ -167,9 +159,7 @@ describe('AdminMentorApplicationsPage', () => {
     });
 
     it('stacked-mentor: useIsStackedAdmin selector returns true for eagle + is_platform_staff', () => {
-        // Verify the contract the RoleSwitcher (18-03) relies on after a
-        // stacked-mentor approval. 16-03 adds no new component — just asserts
-        // the existing selector contract holds.
+        // The contract RoleSwitcher relies on after a stacked-mentor approval.
         useIsStackedAdmin.mockReturnValue(true);
         expect(useIsStackedAdmin()).toBe(true);
     });

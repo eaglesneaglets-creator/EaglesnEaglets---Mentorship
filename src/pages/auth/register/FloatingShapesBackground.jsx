@@ -1,12 +1,9 @@
 import { motion } from 'framer-motion';
 
 /**
- * FloatingShapesBackground — decorative emerald orbs + shapes + grid.
- *
- * Previously animated continuously (animate-float-drift) which kept the
- * compositor busy every frame. Now it does ONE entrance reveal on mount,
- * then sits static — zero ongoing paint cost. Parent mounts this behind a
- * requestIdleCallback so it never competes with form interactivity.
+ * Decorative background. One entrance reveal on mount, then static, so there is
+ * no ongoing paint cost. The parent mounts it behind requestIdleCallback so it
+ * never competes with the form.
  */
 const Shape = ({ left, top, size, type, delay }) => {
   const inner = {
@@ -39,7 +36,6 @@ const Shape = ({ left, top, size, type, delay }) => {
 
 const FloatingShapesBackground = () => (
   <div className="fixed inset-0 pointer-events-none overflow-hidden">
-    {/* Static gradient orbs — emerald theme */}
     <div
       className="absolute -top-20 -right-20 sm:-top-40 sm:-right-40 w-48 h-48 sm:w-72 sm:h-72 lg:w-96 lg:h-96 rounded-full"
       style={{ background: 'radial-gradient(circle, rgba(16, 185, 129, 0.13) 0%, transparent 70%)' }}
@@ -49,7 +45,6 @@ const FloatingShapesBackground = () => (
       style={{ background: 'radial-gradient(circle, rgba(16, 185, 129, 0.09) 0%, transparent 70%)' }}
     />
 
-    {/* One-shot reveal shapes — hidden on mobile for clarity + perf */}
     <div className="hidden sm:block">
       <Shape left={5} top={15} size={40} type="circle" delay={0} />
       <Shape left={85} top={10} size={30} type="ring" delay={0.1} />
@@ -63,7 +58,6 @@ const FloatingShapesBackground = () => (
       <Shape left={60} top={20} size={55} type="circle" delay={0.45} />
     </div>
 
-    {/* Subtle grid — desktop only */}
     <div
       className="hidden sm:block absolute inset-0 opacity-[0.02]"
       style={{

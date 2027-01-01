@@ -3,17 +3,12 @@ import PropTypes from 'prop-types';
 import Icon from '@shared/components/ui/Icon';
 
 /**
- * LoadError — the "couldn't load this, try again" state for a data region.
- *
- * Replaces four hand-copied blocks (admin Orders/Store tables, Admin/Eagle
- * dashboards). Two looks exist because the contexts differ, not by accident:
- *   - `panel`: sits inside a card or table shell, so it is loud (red) — the
- *     rest of the page rendered fine and this one region needs attention.
+ * The "couldn't load this, try again" state for a data region.
+ *   - `panel`: sits inside a card or table shell, so it is loud (red).
  *   - `page`:  the whole view failed, so it is quiet and centred.
  *
- * Always pass a query `refetch` as `onRetry`. The dashboards used to call
- * `window.location.reload()`, which throws away every other cached query and
- * the user's scroll/filter state just to retry one request.
+ * Always pass a query `refetch` as `onRetry`: reloading the page would throw
+ * away every other cached query and the user's scroll/filter state.
  */
 const LoadError = ({ title, detail, onRetry, retryLabel = 'Retry', variant = 'panel' }) => {
     if (variant === 'page') {

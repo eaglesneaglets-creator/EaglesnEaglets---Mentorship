@@ -4,15 +4,10 @@ import { Button, Alert } from '@components/ui';
 import { authService } from '../../modules/auth/services/auth-service';
 import Logo from '../../assets/brand-wordmark.webp';
 
-// After a successful verify we no longer dead-end at a button — we briefly show
-// the confirmation, then push the user straight to /login with a success
-// banner so they land one step from being in the app instead of two.
+// Briefly show the confirmation, then go straight to /login with a success
+// banner.
 const REDIRECT_DELAY_MS = 1800;
 
-/**
- * VerifyEmailPage Component
- * Handles email verification with token
- */
 const VerifyEmailPage = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -44,7 +39,6 @@ const VerifyEmailPage = () => {
         await authService.verifyEmail(token);
         setStatus('success');
       } catch (err) {
-        // Check if error indicates already verified
         const errorMessage = err.message || '';
         if (errorMessage.toLowerCase().includes('already verified')) {
           setStatus('success');
@@ -76,7 +70,6 @@ const VerifyEmailPage = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Header */}
       <header className="bg-white border-b border-border">
         <div className="max-w-7xl mx-auto px-4 py-3">
           <Link to="/" className="flex items-center gap-2 w-fit">
@@ -85,10 +78,8 @@ const VerifyEmailPage = () => {
         </div>
       </header>
 
-      {/* Content */}
       <main className="flex items-center justify-center min-h-[calc(100vh-80px)] px-4">
         <div className="max-w-md w-full bg-white rounded-2xl shadow-lg border border-border p-8 text-center">
-          {/* Verifying State */}
           {status === 'verifying' && (
             <>
               <div className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4" />
@@ -97,7 +88,6 @@ const VerifyEmailPage = () => {
             </>
           )}
 
-          {/* Success State */}
           {status === 'success' && (
             <>
               <div className="w-16 h-16 bg-success/10 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -117,7 +107,6 @@ const VerifyEmailPage = () => {
             </>
           )}
 
-          {/* Error State */}
           {status === 'error' && (
             <>
               <div className="w-16 h-16 bg-error/10 rounded-full flex items-center justify-center mx-auto mb-4">

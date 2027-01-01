@@ -6,15 +6,11 @@ import Icon from '@shared/components/ui/Icon';
 const SUPPORT_EMAIL = 'info.eaglesandeaglets@gmail.com';
 
 /**
- * SuspendedPage — shown when an account has been suspended (Phase 26-01b).
- *
  * Reached by a hard redirect from the API client when any request returns
- * 403 + error_code 'account_suspended'. The session is already cleared by
- * then, so this page is fully public and must not depend on auth state.
+ * 403 + error_code 'account_suspended'. The session is already cleared by then,
+ * so this page must not depend on auth state.
  *
- * Deliberately generic: it does NOT show the admin's internal
- * `suspension_reason` (those are internal notes). Users are pointed to
- * support to appeal.
+ * Deliberately does NOT show the admin's internal `suspension_reason`.
  */
 const SuspendedPage = () => (
   <main className="min-h-screen bg-slate-50 flex items-center justify-center px-4 py-12">
@@ -26,7 +22,6 @@ const SuspendedPage = () => (
       </div>
 
       <div className="bg-white rounded-2xl border border-slate-200/70 shadow-sm overflow-hidden">
-        {/* Amber accent — a warning state, not an error and not success */}
         <div className="h-1.5 bg-gradient-to-r from-amber-400 to-amber-500" />
 
         <div className="p-8 text-center">

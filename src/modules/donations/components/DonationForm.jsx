@@ -1,10 +1,3 @@
-/**
- * DonationForm
- *
- * Platform-themed donation form — emerald/slate palette, lucide icons,
- * Framer Motion animations. Matches the Eagles & Eaglets design language.
- */
-
 import { useState, useEffect } from 'react';
 import { createSubmissionKeys } from '@utils/submissionKey';
 import PropTypes from 'prop-types';
@@ -42,7 +35,6 @@ const STEP_UNCONFIRMED = 'unconfirmed';
 export default function DonationForm({ campaignId }) {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
 
-  // Form fields
   const [selectedAmount, setSelectedAmount] = useState(50);
   const [customAmount, setCustomAmount] = useState('');
   const [isCustom, setIsCustom] = useState(false);
@@ -52,12 +44,10 @@ export default function DonationForm({ campaignId }) {
   const [network, setNetwork] = useState('');
   const frequency = 'once';
 
-  // OTP state
   const [otpCode, setOtpCode] = useState('');
   const [otpSending, setOtpSending] = useState(false);
   const [otpVerifying, setOtpVerifying] = useState(false);
 
-  // Flow state
   const [step, setStep] = useState(STEP_FORM);
   const [donationId, setDonationId] = useState(null);
   const [error, setError] = useState('');
@@ -109,7 +99,6 @@ export default function DonationForm({ campaignId }) {
     return () => clearTimeout(timer);
   }, [step]);
 
-  // Track when waiting started (for countdown display)
   useEffect(() => {
     if (step === STEP_WAITING) {
       setWaitingStartedAt(Date.now());
@@ -157,7 +146,6 @@ export default function DonationForm({ campaignId }) {
     }
   }
 
-  // ── OTP: send code ─────────────────────────────────────────────────────────
   async function handleSendOtp() {
     setError('');
     if (!firstName.trim()) return setError('Please enter your name.');
@@ -181,7 +169,6 @@ export default function DonationForm({ campaignId }) {
     }
   }
 
-  // ── OTP: verify code ───────────────────────────────────────────────────────
   async function handleVerifyOtp() {
     setError('');
     if (!otpCode.trim()) return setError('Please enter the verification code.');
@@ -201,7 +188,6 @@ export default function DonationForm({ campaignId }) {
     }
   }
 
-  // ── Payment submission ─────────────────────────────────────────────────────
   async function submitDonation(resolvedToken) {
     const payload = {
       campaign_id: campaignId,
@@ -254,15 +240,11 @@ export default function DonationForm({ campaignId }) {
     if (finalAmount < 1) return setError('Minimum donation is GHS 1.');
 
     if (!isAuthenticated) {
-      // Anonymous donors: trigger OTP flow first
       await handleSendOtp();
     } else {
-      // Authenticated users: go straight to payment
       await submitDonation(null);
     }
   }
-
-  // ── OTP step screen ───────────────────────────────────────────────────────
 
   if (step === STEP_OTP) {
     return (
@@ -354,8 +336,6 @@ export default function DonationForm({ campaignId }) {
       </motion.div>
     );
   }
-
-  // ── Status screens ────────────────────────────────────────────────────────
 
   if (step === STEP_WAITING) {
     return (
@@ -536,8 +516,6 @@ export default function DonationForm({ campaignId }) {
     );
   }
 
-  // ── Main form ─────────────────────────────────────────────────────────────
-
   return (
     <motion.div
       initial={{ opacity: 0, y: 16 }}
@@ -545,7 +523,6 @@ export default function DonationForm({ campaignId }) {
       transition={{ duration: 0.4 }}
       className="bg-white rounded-2xl sm:rounded-3xl border border-slate-200 p-4 sm:p-6 shadow-sm space-y-5 sm:space-y-6 max-w-full"
     >
-      {/* Header */}
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0 flex-1">
           <h2 className="text-base sm:text-lg font-black text-slate-900">Choose Your Gift</h2>
@@ -556,7 +533,6 @@ export default function DonationForm({ campaignId }) {
         </div>
       </div>
 
-      {/* Amount presets */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
         {AMOUNT_PRESETS.map((preset) => (
           <motion.button
@@ -581,7 +557,6 @@ export default function DonationForm({ campaignId }) {
         ))}
       </div>
 
-      {/* Custom amount toggle */}
       <button
         type="button"
         onClick={() => setIsCustom(true)}
@@ -617,7 +592,6 @@ export default function DonationForm({ campaignId }) {
         )}
       </AnimatePresence>
 
-      {/* Personal info */}
       <div className="min-w-0">
         <p className="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-2">
           Personal Information
@@ -654,7 +628,6 @@ export default function DonationForm({ campaignId }) {
         </p>
       </div>
 
-      {/* Mobile Network */}
       <div>
         <p className="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-2">
           Mobile Network
@@ -683,7 +656,6 @@ export default function DonationForm({ campaignId }) {
         </p>
       </div>
 
-      {/* Anonymous toggle */}
       <label className="flex items-center gap-3 cursor-pointer select-none group">
         <div
           onClick={() => setIsAnonymous(!isAnonymous)}
@@ -703,7 +675,6 @@ export default function DonationForm({ campaignId }) {
         </span>
       </label>
 
-      {/* OTP re-verify notice */}
       <AnimatePresence>
         {otpRequiredNotice && (
           <motion.div
@@ -718,7 +689,6 @@ export default function DonationForm({ campaignId }) {
         )}
       </AnimatePresence>
 
-      {/* Error */}
       <AnimatePresence>
         {error && (
           <motion.div
@@ -733,7 +703,6 @@ export default function DonationForm({ campaignId }) {
         )}
       </AnimatePresence>
 
-      {/* Submit */}
       <motion.button
         type="button"
         onClick={handleSubmit}
@@ -761,7 +730,6 @@ export default function DonationForm({ campaignId }) {
         )}
       </motion.button>
 
-      {/* Trust row */}
       <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-5 text-xs text-slate-400">
         <span className="flex items-center gap-1">
           <Icon name='lock' className='text-sm text-slate-300' />
@@ -848,7 +816,6 @@ function ThankYouModal({ receipt, fallbackAmount, copiedRef, onCopy, onDonateAga
         className="relative w-full max-w-md bg-white rounded-3xl shadow-2xl p-8 text-center overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Confetti burst */}
         <div className="pointer-events-none absolute inset-0 flex items-start justify-center">
           <div className="relative w-0 h-0 mt-24">
             {confetti.map((c, i) => (
@@ -869,7 +836,6 @@ function ThankYouModal({ receipt, fallbackAmount, copiedRef, onCopy, onDonateAga
           </div>
         </div>
 
-        {/* Close */}
         <button
           onClick={onClose}
           className="absolute top-4 right-4 w-9 h-9 rounded-full hover:bg-slate-100 flex items-center justify-center transition-colors z-10"
@@ -878,7 +844,6 @@ function ThankYouModal({ receipt, fallbackAmount, copiedRef, onCopy, onDonateAga
           <Icon name='close' className='text-slate-500' />
         </button>
 
-        {/* Check icon */}
         <div className="relative flex justify-center mb-4">
           <motion.div
             initial={{ scale: 0 }}
@@ -911,7 +876,6 @@ function ThankYouModal({ receipt, fallbackAmount, copiedRef, onCopy, onDonateAga
           {' '}has been received. You&apos;re making a real difference!
         </p>
 
-        {/* Receipt strip */}
         {reference && (
           <div className="bg-slate-50 rounded-2xl p-4 mb-5 border border-slate-100">
             <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-widest mb-1.5">
@@ -930,7 +894,6 @@ function ThankYouModal({ receipt, fallbackAmount, copiedRef, onCopy, onDonateAga
           </div>
         )}
 
-        {/* Buttons */}
         <div className="flex flex-col sm:flex-row gap-2">
           <button
             onClick={onDonateAgain}

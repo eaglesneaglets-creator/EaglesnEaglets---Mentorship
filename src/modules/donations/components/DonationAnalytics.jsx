@@ -1,11 +1,3 @@
-/**
- * DonationAnalytics
- *
- * Admin donation analytics — matches the Eagles & Eaglets admin dashboard theme:
- * slate background, colored stat cards, recharts area chart, recent donations table.
- * Real data from the backend — no dummy data.
- */
-
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { toast } from '@shared/components/ui/toast-utils';
@@ -25,8 +17,6 @@ import CreateCampaignModal from './CreateCampaignModal';
 
 import Icon from '@shared/components/ui/Icon';
 
-// ── Custom chart tooltip ───────────────────────────────────────────────────
-
 const ChartTooltip = ({ active, payload, label }) => {
   if (!active || !payload?.length) return null;
   return (
@@ -36,8 +26,6 @@ const ChartTooltip = ({ active, payload, label }) => {
     </div>
   );
 };
-
-// ── Stat card (matches admin dashboard palette) ────────────────────────────
 
 const CARD_STYLES = [
   { bg: 'bg-gradient-to-br from-blue-500 to-blue-600', icon: 'payments' },
@@ -53,7 +41,6 @@ function StatCard({ label, value, styleIdx }) {
       transition={{ duration: 0.2 }}
       className={`${s.bg} rounded-2xl p-5 text-white relative overflow-hidden`}
     >
-      {/* Background blob */}
       <div className="absolute right-0 top-0 w-24 h-24 bg-white/10 rounded-full -translate-y-1/2 translate-x-1/4" />
       <div className="relative z-10">
         <div className="w-10 h-10 mb-3 rounded-xl bg-white/20 flex items-center justify-center">
@@ -65,8 +52,6 @@ function StatCard({ label, value, styleIdx }) {
     </motion.div>
   );
 }
-
-// ── Status/frequency badges ───────────────────────────────────────────────
 
 const STATUS_BADGE = {
   success: 'bg-emerald-100 text-emerald-700',
@@ -124,8 +109,6 @@ function periodLabel(period) {
   if (!month) return year;
   return new Date(Number(year), Number(month) - 1, 1).toLocaleDateString('en-GH', { month: 'short' });
 }
-
-// ═══════════════════════════════════════════════════════════════════════════════
 
 export default function DonationAnalytics() {
   const { data, isLoading, isError, refetch } = useAdminDonationStats();
@@ -192,7 +175,6 @@ export default function DonationAnalytics() {
 
   return (
     <div className="space-y-6">
-      {/* ── Header with Create Campaign CTA ─────────────────────────────── */}
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-black text-slate-900">Dashboard Overview</h1>
@@ -211,7 +193,6 @@ export default function DonationAnalytics() {
         </div>
       </div>
 
-      {/* ── Stat Cards ─────────────────────────────────────────────────── */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <StatCard
           label="Total Raised"
@@ -230,9 +211,7 @@ export default function DonationAnalytics() {
         />
       </div>
 
-      {/* ── Chart + Filters ────────────────────────────────────────────── */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        {/* Area chart */}
         <div className="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
           <div className="flex items-start justify-between mb-4">
             <div>
@@ -282,7 +261,6 @@ export default function DonationAnalytics() {
           </ResponsiveContainer>
         </div>
 
-        {/* Filters for the donations table below */}
         <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
           <h3 className="font-black text-slate-900 text-sm">Filter donations</h3>
 
@@ -352,7 +330,6 @@ export default function DonationAnalytics() {
         </div>
       </div>
 
-      {/* ── Active Campaigns summary ────────────────────────────────────── */}
       {campaigns.length > 0 && (
         <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
           <div className="flex items-center justify-between mb-4">
@@ -386,7 +363,6 @@ export default function DonationAnalytics() {
         </div>
       )}
 
-      {/* ── Recent Donations table ─────────────────────────────────────── */}
       <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100">
           <h3 className="font-black text-slate-900 text-sm">Donations</h3>
@@ -507,7 +483,6 @@ export default function DonationAnalytics() {
         </div>
       </div>
 
-      {/* ── Create Campaign Modal ─────────────────────────────────────────── */}
       <AnimatePresence>
         {showCreateCampaign && (
           <CreateCampaignModal

@@ -96,10 +96,8 @@ const AdminStorePage = () => {
     return (
         <DashboardLayout variant="admin">
             <div className="space-y-6">
-                {/* Sub-section tabs (relocated from sidebar) */}
                 <SectionTabs tabs={visibleTabs} />
 
-                {/* Header */}
                 <div className="flex items-center justify-between">
                     <div>
                         <h1 className="text-2xl font-bold text-slate-900">Store Management</h1>
@@ -126,7 +124,6 @@ const AdminStorePage = () => {
                     </div>
                 </div>
 
-                {/* Search + Filter Bar */}
                 <div className="flex flex-col sm:flex-row gap-3">
                     <div className="relative flex-1">
                         <Icon
@@ -154,7 +151,6 @@ const AdminStorePage = () => {
 
                 {showCategories && <AdminCategoriesModal onClose={() => setShowCategories(false)} />}
 
-                {/* Product Form Modal */}
                 {showForm && (
                     <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
                         <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-6">
@@ -171,7 +167,6 @@ const AdminStorePage = () => {
                     </div>
                 )}
 
-                {/* Result Modal (Success / Error feedback) */}
                 {resultModal && (
                     <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
                         <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6 text-center">
@@ -204,7 +199,6 @@ const AdminStorePage = () => {
                     </div>
                 )}
 
-                {/* Products Table */}
                 <div className="bg-white rounded-2xl shadow-sm border border-slate-200/60 overflow-hidden">
                     {isLoading ? (
                         <div className="p-8 text-center text-slate-400">Loading products...</div>

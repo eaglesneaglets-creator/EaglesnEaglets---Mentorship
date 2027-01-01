@@ -1,4 +1,3 @@
-// src/modules/nest/hooks/useToggleLike.js
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '@api';
 import { nestKeys } from './useNests';
@@ -40,7 +39,6 @@ export const useToggleLike = (postId, nestId) => {
     },
 
     onSuccess: (data) => {
-      // Sync authoritative count from server — prevents drift from concurrent likes
       queryClient.setQueriesData({ queryKey: nestKeys.posts(nestId) }, (old) => {
         if (!old?.data) return old;
         return {

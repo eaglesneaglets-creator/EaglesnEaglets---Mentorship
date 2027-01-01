@@ -1,17 +1,6 @@
 /**
- * RoleSwitcher — Notion-style profile-pill dropdown (plan 18-03).
- *
- * Renders inside the sidebar profile pill. For stacked-admin users (mentor
- * with platform-admin privileges) the chevron becomes interactive and opens
- * a dropdown letting them flip between mentor and admin contexts. For
- * single-role users the component is hidden (DashboardLayout renders the
- * existing static pill).
- *
- * UX vocabulary borrowed from:
- *   - Notion: sidebar location + account actions in same menu
- *   - Vercel: colored role badge per option
- *   - GitHub: checkmark on current
- *   - Linear: per-item subtitle preview
+ * Profile-pill dropdown that lets stacked admins flip between their own and the
+ * admin context. Hidden for single-role users.
  */
 
 import { useEffect, useRef, useState } from 'react';
@@ -44,7 +33,6 @@ const MENTEE_MODE = {
   home: '/dashboard',
 };
 
-// Plan 22-02: stacked role pair depends on user's base role.
 const modesForRole = (role) =>
   role === 'eaglet' ? [ADMIN_MODE, MENTEE_MODE] : [ADMIN_MODE, MENTOR_MODE];
 
@@ -60,7 +48,6 @@ export default function RoleSwitcher({
   const containerRef = useRef(null);
   const [open, setOpen] = useState(false);
 
-  // Close on outside click / Escape.
   useEffect(() => {
     if (!open) return;
     const onDocClick = (e) => {
@@ -109,7 +96,6 @@ export default function RoleSwitcher({
       ? 'bg-amber-50 text-amber-700 border-amber-200'
       : 'bg-emerald-50 text-emerald-700 border-emerald-200';
 
-  // Anchor + trigger (collapsed = icon button only)
   if (variant === 'collapsed') {
     return (
       <div ref={containerRef} className="relative">
@@ -118,14 +104,10 @@ export default function RoleSwitcher({
           onClick={() => setOpen((o) => !o)}
           aria-haspopup="menu"
           aria-expanded={open}
-          // Icon-only trigger: it previously took its accessible name from the
-          // initials text ("FG"), which <Avatar> no longer renders as a text
-          // node. Name it explicitly rather than leaving it to the image.
+          // Named explicitly: the avatar gives the button no accessible name.
           aria-label="Account and role menu"
           className="rounded-xl shadow-lg hover:scale-105 transition-transform"
         >
-          {/* Phase 32-03 follow-up: this branch only ever rendered initials, so
-              stacked admins never saw their photo in the collapsed sidebar. */}
           <Avatar user={user} size="md" eager className="!rounded-xl" />
         </button>
         {open && (
@@ -142,7 +124,6 @@ export default function RoleSwitcher({
     );
   }
 
-  // Expanded variant — full pill button
   return (
     <div ref={containerRef} className="relative">
       <button
@@ -155,8 +136,6 @@ export default function RoleSwitcher({
         }`}
       >
         <div className="relative flex-shrink-0">
-          {/* Phase 32-03 follow-up: read only `user.avatar`, so the `avatar_url`
-              added in 32-01 never reached the stacked-admin sidebar. */}
           <Avatar user={user} size="md" eager className="!rounded-xl shadow-md" />
           <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-emerald-500 rounded-full border-2 border-white" />
         </div>

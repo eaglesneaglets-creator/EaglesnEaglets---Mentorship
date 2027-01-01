@@ -1,68 +1,31 @@
-/**
- * Profile Service
- * API calls for profile/KYC management (both mentors and mentees)
- */
-
 import { apiClient } from '@api';
 import { compressImage } from '@shared/utils/compress-image';
 
 export const profileService = {
-  // =========================================================================
-  // MENTOR PROFILE
-  // =========================================================================
-
-  /**
-   * Get mentor profile/KYC data
-   */
   getMentorProfile: () =>
     apiClient.get('/auth/mentor-profile/'),
 
-  /**
-   * Update mentor profile/KYC data
-   * @param {Object} data - Profile data to update
-   */
   updateMentorProfile: (data) =>
     apiClient.patch('/auth/mentor-profile/', data),
 
-  // =========================================================================
-  // MENTEE PROFILE
-  // =========================================================================
-
-  /**
-   * Get mentee profile/KYC data
-   */
   getMenteeProfile: () =>
     apiClient.get('/auth/mentee-profile/'),
 
-  /**
-   * Update mentee profile/KYC data
-   * @param {Object} data - Profile data to update
-   */
   updateMenteeProfile: (data) =>
     apiClient.patch('/auth/mentee-profile/', data),
 
-  // =========================================================================
-  // COMMON ACTIONS
-  // =========================================================================
-
-  /**
-   * Submit profile for admin review (works for both roles)
-   */
   submitProfile: () =>
     apiClient.post('/auth/profile/submit/'),
 
   /**
    * Upload the KYC display picture.
    *
-   * NOTE: this is the KYC/verification photo — the backend BLOCKS it once
-   * `kyc.status` is approved/submitted/under_review (an intentional Phase 21
-   * immutability contract). Used by the KYC wizard. For the editable profile
-   * avatar use `uploadAvatar()` below.
+   * The backend BLOCKS this once `kyc.status` is approved/submitted/under_review.
+   * For the editable profile avatar use `uploadAvatar()` below.
    * @param {File} file - Image file to upload
    */
   uploadPicture: async (file) => {
-    // Downscale first: phone photos are 3-8 MB and used to bounce off the
-    // server's size cap on the user's very first attempt.
+    // Downscale first: phone photos are 3-8 MB, over the server's size cap.
     const compressed = await compressImage(file);
     const formData = new FormData();
     formData.append('file', compressed);
@@ -70,10 +33,8 @@ export const profileService = {
   },
 
   /**
-   * Upload the PROFILE avatar (Phase 32).
-   *
-   * Distinct from `uploadPicture` above: no KYC gate, so a fully-onboarded user
-   * can change their photo at any time. Writes User.profile_picture_url.
+   * Upload the profile avatar. Unlike `uploadPicture` above there is no KYC gate,
+   * so the photo can be changed at any time.
    * @param {File} file - Image file (jpg/png/webp)
    */
   uploadAvatar: async (file) => {
@@ -84,16 +45,12 @@ export const profileService = {
   },
 
   /**
-   * Remove the profile avatar (Phase 32).
+   * Remove the profile avatar.
    * The returned `avatar_url` may be a fallback (e.g. the KYC photo) rather
    * than null — the server decides, the client just renders what comes back.
    */
   removeAvatar: () => apiClient.delete('/auth/me/avatar/'),
 
-  /**
-   * Upload CV document
-   * @param {File} file - CV file to upload (PDF or DOCX)
-   */
   uploadCV: (file) => {
     const formData = new FormData();
     formData.append('file', file);
@@ -110,11 +67,6 @@ export const profileService = {
     return apiClient.upload('/auth/kyc/upload/government-id/', formData);
   },
 
-  // =========================================================================
-  // MENTOR AVAILABILITY
-  // =========================================================================
-
-  /** Get current mentor's availability slots */
   getAvailability: () =>
     apiClient.get('/auth/me/availability/'),
 
@@ -122,14 +74,9 @@ export const profileService = {
   addAvailabilitySlot: (slot) =>
     apiClient.post('/auth/me/availability/', slot),
 
-  /** Delete an availability slot by id */
   removeAvailabilitySlot: (slotId) =>
     apiClient.delete(`/auth/me/availability/${slotId}/`),
 };
-
-// =========================================================================
-// CONSTANTS FOR PROFILE FORMS
-// =========================================================================
 
 const MENTORSHIP_TYPES = [
   { value: 'career_growth', label: 'Career Growth' },

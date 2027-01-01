@@ -1,8 +1,3 @@
-/**
- * Registration Validation Schema
- * Using Zod for form validation
- */
-
 import { z } from 'zod';
 
 // International phone number regex
@@ -20,9 +15,6 @@ export const passwordSchema = z
   .regex(/\d/, 'Password must contain at least one number')
   .regex(/[!@#$%^&*(),.?":{}|<>]/, 'Password must contain at least one special character');
 
-/**
- * Registration Form Schema
- */
 export const registerSchema = z
   .object({
     email: z
@@ -66,9 +58,6 @@ export const registerSchema = z
     path: ['password_confirm'],
   });
 
-/**
- * Login Form Schema
- */
 export const loginSchema = z.object({
   email: z
     .string()
@@ -80,9 +69,6 @@ export const loginSchema = z.object({
   remember_me: z.boolean().optional(),
 });
 
-/**
- * Forgot Password Schema
- */
 export const forgotPasswordSchema = z.object({
   email: z
     .string()
@@ -90,9 +76,6 @@ export const forgotPasswordSchema = z.object({
     .email('Please enter a valid email address'),
 });
 
-/**
- * Reset Password Schema
- */
 export const resetPasswordSchema = z
   .object({
     token: z.string().min(1, 'Token is required'),

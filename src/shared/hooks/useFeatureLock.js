@@ -1,15 +1,11 @@
 /**
- * useFeatureLock — single source of truth for mentee feature gating (plan 14-05).
- *
- * Reads `accessStatus.locked_features` from auth-store and decides whether the
- * given featureKey is locked for the current user. Eagles + admins bypass.
+ * Decides from `accessStatus.locked_features` whether a feature is locked for
+ * the current user. Eagles + admins bypass.
  */
 
 import { useCallback, useState } from 'react';
 import { useAuthStore, useLockedFeatures } from '@store/auth-store';
 
-// Plan 14.5-02: leaderboard joins the gated set so all four mentee feature
-// surfaces lock until the user has an active program enrollment.
 const GATED_KEYS = new Set(['assignments', 'messages', 'resources', 'leaderboard']);
 
 export function useFeatureLock(featureKey) {

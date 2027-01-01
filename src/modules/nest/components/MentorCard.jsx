@@ -5,12 +5,9 @@ import AvatarGroup from '../../../shared/components/ui/AvatarGroup';
 import Icon from '@shared/components/ui/Icon';
 
 /**
- * MentorCard — person-first mentor discovery card (Phase 28-02).
- *
- * Consumes `nest.mentor_profile` (Phase 28-01) sourced from MentorKYC and
- * renders the mentor, not the nest: circular avatar, occupation subtitle,
- * real expertise chips, real bio, credibility row, and a KYC-verified badge.
- * Every field degrades gracefully when the profile (or a field) is absent.
+ * Person-first mentor discovery card: renders the mentor (from
+ * `nest.mentor_profile`), not the nest. Every field degrades gracefully when
+ * the profile, or a field, is absent.
  */
 const PLACEHOLDER_AVATARS = [
     'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop',
@@ -57,7 +54,6 @@ const MentorCard = ({ nest, index = 0 }) => {
         >
             <div className="h-1.5 bg-gradient-to-r from-primary via-emerald-400 to-teal-400 opacity-60 group-hover:opacity-100 transition-opacity duration-500" />
             <div className="p-6">
-                {/* Header: avatar + name + occupation */}
                 <div className="flex items-start gap-4 mb-4">
                     <div className="relative flex-shrink-0">
                         {avatarSrc ? (
@@ -71,9 +67,7 @@ const MentorCard = ({ nest, index = 0 }) => {
                                 {initials}
                             </div>
                         )}
-                        {/* Online dot */}
                         <span className="absolute bottom-0.5 right-0.5 w-4 h-4 bg-emerald-400 rounded-full border-[2.5px] border-white" />
-                        {/* KYC-verified badge */}
                         {mp.kyc_verified && (
                             <span
                                 title="Verified mentor"
@@ -93,7 +87,6 @@ const MentorCard = ({ nest, index = 0 }) => {
                     </div>
                 </div>
 
-                {/* Expertise chips */}
                 {chips.length > 0 && (
                     <div className="flex flex-wrap gap-1.5 mb-4">
                         {chips.map((c) => (
@@ -107,12 +100,10 @@ const MentorCard = ({ nest, index = 0 }) => {
                     </div>
                 )}
 
-                {/* Bio */}
                 <p className="text-sm text-slate-600 leading-relaxed line-clamp-2 mb-4 min-h-[40px]">
                     {bio}
                 </p>
 
-                {/* Credibility row */}
                 {hasCredibility && (
                     <div className="flex items-center gap-3 mb-5 text-xs text-slate-500">
                         {years > 0 && (
@@ -131,7 +122,6 @@ const MentorCard = ({ nest, index = 0 }) => {
                     </div>
                 )}
 
-                {/* Footer: mentees + CTA */}
                 <div className="flex items-center justify-between pt-4 border-t border-slate-100">
                     <div className="flex items-center gap-2">
                         {previewMembers.length > 0 && <AvatarGroup users={previewMembers} max={3} size="sm" />}

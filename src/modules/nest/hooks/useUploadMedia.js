@@ -1,4 +1,3 @@
-// src/modules/nest/hooks/useUploadMedia.js
 import { useState } from 'react';
 import { tokenManager } from '@api';
 import { toast } from '@shared/components/ui/toast-utils';

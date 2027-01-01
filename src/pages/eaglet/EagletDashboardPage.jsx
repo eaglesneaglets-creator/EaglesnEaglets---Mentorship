@@ -14,9 +14,6 @@ import WelcomeTourHost from '../../shared/components/onboarding/WelcomeTourHost'
 
 import Icon from '@shared/components/ui/Icon';
 
-/**
- * Quick Action Button
- */
 const QuickAction = ({ icon, iconColor, label }) => (
   <button className="flex flex-col items-center justify-center gap-2 p-4 bg-white/80 backdrop-blur-sm border border-slate-200/50 rounded-xl hover:shadow-lg hover:shadow-slate-500/10 transition-all duration-300 group hover:-translate-y-1">
     <Icon
@@ -50,9 +47,6 @@ function getDailyVerse() {
   return DAILY_VERSES[dayOfYear % DAILY_VERSES.length];
 }
 
-/**
- * Eaglet Dashboard Page
- */
 const EagletDashboardPage = () => {
   const navigate = useNavigate();
   const { user } = useAuthStore();
@@ -94,7 +88,6 @@ const EagletDashboardPage = () => {
     });
   };
 
-  // Use dynamic or fallback
   const stats = [
     { icon: 'psychiatry', iconColor: 'text-emerald-500', label: 'Growth Points', value: points.toLocaleString(), subValue: 'Keep earning!', progress: Math.min((points % 1000) / 10, 100) },
     { icon: 'school', iconColor: 'text-blue-500', label: 'Modules Completed', value: modulesCompleted.toString(), subValue: 'Total completed', subColor: 'text-slate-400' },
@@ -108,7 +101,6 @@ const EagletDashboardPage = () => {
     <DashboardLayout variant="eaglet">
       <WelcomeTourHost />
       <div className="flex flex-col gap-4 md:gap-6 lg:gap-8">
-        {/* Welcome Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div>
             <h1 className="text-2xl md:text-3xl font-bold text-slate-900 tracking-tight">
@@ -139,7 +131,6 @@ const EagletDashboardPage = () => {
           )}
         </div>
 
-        {/* Badges */}
         <div className="bg-white rounded-2xl border border-slate-200 p-3 md:p-4">
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-sm font-semibold text-slate-700">My Badges</h3>
@@ -147,20 +138,16 @@ const EagletDashboardPage = () => {
           <BadgeShelf />
         </div>
 
-        {/* Stats Row — 3 cards since Recent Action was removed; sm:3-up keeps
-            the row balanced (2+1 stack only on the narrowest screens). */}
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 md:gap-4">
           {stats.map((stat, index) => (
             <StatCard key={stat.label} {...stat} delay={index * 75} />
           ))}
         </div>
 
-        {/* Main Content Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-6 lg:gap-8">
           <div className="lg:col-span-2 flex flex-col gap-4 md:gap-6">
             <ActiveProgramCard />
 
-            {/* Recent Content Section */}
             <div className="flex flex-col gap-4">
               <div className="flex items-center justify-between">
                 <h2 className="text-xl font-bold text-slate-900">Recent Content</h2>
@@ -231,11 +218,9 @@ const EagletDashboardPage = () => {
             </div>
           </div>
 
-          {/* Sidebar Section */}
           <div className="flex flex-col gap-6">
             <MenteeLevelCard />
 
-            {/* Streak Widget */}
             <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="font-bold text-slate-900">Daily Check-in</h3>
@@ -264,9 +249,7 @@ const EagletDashboardPage = () => {
               </div>
             </div>
 
-            {/* Daily Verse Widget */}
             <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-600 to-emerald-700 text-white p-6 shadow-xl shadow-emerald-500/20 group">
-              {/* Decorative Elements */}
               <div className="absolute top-0 right-0 -mt-4 -mr-4 w-24 h-24 bg-white/10 rounded-full blur-xl transition-transform duration-500 group-hover:scale-150" />
               <div className="absolute bottom-0 left-0 -mb-6 -ml-6 w-32 h-32 bg-emerald-500/30 rounded-full blur-2xl" />
 
@@ -281,11 +264,9 @@ const EagletDashboardPage = () => {
                 <p className="text-xs font-bold text-right opacity-90">— {dailyVerse.ref}</p>
               </div>
 
-              {/* Shine Effect */}
               <div className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-1000 bg-gradient-to-r from-transparent via-white/10 to-transparent" />
             </div>
 
-            {/* Check-In Card */}
             <div className="bg-white/80 backdrop-blur-sm rounded-2xl border border-slate-200/50 p-5 shadow-sm hover:shadow-lg transition-all duration-300 group">
               <div className="flex items-center gap-4">
                 <div className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${hasCheckedInToday ? 'from-emerald-400 to-emerald-600' : 'from-amber-400 to-orange-500'} flex items-center justify-center shadow-lg transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6`}>

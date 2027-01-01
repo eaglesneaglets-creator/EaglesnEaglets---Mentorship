@@ -1,4 +1,3 @@
-// src/modules/nest/hooks/useAddComment.js
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '@api';
 import { nestKeys } from './useNests';

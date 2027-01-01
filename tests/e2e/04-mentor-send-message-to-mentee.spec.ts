@@ -9,7 +9,6 @@ test.describe('Mentor: send chat message to mentee', () => {
     test('mentor opens conversation + sends a message', async ({ page }) => {
         await page.goto('/eagle/messages');
 
-        // Pick first conversation in list
         const firstConv = page.locator('[class*="conversation" i] li, [role="listitem"], li').first();
         const has = await firstConv.isVisible({ timeout: 5_000 }).catch(() => false);
         test.skip(!has, 'No conversations to message into');
@@ -29,7 +28,6 @@ test.describe('Mentor: send chat message to mentee', () => {
             await messageInput.press('Enter');
         }
 
-        // Sent message appears in transcript
         await expect(page.getByText(text).first()).toBeVisible({ timeout: 10_000 });
     });
 });

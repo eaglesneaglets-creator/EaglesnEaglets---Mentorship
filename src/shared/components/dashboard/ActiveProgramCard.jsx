@@ -1,6 +1,4 @@
 /**
- * ActiveProgramCard — dashboard widget showing mentee's program state (plan 14-05 T6).
- *
  * Three states from access_status:
  *   - active program  -> name + nest + objectives count + Go to Nest CTA
  *   - pending request -> amber banner with View link
